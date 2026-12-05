@@ -32,8 +32,8 @@ gplayer:{ic:'🕵️',name:'Guess the Player',d:"Footballdle-style: guess a play
   setTimeout(()=>{if(!api.alive)return;const P=players(),list=DAILY_PLAYERS[api.lv];
   const A=P[api.practice?list[ri(list.length,api.r)]:list[dayOfYear()%list.length]];
   const conf=p=>({UEFA:'Europe (UEFA)',CONMEBOL:'South America (CONMEBOL)',CAF:'Africa (CAF)',AFC:'Asia (AFC)',CONCACAF:'North & Central America (CONCACAF)',OFC:'Oceania (OFC)'}[(NAT[p[1]]||[])[1]]||'');
-  const HP={st:['Status',A[6]?'Retired':'Still playing'],pos:['Position',POSN[A[4]]],lg:['League',esc(A[3])],cf:['Nation is in',conf(A)],dec:['Born in the',`${Math.floor(A[5]/10)*10}s`],init:['Name starts with',esc(A[0][0])]};
-  const order={easy:['pos','lg','cf','dec','init'],medium:['st','pos','lg','cf','dec','init'],hard:['st','pos','cf','lg','dec','init'],impossible:['st','cf','pos','dec','lg']}[api.lv].map(k=>HP[k]);
+  const HP={st:['Status',A[6]?'Retired':'Still playing'],pos:['Position',POSN[A[4]]],lg:['League',esc(A[3])],cf:['Nation is in',conf(A)],dec:['Born in the',`${Math.floor(A[5]/10)*10}s`],nat:['Nation',`${(NAT[A[1]]||['🏳️'])[0]} ${esc(A[1])}`],init:['Name starts with',esc(A[0][0])]};
+  const order={easy:['pos','lg','cf','nat','dec','init'],medium:['st','pos','lg','cf','nat','dec','init'],hard:['st','pos','cf','lg','dec','init'],impossible:['st','cf','pos','dec','lg']}[api.lv].map(k=>HP[k]);
   gridGame(api,{noun:'player',answer:A,list:P,name:p=>p[0],search:q=>searchPlayers(q),label:playerLabel,lookup:lookupPlayer,
   tries:{easy:10,medium:8,hard:7,impossible:6}[api.lv],hints:order,start:{easy:3,medium:3,hard:2,impossible:2}[api.lv],
   intro:'Guess the mystery player. Green = match, yellow = close, ↑ ↓ = the answer is higher or lower.',

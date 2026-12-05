@@ -83,6 +83,19 @@ function Year($s) { if ($s -is [datetime]) { return $s.Year }; if ($s -and "$s" 
 # ---------- fame ----------
 $fame = @{}; foreach ($l in Get-Content (Join-Path $cache 'ids.csv')) { $a = $l -split ','; $fame[$a[0]] = [int]$a[1] }
 
+# ---------- English Wikipedia (step 4c): page views (current fame), and the infobox's current club, still playing or not, position ----------
+$WP = @{}
+foreach ($f in Get-ChildItem $cache -Filter 'wp_0*.json') { foreach ($r in @(Get-Content $f.FullName -Raw | ConvertFrom-Json)) { if ($r.q) { $WP[$r.q] = $r } } }
+$wpClub = @{}; $wcf = Join-Path $cache 'wp_clubs.json'
+if (Test-Path $wcf) { $wpClub = Get-Content $wcf -Raw | ConvertFrom-Json -AsHashtable }
+Write-Host "Wikipedia data for $($WP.Count) players, $($wpClub.Count) club links"
+# "Attacking midfielder, forward" -> count each part; ties go FW > MF > DF > GK, as for Wikidata
+function Pos-FromText($s) {
+  if (-not $s) { return $null }
+  $pc = @{}; foreach ($part in ($s -split ',|/|\band\b|;')) { $c = Pos-Code $part; if ($c) { $pc[$c] = 1 + [int]$pc[$c] } }
+  if ($pc.Count) { ($pc.GetEnumerator() | Sort-Object @{ e = { $_.Value }; Descending = $true }, @{ e = { $PRI[$_.Key] } } | Select-Object -First 1).Key } else { $null }
+}
+
 # ---------- players ----------
 $players = [System.Collections.Generic.List[object]]::new()
 $files = Get-ChildItem $cache -Filter 'p_*.json' | Sort-Object Name
@@ -121,8 +134,22 @@ foreach ($f in $files) {
     $cur = @($ms | Where-Object { $_.open -and $_.s1 -ge ($nowYear - 7) } | Sort-Object s1 -Descending)
     if ($cur.Count -and (-not $x.b -or $x.b -ge ($nowYear - 42))) { $active = $true; $club = $cur[0].t }
     elseif ($ms.Count) { $club = ($ms | Sort-Object @{ e = { $_.apps }; Descending = $true }, @{ e = { $_.span }; Descending = $true } | Select-Object -First 1).t }
+    # English Wikipedia's infobox is updated much faster after transfers than Wikidata: it decides still playing / current club when present
+    $w = $WP[$q]
+    if ($w) {
+      $wc = $null; foreach ($t in $w.cur, $w.last) { if ($t -and $wpClub[$t] -and (Is-Club $wpClub[$t])) { $wc = $wpClub[$t]; break } }
+      if ($w.open) { $active = $true; if ($wc) { $club = $wc } }
+      elseif ($w.last) { $active = $false }
+      $wpos = Pos-FromText $w.pos; if ($wpos) { $pos = $wpos }
+    }
+    # nobody aged 33 or under is treated as retired: missing club data is far more likely than a retirement
+    if (-not $active -and $x.b -and $x.b -ge ($nowYear - 33)) {
+      $active = $true
+      if ($w -and $w.last -and $wpClub[$w.last] -and (Is-Club $wpClub[$w.last])) { $club = $wpClub[$w.last] }
+      else { $latest = @($ms | Where-Object { $_.s1 } | Sort-Object s1 -Descending); if ($latest.Count) { $club = $latest[0].t } }
+    }
     $league = if ($club) { $team[$club].l } else { $null }
-    $players.Add([pscustomobject]@{ q = $q; n = $name; nat = $nat; club = $club; lg = $league; pos = $pos; b = $x.b; ret = -not $active; f = [int]$fame[$q]; sport = $hasSport; nclubs = $ms.Count; nt = [bool]$x.nt })
+    $players.Add([pscustomobject]@{ q = $q; n = $name; nat = $nat; club = $club; lg = $league; pos = $pos; b = $x.b; ret = -not $active; f = [int]$fame[$q]; v = $(if ($w) { [int64]$w.v } else { [int64]0 }); sport = $hasSport; nclubs = $ms.Count; nt = [bool]$x.nt })
   }
   $k++; if ($k % 25 -eq 0) { Write-Host "processed $k / $($files.Count) batches ($($players.Count) players)" }
 }
@@ -135,11 +162,6 @@ foreach ($t in ($use.Keys | Sort-Object { $use[$_] } -Descending)) { $s = Short-
 $clubLabel = @{}; foreach ($t in $use.Keys) { $s = Short-Club $team[$t].n; $clubLabel[$t] = if ($owner[$s] -eq $t) { $s } else { $team[$t].n } }
 foreach ($p in $players) { if ($p.club) { $p.club = $clubLabel[$p.club] } }
 
-# ---------- current fame: English Wikipedia page views, last 12 months (step 4c; 0 if not fetched yet) ----------
-$pv = @{}; $pvf = Join-Path $cache 'pv.csv'
-if (Test-Path $pvf) { foreach ($l in Get-Content $pvf) { $a = $l -split ','; $pv[$a[0]] = [int64]$a[1] } }
-foreach ($p in $players) { $p | Add-Member v ([int64]$pv[$p.q]) }
-Write-Host "page views loaded for $($pv.Count) players"
 
 # ---------- manual fixes for famous players with missing or wrong Wikidata facts (tools/overrides.tsv) ----------
 # one fix per line: <wikidata id> <tab> <field> <tab> <value>; fields: club, lg (league), pos (GK/DF/MF/FW), ret (0 = still playing, 1 = retired), nat, b (birth year)
