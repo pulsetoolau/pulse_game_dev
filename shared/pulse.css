@@ -463,3 +463,41 @@ h1{font-family:Inter,system-ui,sans-serif!important;font-weight:900!important;le
 .lgc{background:var(--glass)!important;border:1px solid var(--gline)!important;border-radius:5px!important}.lgc b{border-radius:4px!important}
 .lvbadge{border-radius:4px!important;padding:1px 7px!important}
 .res .rw b{color:var(--acc2)!important}
+
+/* ===== Vibrant pass: electric blue accent, punchier green / yellow / red ===== */
+:root{--acc:#1F6BFF;--acc2:#5CA8FF;--accglow:rgba(31,107,255,.55);--vg:#12C95A;--vy:#FFC21A;--vr:#FF2E4D;--hit:#12C95A;--lime:#22E06B;--red:#FF2E4D;--gold:#FFC21A;--cyan:#38C8FF}
+body{background:radial-gradient(900px 520px at 85% -10%,rgba(31,107,255,.22),transparent 65%),radial-gradient(700px 600px at -10% 30%,rgba(0,200,255,.07),transparent 70%),radial-gradient(800px 500px at 60% 110%,rgba(31,107,255,.1),transparent 70%),#0C0D12!important;background-attachment:fixed!important}
+.hn{background:linear-gradient(180deg,#FFFFFF 10%,#9CC8FF)!important;-webkit-background-clip:text!important;background-clip:text!important;filter:drop-shadow(0 0 12px rgba(31,107,255,.45))!important}
+/* accent surfaces */
+.go{background:linear-gradient(90deg,#1F6BFF,#00B2FF)!important;box-shadow:0 8px 24px -8px var(--accglow)!important}
+.go:hover{background:linear-gradient(90deg,#3A7DFF,#22C1FF)!important}
+.go.alt{background:var(--glass)!important;box-shadow:none!important}
+.seg button.on,.guess button{background:var(--acc)!important;color:#fff!important;box-shadow:0 0 14px -4px var(--accglow)}
+.lbadge.ok{background:var(--acc)!important;border-color:var(--acc2)!important;box-shadow:0 0 12px -2px var(--accglow)}
+.lrow.isdone{border-color:rgba(92,168,255,.45)!important}
+.lv3.on::before{background:var(--acc)!important;box-shadow:0 0 10px var(--accglow)}
+.dprog .pips i.on{background:var(--acc)!important;box-shadow:0 0 8px var(--accglow)}
+.dprog .vt{color:var(--acc2)!important}
+.vlt{background:linear-gradient(135deg,#1F6BFF,#00B2FF)!important}
+.dtag{background:linear-gradient(90deg,#1F6BFF,#00B2FF)!important;animation-name:dglowb!important}
+@keyframes dglowb{0%,100%{box-shadow:0 0 0 0 rgba(31,107,255,0)}50%{box-shadow:0 0 14px 2px rgba(31,107,255,.7)}}
+.note{border-left-color:var(--acc)!important}
+.hintbox{border-color:rgba(92,168,255,.35)!important}.hlab,.hintb,.res .rw b{color:var(--acc2)!important}
+.hintb:disabled{background:rgba(31,107,255,.15)!important;border-color:var(--acc)!important;color:#fff!important}
+.hchip.extra{border-color:var(--acc)!important}
+.guess input:focus{border-color:var(--acc2)!important;box-shadow:0 0 0 3px rgba(31,107,255,.25)}
+button:focus-visible,input:focus-visible{outline-color:var(--acc2)!important}
+.lgc.lg-a b{background:var(--acc)!important}
+/* match colours */
+.dc.cg,.dc.cg.nm{background:var(--vg)!important;border-color:#4BF08A!important;color:#fff!important;box-shadow:0 0 16px -6px rgba(18,201,90,.8)}
+.dc.cy{background:var(--vy)!important;color:#221800!important;box-shadow:0 0 16px -6px rgba(255,194,26,.8)}
+.dc.cr{background:var(--vr)!important;color:#fff!important;box-shadow:0 0 16px -6px rgba(255,46,77,.8)}
+.lgc.lg-g b{background:var(--vg)!important}.lgc.lg-y b{background:var(--vy)!important;color:#221800!important}.lgc.lg-r b{background:var(--vr)!important}
+.kt.g,.kb button.g{background:var(--vg)!important;border-color:var(--vg)!important;color:#fff!important}
+.kt.y,.kb button.y{background:var(--vy)!important;border-color:var(--vy)!important;color:#221800!important}
+.opt.ok{border-color:var(--vg)!important;background:rgba(18,201,90,.18)!important}.opt.no{border-color:var(--vr)!important;background:rgba(255,46,77,.16)!important}
+.prog i.ok{background:var(--vg)!important}.prog i.no{background:var(--vr)!important}.prog i.cur{background:var(--acc)!important}
+.rev div{border-left-color:var(--vg)!important}.rev div.x{border-left-color:var(--vr)!important}
+/* difficulty colours */
+.lv-easy{color:#2BF27A!important}.lv-medium{color:#FFCC1F!important}.lv-hard{color:#FF3D5A!important}.lv-practice{color:#38C8FF!important}
+.lv3 .lvn.lv-easy{text-shadow:0 0 14px rgba(43,242,122,.45)}.lv3 .lvn.lv-medium{text-shadow:0 0 14px rgba(255,204,31,.45)}.lv3 .lvn.lv-hard{text-shadow:0 0 14px rgba(255,61,90,.45)}
