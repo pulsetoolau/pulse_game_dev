@@ -9,7 +9,7 @@ let store = {};
 try { store = JSON.parse(localStorage.getItem(LSK) || '{}') || {}; } catch (e) {}
 const saveStore = () => { try { localStorage.setItem(LSK, JSON.stringify(store)); } catch (e) {} };
 let RUN = null;
-let lastPick = { lv: 'easy', practice: false };
+let lastPick = { lv: 'easy', practice: location.hash === '#practice' };
 
 function header(lv, practice) {
   $('#gname').textContent = g.ic + ' ' + g.name;

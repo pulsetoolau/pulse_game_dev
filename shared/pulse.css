@@ -402,3 +402,64 @@ a.brand{color:inherit}.tile2{text-decoration:none}a.go{display:block;text-align:
 .aci b{font-size:15px}.aci small{font-size:12px;color:var(--mut);font-weight:700}
 .aci:hover,.aci.on{background:#262C3A}
 .loading{text-align:center;padding:40px 10px;color:var(--mut);font-weight:800}
+
+/* ===== Glass list theme (matches the league-list design): frosted rows, thin borders, small radius, purple accent ===== */
+:root{--bg:#0E0E11;--glass:rgba(255,255,255,.045);--glass2:rgba(255,255,255,.075);--gline:rgba(255,255,255,.09);--gline2:rgba(255,255,255,.2);--acc:#8B5CF6;--acc2:#A78BFA;--mut:#9A9AA3}
+html,body{font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif!important}
+body{background:radial-gradient(900px 520px at 85% -10%,rgba(139,92,246,.16),transparent 65%),radial-gradient(700px 600px at -10% 30%,rgba(255,255,255,.05),transparent 70%),radial-gradient(800px 500px at 60% 110%,rgba(99,102,241,.08),transparent 70%),#0E0E11!important;background-attachment:fixed!important}
+.top{background:rgba(14,14,17,.72)!important;backdrop-filter:blur(14px)!important;border-bottom:1px solid var(--gline)!important}
+.wrap{max-width:620px}
+h1{font-family:Inter,system-ui,sans-serif!important;font-weight:900!important;letter-spacing:-1px!important}
+.eyebrow,.lsec,.howto h4,.lvh{font-size:11.5px!important;font-weight:800!important;letter-spacing:1.6px!important;text-transform:uppercase;color:var(--mut)!important}
+.lsec{margin:22px 2px 8px}
+.lsec:first-of-type{margin-top:14px}
+/* list rows */
+.lrows{display:grid;gap:6px}
+.lrow{display:flex;align-items:center;gap:12px;min-height:46px;padding:9px 14px;border-radius:6px;background:var(--glass);border:1px solid var(--gline);backdrop-filter:blur(10px);color:var(--txt);text-decoration:none;transition:background .12s,border-color .12s}
+.lrow:hover,.lrow:focus-visible{background:var(--glass2);border-color:var(--gline2);outline:0}
+.lic{flex:none;display:grid;place-items:center;width:30px;height:22px;border-radius:3px;overflow:hidden;background:linear-gradient(160deg,var(--t1),var(--t2));box-shadow:0 0 0 1px rgba(255,255,255,.12) inset}
+.lic svg{width:26px;height:26px;overflow:visible}
+.ltx{display:grid;line-height:1.25}.ltx b{font-size:15px;font-weight:800;letter-spacing:-.1px}.ltx small{font-size:12px;color:var(--mut);font-weight:600}
+.lbadge{flex:none;display:grid;place-items:center;width:24px;height:22px;border-radius:4px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#E4E4E7}
+.lbadge.ok{background:var(--acc);border-color:var(--acc2);color:#fff}
+.lchev{margin-left:auto;flex:none;width:8px;height:8px;border-top:2px solid #8A8A93;border-right:2px solid #8A8A93;transform:rotate(45deg);margin-right:4px}
+.lrow.isdone{border-color:rgba(167,139,250,.35)}
+/* progress strip */
+.dprog{background:var(--glass)!important;border:1px solid var(--gline)!important;border-radius:6px!important;backdrop-filter:blur(10px)}
+.dprog .pips i.on{background:var(--acc)}
+/* game pages: same glass surfaces */
+.hero{grid-template-columns:64px minmax(0,1fr)!important;gap:14px!important;padding:14px!important;border-radius:8px!important;background:var(--glass)!important;border:1px solid var(--gline)!important;box-shadow:none!important;backdrop-filter:blur(10px)}
+.hart{width:64px!important;height:64px!important;border-radius:6px;background:linear-gradient(160deg,var(--t1),var(--t2));padding:6px;box-shadow:0 0 0 1px rgba(255,255,255,.12) inset}
+.htx h2{font-size:21px!important;letter-spacing:-.3px}.htx p{color:#C4C4CC!important;font-size:13.5px!important}
+.howto,.note,.res,.qcard,.hintbox,.lvpk{background:var(--glass)!important;border:1px solid var(--gline)!important;border-radius:6px!important;backdrop-filter:blur(10px)}
+.note{border-left:3px solid var(--acc)!important}
+.seg{background:var(--glass)!important;border:1px solid var(--gline)!important;border-radius:6px!important;padding:3px!important}
+.seg button{border-radius:4px!important;font-weight:700!important}
+.seg button.on{background:var(--acc)!important;color:#fff!important}
+/* difficulty picker becomes a list */
+.lvl3{grid-template-columns:minmax(0,1fr)!important;gap:6px!important}
+.lv3{position:relative;grid-template-columns:76px minmax(0,1fr) 16px;align-items:center;gap:12px!important;min-height:52px!important;padding:10px 14px!important;border-radius:6px!important;background:var(--glass)!important;border:1px solid var(--gline)!important}
+.lv3::after{content:"";width:8px;height:8px;border-top:2px solid #8A8A93;border-right:2px solid #8A8A93;transform:rotate(45deg);justify-self:end}
+.lv3:hover{background:var(--glass2)!important;border-color:var(--gline2)!important}
+.lv3 .lvn{font-size:15px!important;grid-row:auto}
+.lv3.on{background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.32)!important}
+.lv3.on.lv3-easy,.lv3.on.lv3-medium,.lv3.on.lv3-hard{background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.32)!important}
+.lv3.on::before{content:"";position:absolute;left:-1px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--acc)}
+/* buttons and inputs */
+.go{border-radius:6px!important;background:var(--acc)!important;box-shadow:0 8px 22px -10px rgba(139,92,246,.8)!important;font-weight:800!important}
+.go:hover{background:#7C4DEB!important}
+.go.alt{background:var(--glass)!important;border:1px solid var(--gline)!important;box-shadow:none!important}
+.back,a.back{border-radius:6px!important;background:var(--glass)!important;border:1px solid var(--gline)!important;font-weight:700!important;color:var(--txt)}
+.back:hover{border-color:var(--gline2)!important}
+.guess input{border-radius:6px!important;background:rgba(255,255,255,.05)!important;border:1px solid var(--gline)!important}
+.guess input:focus{border-color:var(--acc2)!important;outline:0}
+.guess button{border-radius:6px!important;background:var(--acc)!important;color:#fff!important}
+.acl{background:rgba(24,24,28,.96)!important;border:1px solid var(--gline)!important;border-radius:6px!important;backdrop-filter:blur(14px)}
+.aci{border-radius:4px!important}.aci:hover,.aci.on{background:rgba(255,255,255,.08)!important}
+.hintbox{border-color:rgba(167,139,250,.3)!important}.hlab{color:var(--acc2)!important}
+.hchip{background:rgba(255,255,255,.06)!important;border:1px solid var(--gline)!important;border-radius:5px!important}
+.hintb{border-radius:5px!important;border-color:var(--gline2)!important;color:var(--acc2)!important}
+.dc{border-radius:5px!important}.dc.nm{background:var(--glass2)!important;border:1px solid var(--gline)!important}.dc.cn{background:rgba(255,255,255,.06)!important}
+.lgc{background:var(--glass)!important;border:1px solid var(--gline)!important;border-radius:5px!important}.lgc b{border-radius:4px!important}
+.lvbadge{border-radius:4px!important;padding:1px 7px!important}
+.res .rw b{color:var(--acc2)!important}

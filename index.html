@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Archivo+Black&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Nunito:wght@600;700;800;900&family=Archivo+Black&display=swap" rel="stylesheet">
 <title>Pulse Play · Daily mini-games</title>
 <link rel="stylesheet" href="shared/pulse.css">
 </head>
@@ -11,12 +11,15 @@
 <div class="top"><div class="bar">
   <a class="brand" href="index.html" style="text-decoration:none"><span class="mark"><svg width="19" height="19" viewBox="0 0 24 24"><polyline points="2,13 7,13 10,5 14,19 17,11 22,11" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="bt"><b>Pulse</b><span class="bsub">Sport</span></span></a>
 </div></div>
-<div class="wrap" style="max-width:1100px">
+<div class="wrap">
   <div class="eyebrow">Pulse Play</div>
   <h1>Daily <span class="hn">mini-games</span></h1>
   <p class="sub" id="hdate"></p>
   <div class="dprog" id="prog"></div>
-  <div class="tiles4" id="tiles"></div>
+  <div class="lsec">Today's dailies · 4 games</div>
+  <div class="lrows" id="tiles"></div>
+  <div class="lsec">Practice</div>
+  <div class="lrows" id="prac"></div>
   <p class="foot">A new puzzle in each game every day at midnight. Practice mode gives you a random puzzle any time. Progress is saved in this browser.</p>
 </div>
 <script src="shared/core.js"></script>
@@ -27,8 +30,13 @@ const d=new Date(),k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0'
 $('#hdate').textContent=d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
 const rec=id=>{try{return (JSON.parse(localStorage.getItem('pulse-daily-'+id)||'{}')||{})[k]}catch(e){return null}};
 let dn=0;
-$('#tiles').innerHTML=GAMES.map(([id,dir,name])=>{const r=rec(id),[c1,c2]=TCOL[id];if(r)dn++;
-  return `<a class="tile2${r?' isdone':''}" href="${dir}/index.html" style="--t1:${c1};--t2:${c2};text-decoration:none">${r?'<span class="ribbon">Completed</span>':''}<span class="art">${ART[id]}</span><span class="tnm">${esc(name)}</span><span class="tsub">${r?`${LVN[r.lv]} · ${esc(r.txt)}`:'Play today\'s puzzle'}</span></a>`}).join('');
+const PULSE='<svg width="14" height="14" viewBox="0 0 24 24"><polyline points="2,13 7,13 10,5 14,19 17,11 22,11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const CHECK='<svg width="14" height="14" viewBox="0 0 24 24"><polyline points="5,12.5 10,17 19,7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const row=(id,dir,name,sub,badge,cls='',hash='')=>{const [c1,c2]=TCOL[id];
+  return `<a class="lrow${cls}" href="${dir}/index.html${hash}"><span class="lic" style="--t1:${c1};--t2:${c2}">${ART[id]}</span><span class="ltx"><b>${esc(name)}</b>${sub?`<small>${sub}</small>`:''}</span>${badge}<span class="lchev"></span></a>`};
+$('#tiles').innerHTML=GAMES.map(([id,dir,name])=>{const r=rec(id);if(r)dn++;
+  return row(id,dir,name,r?`${LVN[r.lv]} · ${esc(r.txt)}`:'',r?`<span class="lbadge ok" title="Done today">${CHECK}</span>`:`<span class="lbadge" title="Today's puzzle">${PULSE}</span>`,r?' isdone':'')}).join('');
+$('#prac').innerHTML=GAMES.map(([id,dir,name])=>row(id,dir,name,'Random puzzle, any time','','','#practice')).join('');
 $('#prog').innerHTML=`<span><b>${dn}/4</b> dailies done today</span><span class="pips">${GAMES.map(([id])=>`<i class="${rec(id)?'on':''}"></i>`).join('')}</span><span class="vt"><i class="vlt">⚡</i>${dn===4?'All four done. See you tomorrow!':'Finish all four today'}</span>`;
 }
 </script>
