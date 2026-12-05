@@ -28,8 +28,8 @@ Write-Host "eligible: $($ok.Count) (skipped $coach managers without caps)"
 
 
 # ---------- the four difficulties ----------
-# Easy:       the most famous players in the world (Messi, Ronaldo, Neymar, Mbappé, Kane...).
-# Medium:     the next band: well-known players a casual fan has heard of (Cubarsí, Dimarco...).
+# Easy:       the most famous players still playing (Messi, Ronaldo, Neymar, Mbappé, Kane...). No retired players.
+# Medium:     the next band: well-known players a casual fan has heard of (Cubarsí, Dimarco...), plus retired legends.
 # Hard:       players a regular watcher should know; half from the top-5 leagues, half from outside (Pio Esposito...).
 # Impossible: anyone, any league in the world: J.League, Ukraine, Serbia, Egypt...
 # Tiers never share a player. Ranks below count only eligible players, sorted by page views.
@@ -42,8 +42,8 @@ function Pick-Band($list, [int]$count, [int]$step) {
   $res
 }
 $plan = [ordered]@{
-  easy       = { Pick-Band $ok $Days 1 }
-  medium     = { Pick-Band @($ok | Where-Object { $_.r -ge $Days }) $Days 2 }
+  easy       = { Pick-Band @($ok | Where-Object { -not $_.ret }) $Days 1 }                # still playing only
+  medium     = { Pick-Band $ok $Days 2 }                                               # next most famous, incl. retired legends
   hard       = {
     $band = @($ok | Where-Object { $_.r -ge $Days * 3 })
     $half = [int][Math]::Floor($Days / 2)
