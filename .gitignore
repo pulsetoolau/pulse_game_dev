@@ -1,2 +1,5 @@
 # Local Claude Code settings and auto-save script (personal, not part of the site)
 .claude/
+
+# Raw Wikidata downloads used to build the player database (rebuildable, large)
+tools/cache/

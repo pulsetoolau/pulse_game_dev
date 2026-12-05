@@ -1,0 +1,8 @@
+# Coaches with no senior caps in Wikidata who are still known as players: keep them as possible daily answers.
+Q185572  # Mikel Arteta
+Q10711   # Manuel Almunia
+Q317282  # Enzo Maresca
+Q358688  # Gabi
+Q44655   # Paolo Di Canio
+Q311424  # Júnior (Brazil, data missing caps)
+Q148699  # Kevin Nolan

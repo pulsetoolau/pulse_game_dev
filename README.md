@@ -16,3 +16,28 @@ Pulse Play daily mini-games, as a static website.
 Open the folder in VS Code, install the **Live Server** extension, then right-click `index.html` → **Open with Live Server**.
 
 Each game has a daily puzzle (same for everyone, new at midnight, one go per day) and a Practice mode with a random puzzle. Progress is saved in the browser.
+
+## Guess the Player data
+
+- `guess-the-player/players.js`: every guessable player (about 118,000 footballers, men and women, current and past, from every country). Each player has a nation, a club (current club if still playing, otherwise the club they played most games for), the club's league, a position and a birth year.
+- `guess-the-player/daily.js`: the daily answers, 366 per difficulty (one per day of the year, no repeats):
+  - **Easy**: the most famous players.
+  - **Medium**: the next band down, for people who watch most weekends.
+  - **Hard**: deeper cuts for hardcore fans.
+
+  Each tier mixes current and retired players.
+
+The data comes from [Wikidata](https://www.wikidata.org) (CC0). Fame is measured by how many Wikipedia languages have an article on the player. The scripts in `tools/` rebuild the data. They need PowerShell 7 and write their downloads to `tools/cache/`, which is not committed.
+
+1. `1-fetch-ids.ps1`: list every association football player with an article in 5 or more Wikipedia languages.
+2. `2-fetch-details.ps1`: fetch birth dates, nationalities, positions and club careers.
+3. `3-fetch-entities.ps1`: fetch club names, leagues and national-team flags.
+4. `4-build.ps1`: write `players.js` and the ranked candidate list.
+5. `4b-fetch-occupations.ps1`: fetch occupations so that managers and people famous outside football are not picked as answers.
+6. `5-pick-daily.ps1`: write `daily.js`, plus `tools/review-easy.txt`, `review-medium.txt` and `review-hard.txt` to check the picks.
+
+To change the answers, add a player's Wikidata id to:
+- `tools/exclude.txt` to stop them being picked.
+- `tools/keep.txt` to allow a manager without caps.
+
+Then run step 6 again.

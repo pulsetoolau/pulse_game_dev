@@ -1,0 +1,366 @@
+  50  Naohiro Ishikawa                 Japan              Yokohama F. Marinos          J1 League                    MF 1981 R  Q982043
+  50  Julian Brandt                    Germany            AFC Ajax                     Eredivisie                   MF 1996  Q3189078
+  50  Sebastian Larsson                Sweden             Birmingham City              EFL Championship             MF 1985 R  Q83638
+  50  Leonardo Spinazzola              Italy              SSC Napoli                   Serie A                      MF 1993  Q6526099
+  50  Robin Gosens                     Germany            Schalke 04                   Bundesliga                   DF 1994  Q15644548
+  50  Yuzo Kurihara                    Japan              Yokohama F. Marinos          J1 League                    DF 1983 R  Q558925
+  50  Joël Matip                       Cameroon           Schalke 04                   Bundesliga                   DF 1991 R  Q57567
+  50  Marcos Alonso Mendoza            Spain              RC Celta de Vigo             La Liga                      DF 1990  Q442838
+  50  Niko Kranjčar                    Croatia            GNK Dinamo Zagreb            Croatian Football League     MF 1984 R  Q84272
+  50  Thomas Hitzlsperger              Germany            VfB Stuttgart                Bundesliga                   MF 1982 R  Q57152
+  49  Deniz Undav                      Germany            VfB Stuttgart                Bundesliga                   FW 1996  Q55955918
+  49  Aritz Aduriz                     Spain              Athletic Club                La Liga                      FW 1981 R  Q54105
+  49  Kō Itakura                       Japan              Borussia Mönchengladbach     Bundesliga                   DF 1997  Q20038711
+  49  Mitchell Duke                    Australia          Blacktown City               National Premier Leagues NSW FW 1991 R  Q5393901
+  49  Grzegorz Krychowiak              Poland             Stade de Reims               Ligue 2                      MF 1990 R  Q1354322
+  49  Rinat Dasayev                    Soviet Union       Spartak Moscow               Russian Premier League       GK 1957 R  Q294444
+  49  Igor Tudor                       Croatia            Juventus                     Serie A                      DF 1978 R  Q276544
+  49  Morgan De Sanctis                Italy              Udinese Calcio               Serie A                      GK 1977 R  Q219618
+  49  Esteban Granero                  Spain              Real Sociedad                La Liga                      MF 1987 R  Q282990
+  49  Karim Adeyemi                    Germany            Barcelona                    La Liga                      FW 2002  Q56424307
+  49  Yasutoshi Miura                  Japan              Tokyo Verdy                  J1 League                    MF 1965 R  Q2086093
+  49  Tsukasa Hosaka                   Japan              JEF United Chiba             J1 League                    GK 1937 R  Q767675
+  49  Renato Augusto                   Brazil             S.C. Corinthians Paulista    Campeonato Paulista de Futebol MF 1988 R  Q357844
+  49  Vasilis Torosidis                Greece             Olympiacos                   Super League Greece          DF 1985 R  Q201776
+  49  Kuniya Daini                     Japan              Urawa Red Diamonds           J1 League                    DF 1944 R  Q2124748
+  49  Nicolás Tagliafico               Argentina          Olympique Lyonnais           Ligue 1                      DF 1992  Q3876530
+  49  Christian Benteke                Belgium            Al-Wahda S.C.C.              UAE Pro League               FW 1990  Q60326
+  49  Marco Borriello                  Italy              Genoa CFC                    Serie A                      FW 1982 R  Q44097
+  49  Xavi Simons                      Netherlands        Tottenham Hotspur            Premier League               MF 2003  Q65925174
+  49  Sergiño Dest                     USA                PSV Eindhoven                Eredivisie                   DF 2000  Q57456989
+  49  Hiromi Hara                      Japan              Urawa Red Diamonds           J1 League                    FW 1958 R  Q2229029
+  49  Shuhei Terada                    Japan              Kawasaki Frontale            J1 League                    DF 1975 R  Q601466
+  48  Alexander Frei                   Switzerland        Basel                        Swiss Super League           FW 1979 R  Q193024
+  48  Vladimir Stojković               Serbia             FK Partizan                  Serbian SuperLiga            GK 1983 R  Q215460
+  48  Andriy Pyatov                    Ukraine            Shakhtar Donetsk             Premier League               GK 1984 R  Q215297
+  48  Koichi Hashiratani               Japan              Yokohama F. Marinos          J1 League                    FW 1961 R  Q2522016
+  48  Naoyuki Fujita                   Japan              Sagan Tosu                   J1 League                    MF 1987  Q4473992
+  48  Cédric Soares                    Portugal           São Paulo                    Campeonato Brasileiro Série A DF 1991  Q481330
+  48  Satoshi Tezuka                   Japan              Shonan Bellmare              J1 League                    FW 1958 R  Q2274380
+  48  Roberto Di Matteo                Italy              Chelsea                      Premier League               MF 1970 R  Q193348
+  48  Fernando Morientes               Spain              Real Madrid                  La Liga                      FW 1976 R  Q45567
+  48  Tadashi Nakamura                 Japan              Tokyo Verdy                  J1 League                    DF 1971 R  Q2155402
+  48  Takeshi Watanabe                 Japan              Kashiwa Reysol               J1 League                    DF 1972 R  Q768574
+  48  Atsushi Natori                   Japan              Urawa Red Diamonds           J1 League                    MF 1961 R  Q2521807
+  48  Kazumi Takada                    Japan              Urawa Red Diamonds           J1 League                    FW 1951 R  Q2522589
+  48  Nikola Žigić                     Serbia             Birmingham City              EFL Championship             FW 1980 R  Q201373
+  48  Dejan Savićević                  Yugoslavia         FK Budućnost Podgorica       Montenegrin First League     MF 1966 R  Q135625
+  48  Marc Guéhi                       England            Manchester City              Premier League               DF 2000  Q44737396
+  48  Toru Sano                        Japan              Yokohama F. Marinos          J1 League                    DF 1963 R  Q2335674
+  48  Theofanis Gekas                  Greece             Athens Kallithea             Super League Greece 2        FW 1980 R  Q201885
+  48  Brian Clough                     England            Middlesbrough                EFL Championship             FW 1935 R  Q207658
+  48  Masanao Sasaki                   Japan              Honda                        Japan Football League        MF 1962 R  Q2268515
+  48  Lorik Cana                       Switzerland        Olympique de Marseille       Ligue 1                      DF 1983 R  Q311155
+  48  Tetsuo Sugamata                  Japan              Kashiwa Reysol               J1 League                    DF 1957 R  Q2134629
+  48  Florian Thauvin                  France             R.C. Lens                    Ligue 1                      MF 1993  Q27476
+  48  Yoshikazu Nagai                  Japan              JEF United Chiba             J1 League                    FW 1952 R  Q2189690
+  48  Sébastien Haller                 Ivory Coast        Sanfrecce Hiroshima          J1 League                    FW 1994  Q7665927
+  48  Hayuma Tanaka                    Japan              Yokohama F. Marinos          J1 League                    DF 1982 R  Q982139
+  48  Oleg Salenko                     Russia             Dynamo Kyiv                  Premier League               FW 1969 R  Q295746
+  48  Eduardo Carvalho                 Portugal           S.C. Braga                   Primeira Liga                GK 1982 R  Q299768
+  48  Jaap Stam                        Netherlands        Manchester United            Premier League               DF 1972 R  Q216917
+  48  Joe Allen                        Wales              Stoke City                   EFL Championship             MF 1990 R  Q313250
+  48  Valeriy Lobanovskyi              Ukraine            Dynamo Kyiv                  Premier League               FW 1939 R  Q324484
+  48  Cristian Romero                  Argentina          Atlético Madrid              La Liga                      DF 1998  Q28058687
+  48  Miloš Degenek                    Serbia             APOEL                        Cypriot First Division       DF 1994  Q14309492
+  48  Hiroshi Yoshida                  Japan              JEF United Chiba             J1 League                    FW 1958 R  Q2188194
+  48  Martín Zubimendi                 Spain              Arsenal                      Premier League               MF 1999  Q63384759
+  48  Mitsuru Komaeda                  Japan              Shonan Bellmare              J1 League                    MF 1950 R  Q2465615
+  47  Nobuo Kawakami                   Japan              Kashiwa Reysol               J1 League                    MF 1947 R  Q635300
+  47  Shigemi Ishii                    Japan              JEF United Chiba             J1 League                    DF 1951 R  Q1811954
+  47  Stefan Kießling                  Germany            Bayer 04 Leverkusen          Bundesliga                   FW 1984 R  Q106387
+  47  Takeshi Koshida                  Japan              Yokohama F. Marinos          J1 League                    DF 1960 R  Q972323
+  47  Enzo Maresca                     Italy              Sevilla                      La Liga                      MF 1980 R  Q317282
+  47  Diniyar Bilyaletdinov            Russia             Lokomotiv Moscow             Russian Premier League       MF 1985 R  Q192825
+  47  Andreas Köpke                    Germany            1. FC Nürnberg               2. Bundesliga                GK 1962 R  Q154856
+  47  Loïc Rémy                        France             Olympique de Marseille       Ligue 1                      FW 1987 R  Q114859
+  47  João Mário                       Portugal           AEK Athens                   Super League Greece          MF 1993  Q6298271
+  47  Émerson Leão                     Brazil             Palmeiras                    Copa Libertadores            GK 1949 R  Q274872
+  47  Hisataka Okamoto                 Japan              Kashiwa Reysol               J1 League                    FW 1933 R  Q2516814
+  47  Naoya Kondo                      Japan              Kashiwa Reysol               J1 League                    DF 1983 R  Q982145
+  47  Thiago Neves                     Brazil             Al Hilal SFC                 Saudi Pro League             MF 1985 R  Q370014
+  47  Koji Funamoto                    Japan              Sanfrecce Hiroshima          J1 League                    GK 1942 R  Q2232529
+  47  Ron-Robert Zieler                Germany            1. FC Köln                   Bundesliga                   GK 1989  Q155049
+  47  Kengo Kawamata                   Japan              Azul Claro Numazu            J3 League                    FW 1989  Q3299729
+  47  Andreas Granqvist                Sweden             Krasnodar                    Russian Premier League       DF 1985 R  Q178270
+  47  Marcelinho Carioca               Brazil             S.C. Corinthians Paulista    Campeonato Paulista de Futebol MF 1971 R  Q378101
+  47  Giovani Lo Celso                 Italy              Real Betis Balompié          La Liga                      MF 1996  Q20743436
+  47  Tadao Onishi                     Japan              Urawa Red Diamonds           J1 League                    DF 1943 R  Q939638
+  47  Maxi Pereira                     Uruguay            S.L. Benfica                 Primeira Liga                DF 1984 R  Q214886
+  47  Yasuhito Suzuki                  Japan              Cerezo Osaka                 J1 League                    GK 1959 R  Q2476257
+  47  Osamu Yamaji                     Japan              Kashima Antlers              J1 League                    DF 1929 R  Q728418
+  47  Claudio Gentile                  Italy              Juventus                     Serie A                      DF 1953 R  Q315839
+  47  Ryuji Bando                      Japan              Gamba Osaka                  J1 League                    FW 1979 R  Q558910
+  47  Tomislav Marić                   Germany            Stuttgarter Kickers          Fußball-Regionalliga Südwest FW 1973 R  Q113351
+  47  Masahiro Endo                    Japan              Júbilo Iwata                 J1 League                    DF 1970 R  Q1993131
+  47  Aleksandr Anyukov                Russia             Zenit Saint Petersburg       Russian Premier League       DF 1982 R  Q188918
+  47  Kazumi Tsubota                   Japan              Cerezo Osaka                 J1 League                    GK 1956 R  Q934383
+  47  Jimmy Floyd Hasselbaink          Netherlands        Chelsea                      Premier League               FW 1972 R  Q223176
+  47  Kenji Tochio                     Japan              JEF United Chiba             J1 League                    DF 1941 R  Q2374667
+  47  Shusaku Hirasawa                 Japan              Kashiwa Reysol               J1 League                    MF 1949 R  Q2535783
+  47  Yukitaka Omi                     Japan              Tokyo Verdy                  J1 League                    MF 1952 R  Q2471628
+  47  Daniel Schmidt                   Japan              Sint-Truidense V.V.          Belgian Pro League           GK 1992 R  Q17159642
+  47  Benoît Assou-Ekotto              Cameroon           Tottenham Hotspur            Premier League               DF 1984 R  Q77863
+  47  Yoshio Kikugawa                  Japan              Urawa Red Diamonds           J1 League                    DF 1944 R  Q515852
+  47  Yoshinobu Ishii                  Japan              Sanfrecce Hiroshima          J1 League                    MF 1939 R  Q2481333
+  47  Hans Krankl                      Austria            SK Rapid Wien                Bundesliga                   FW 1953 R  Q131529
+  47  Hiromi Kojima                    Japan              Gamba Osaka                  J1 League                    MF 1977 R  Q2360110
+  47  Míchel Salgado                   Spain              Real Madrid                  La Liga                      DF 1975 R  Q216816
+  47  Toshihiko Okimune                Japan              Kawasaki Frontale            J1 League                    DF 1959 R  Q1983987
+  46  Aldair                           Brazil             AS Roma                      Serie A                      DF 1965 R  Q297721
+  46  Nobuyo Fujishiro                 Japan              Kashima Antlers              J1 League                    MF 1960 R  Q1111710
+  46  Juliano Belletti                 Brazil             Barcelona                    La Liga                      DF 1976 R  Q237561
+  46  Michael Dawson                   England            Tottenham Hotspur            Premier League               DF 1983 R  Q59192
+  46  Ismaïla Sarr                     Senegal            Crystal Palace               Premier League               FW 1998  Q26924482
+  46  Mohamed Elneny                   Egypt              Levadiakos                   Super League Greece          MF 1992  Q3318533
+  46  Ruben Amorim                     Portugal           C.F. Os Belenenses           Liga Portugal 2              MF 1985 R  Q368682
+  46  Seki Matsunaga                   Japan              Kashiwa Reysol               J1 League                    FW 1928 R  Q2522325
+  46  Johnny Leoni                     Switzerland        Zürich                       Swiss Super League           GK 1984 R  Q351624
+  46  Aaron Ramsdale                   England            Newcastle United             Premier League               GK 1998  Q27967807
+  46  Igor Belanov                     Ukraine            Chornomorets Odesa           Premier League               FW 1960 R  Q311410
+  46  Blerim Džemaili                  Switzerland        Zürich                       Swiss Super League           MF 1986 R  Q253348
+  46  Mitsuo Kato                      Japan              Urawa Red Diamonds           J1 League                    MF 1953 R  Q2242187
+  46  Donyell Malen                    Netherlands        AS Roma                      Serie A                      FW 1999  Q24084301
+  46  Warren Zaïre-Emery               France             Paris Saint-Germain          Ligue 1                      MF 2006  Q111280241
+  46  Kazuaki Nagasawa                 Japan              Júbilo Iwata                 J1 League                    MF 1958 R  Q780053
+  46  Fábio Santos                     Brazil             S.C. Corinthians Paulista    Campeonato Paulista de Futebol DF 1985 R  Q2316179
+  46  Benni McCarthy                   South Africa       Blackburn Rovers             EFL Championship             FW 1977 R  Q214233
+  46  Mario Yepes                      Colombia           Paris Saint-Germain          Ligue 1                      DF 1976 R  Q309778
+  46  Dodô                             Brazil             Botafogo F.R.                Campeonato Brasileiro Série A FW 1974 R  Q283706
+  46  Omar Marmoush                    Egypt              Tottenham Hotspur            Premier League               FW 1999  Q28065104
+  46  Antonio Rukavina                 Serbia             FK Bežanija                  Serbian First League         DF 1984 R  Q321567
+  46  Lassad Nouioui                   Tunisia            Deportivo de A Coruña        La Liga                      FW 1986 R  Q368345
+  46  Vincent Candela                  France             AS Roma                      Serie A                      DF 1973 R  Q299624
+  46  Dani Parejo                      Spain              Valencia                     La Liga                      MF 1989 R  Q19388
+  46  Hernán Gaviria                   Colombia           Atlético Nacional            Categoría Primera A          MF 1969 R  Q81227
+  46  Willy Sagnol                     France             Bayern Munich                Bundesliga                   DF 1977 R  Q44513
+  46  Sébastien Squillaci              France             AS Monaco                    Ligue 1                      DF 1980 R  Q1942
+  46  Toninho Cerezo                   Brazil             U.C. Sampdoria               Serie B                      MF 1955 R  Q552917
+  46  Teófilo Cubillas                 Peru               Club Alianza Lima            Peruvian Primera División    MF 1949 R  Q311403
+  46  Márcio Amoroso                   Brazil             Guarani                      Campeonato Brasileiro Série B FW 1974 R  Q309731
+  46  Gerard Moreno                    Spain              Villarreal                   La Liga                      FW 1992 R  Q5550103
+  46  Fernando Redondo                 Argentina          Real Madrid                  La Liga                      MF 1969 R  Q295456
+  46  Sigfried Held                    Germany            Borussia Dortmund            Bundesliga                   FW 1942 R  Q509178
+  46  Taye Taiwo                       Nigeria            Olympique de Marseille       Ligue 1                      DF 1985 R  Q208422
+  46  Kuniharu Nakamoto                Japan              NKK SC                       Japan Football League        DF 1959 R  Q2401794
+  46  Kalvin Phillips                  England            Sheffield United             EFL Championship             MF 1995  Q20641319
+  45  Ashley Williams                  Wales              Swansea City                 EFL Championship             DF 1984 R  Q528983
+  45  Angelo Ogbonna                   Italy              West Ham United              EFL Championship             DF 1988 R  Q312937
+  45  Ragnar Sigurðsson                Iceland            IFK Göteborg                 Allsvenskan                  DF 1986 R  Q760734
+  45  Pedro Porro                      Spain              Tottenham Hotspur            Premier League               DF 1999  Q44080929
+  45  Valentin Ivanov                  Soviet Union       Torpedo Moscow               Russian First League         FW 1934 R  Q313309
+  45  Riccardo Calafiori               Italy              Arsenal                      Premier League               DF 2002  Q97999586
+  45  Abdukodir Khusanov               Uzbekistan         Manchester City              Premier League               DF 2004  Q111479885
+  45  Alexandre Lopes                  Brazil             Sport Club do Recife         Campeonato Brasileiro Série A DF 1974 R  Q181126
+  45  Cristián Zapata                  Colombia           Udinese Calcio               Serie A                      DF 1986 R  Q316762
+  45  Hans-Jörg Butt                   Germany            Bayer 04 Leverkusen          Bundesliga                   GK 1974 R  Q152354
+  45  William Troost-Ekong             Nigeria            Al Ahli SC                   Qatar Stars League           DF 1993  Q15884045
+  45  Oséas Reis dos Santos            Brazil             Palmeiras                    Copa Libertadores            FW 1971 R  Q197578
+  45  Frank Leboeuf                    France             Chelsea                      Premier League               DF 1968 R  Q290769
+  45  Emerson Palmieri                 Italy              Olympique de Marseille       Ligue 1                      DF 1994  Q5370912
+  45  Nahomi Kawasumi                  Japan              Albirex Niigata Ladies       WE League                    FW 1985  Q262587
+  45  Alessandro Bastoni               Italy              Inter Milan                  Serie A                      DF 1999 R  Q28561068
+  45  Tin Jedvaj                       Croatia            Al-Shabab                    Saudi Pro League             DF 1995  Q7807765
+  45  Mazinho Oliveira                 Brazil             Kashima Antlers              J1 League                    FW 1965 R  Q694542
+  45  Ognjen Vukojević                 Croatia            Dynamo Kyiv                  Premier League               MF 1983 R  Q294996
+  45  Shane Long                       Republic of Ireland Reading                      EFL League One               FW 1987 R  Q297964
+  45  Filip Kostić                     Serbia             PSV Eindhoven                Eredivisie                   MF 1992  Q249198
+  45  Mehmet Topal                     Turkey             Fenerbahçe Istanbul          Süper Lig                    MF 1986 R  Q348199
+  45  Aurelio Vidmar                   Australia          Adelaide City                National Premier Leagues South Australia MF 1967 R  Q524317
+  45  Pieter Huistra                   Netherlands        Rangers                      Scottish Premiership         FW 1967 R  Q943709
+  45  Jefferson Farfán                 Peru               Schalke 04                   Bundesliga                   FW 1984 R  Q295311
+  45  Jimmy Greaves                    England            Tottenham Hotspur            Premier League               FW 1940 R  Q297271
+  45  Keisuke Osako                    Japan              Sanfrecce Hiroshima          J1 League                    GK 1999 R  Q30925365
+  45  John van Loen                    Netherlands        Utrecht                      Eredivisie                   FW 1965 R  Q1387207
+  45  Donizete Oliveira                Brazil             Cruzeiro E.C.                Campeonato Brasileiro Série A MF 1968 R  Q181128
+  45  Leopoldo Luque                   Argentina          River Plate                  Argentine Primera División   FW 1949 R  Q372086
+  45  Mana Iwabuchi                    Japan              Nippon TV Tokyo Verdy Beleza WE League                    FW 1993 R  Q270767
+  45  Héctor Moreno                    Mexico             RCD Espanyol de Barcelona    La Liga                      DF 1988 R  Q313158
+  44  Cristian Zaccardo                Italy              Palermo                      Serie B                      DF 1981 R  Q154478
+  44  Dean Henderson                   England            Crystal Palace               Premier League               GK 1997  Q28059260
+  44  Edin Mujčin                      Bosnia and Herzegovina GNK Dinamo Zagreb            Croatian Football League     MF 1970 R  Q195455
+  44  Javi García                      Spain              S.L. Benfica                 Primeira Liga                MF 1987 R  Q310330
+  44  Vágner Love                      Brazil             PFC CSKA Moscow              Russian Premier League       FW 1984 R  Q295880
+  44  Kazimierz Deyna                  Poland             Legia Warsaw                 Ekstraklasa                  FW 1947 R  Q345702
+  44  Ramón Medina Bello               Argentina          River Plate                  Argentine Primera División   FW 1966 R  Q510504
+  44  Ezri Konsa                       England            Arsenal                      Premier League               DF 1997  Q27063854
+  44  Jean-Marie Pfaff                 Belgium            K.S.K. Beveren               Belgian Provincial leagues   GK 1953 R  Q155065
+  44  Adem Ljajić                      Serbia             FK Sarajevo                  Premier League of Bosnia and Herzegovina FW 1991  Q315282
+  44  Marques Batista de Abreu         Brazil             Clube Atlético Mineiro       Campeonato Brasileiro Série A FW 1973 R  Q197729
+  44  Semih Şentürk                    Turkey             Fenerbahçe Istanbul          Süper Lig                    FW 1983 R  Q378275
+  44  Georges Mikautadze               Georgia            Villarreal                   La Liga                      FW 2000  Q78541955
+  44  Alex Telles                      Brazil             Botafogo F.R.                Campeonato Brasileiro Série A DF 1992  Q15214940
+  44  Edson Álvarez                    Mexico             West Ham United              EFL Championship             MF 1997  Q27859514
+  44  Igor Cvitanović                  Croatia            GNK Dinamo Zagreb            Croatian Football League     FW 1970 R  Q556726
+  44  Saúl Martínez                    Honduras           Shanghai Shenhua             Chinese Super League         FW 1976 R  Q127982
+  44  Karl Toko Ekambi                 Cameroon           Paris                        Ligue 1                      FW 1992 R  Q18002292
+  44  Younès Belhanda                  Morocco            Al-Sailiya Sports Club       Qatar Stars League           MF 1990  Q348266
+  44  Robbie Fowler                    England            Liverpool                    Premier League               FW 1975 R  Q206548
+  44  John McGinn                      Scotland           Aston Villa                  Premier League               MF 1994 R  Q10547335
+  44  Ryan Bertrand                    England            Southampton                  EFL Championship             DF 1989 R  Q296391
+  44  Hiroki Abe                       Japan              Imabari                      J2 League                    FW 1999  Q27917453
+  44  Birkir Már Sævarsson             Iceland            Ungmennafélagið Afturelding  Besta deild karla            DF 1984  Q2602888
+  44  Frank Ordenewitz                 Germany            1. FC Köln                   Bundesliga                   FW 1965 R  Q47330
+  44  Maxwell                          Brazil             AFC Ajax                     Eredivisie                   DF 1981 R  Q215040
+  44  Nico Elvedi                      Switzerland        Leeds United                 Premier League               DF 1996  Q18637339
+  44  Nélson Luís Kerchner             Brazil             São Paulo                    Campeonato Brasileiro Série A DF 1962 R  Q181111
+  44  Ismael Saibari                   Morocco            Bayern Munich                Bundesliga                   MF 2001  Q98784065
+  44  Martin Harnik                    Germany            TuS Dassendorf               Oberliga Hamburg             MF 1987  Q60360
+  44  Steven Zuber                     Switzerland        Atromitos                    Super League Greece          MF 1991  Q673702
+  44  Lucho González                   Argentina          Porto                        Primeira Liga                MF 1981 R  Q244894
+  44  Teun Koopmeiners                 Netherlands        Juventus                     Serie A                      MF 1998  Q39498277
+  44  Brad Friedel                     USA                Blackburn Rovers             EFL Championship             GK 1971 R  Q241378
+  44  Amir Karić                       Slovenia           NK Maribor                   Slovenian PrvaLiga           DF 1973 R  Q26309
+  44  Ki Sung-yueng                    South Korea        Pohang Steelers              K League 1                   MF 1989  Q313083
+  44  Fikayo Tomori                    England            AC Milan                     Serie A                      DF 1997  Q24068577
+  43  Rickie Lambert                   England            Southampton                  EFL Championship             FW 1982 R  Q511720
+  43  Didier Zokora                    Ivory Coast        K.R.C. Genk                  Belgian Pro League           MF 1980 R  Q207397
+  43  Kamil Grosicki                   Poland             Pogoń Szczecin               Ekstraklasa                  MF 1988  Q319884
+  43  Jannik Vestergaard               Denmark            TSG 1899 Hoffenheim          Bundesliga                   DF 1992 R  Q66358
+  43  Eljif Elmas                      North Macedonia    Atalanta BC                  Serie A                      MF 1999  Q25409292
+  43  Islam Slimani                    Algeria            CR Belouizdad                Algerian Ligue Professionnelle 1 FW 1988 R  Q1347269
+  43  Davit Mujiri                     Georgia            SK Sturm Graz                Bundesliga                   MF 1978 R  Q709320
+  43  Federico Macheda                 Italy              Asteras Tripoli              Super League Greece          FW 1991  Q208673
+  43  Chanathip Songkrasin             Thailand           BG Pathum United             Thai League 1                MF 1993  Q3196760
+  43  Ron Vlaar                        Netherlands        Feyenoord Rotterdam          Eredivisie                   DF 1985 R  Q212617
+  43  Kyogo Furuhashi                  Japan              LA Galaxy                    Major League Soccer          FW 1995  Q28690600
+  43  Bruno Martins Indi               Netherlands        Sparta Rotterdam             Eredivisie                   DF 1992  Q198064
+  43  Ray Clemence                     England            Liverpool                    Premier League               GK 1948 R  Q363148
+  43  Vitaliy Parakhnevych             Ukraine            SC Odesa                     Soviet Second League         FW 1969 R  Q496888
+  43  Luigi Di Biagio                  Italy              Inter Milan                  Serie A                      MF 1971 R  Q314053
+  43  Giovanni Reyna                   USA                Borussia Dortmund            Bundesliga                   MF 2002 R  Q75019636
+  43  Sebastian Rode                   Germany            Eintracht Frankfurt          Bundesliga                   MF 1990 R  Q642850
+  43  Miho Fukumoto                    Japan              Okayama Yunogo Belle         Nadeshiko League             GK 1983 R  Q292367
+  43  Françoaldo Sena de Souza         Brazil             São Paulo                    Campeonato Brasileiro Série A FW 1976 R  Q712145
+  43  Luca Zidane                      Algeria            CD Leganés                   LaLiga 2                     GK 1998  Q19952334
+  43  Serhiy Skachenko                 Ukraine            Torpedo Moscow               Russian First League         FW 1972 R  Q483202
+  43  Albin Ekdal                      Sweden             U.C. Sampdoria               Serie B                      MF 1989 R  Q371652
+  43  Viktor Claesson                  Sweden             IFK Värnamo                  Allsvenskan                  MF 1992  Q973265
+  43  Josip Iličić                     Slovenia           Koper                        Slovenian PrvaLiga           MF 1988  Q510462
+  43  Matteo Pessina                   Italy              AC Monza                     Serie A                      MF 1997  Q21622362
+  43  Kim Min-jae                      South Korea        Bayern Munich                Bundesliga                   DF 1996  Q28699707
+  43  Guido Alvarenga                  Paraguay           Deportivo Mandiyú            Torneo Argentino Β           MF 1970 R  Q197567
+  43  Tiemoué Bakayoko                 France             AS Monaco                    Ligue 1                      MF 1994 R  Q15063275
+  43  Nayef Aguerd                     Morocco            Olympique de Marseille       Ligue 1                      MF 1996  Q28872567
+  43  Daniele Bonera                   Italy              AC Milan                     Serie A                      DF 1981 R  Q234885
+  43  Alen Avdić                       Bosnia and Herzegovina Avispa Fukuoka               J1 League                    FW 1977 R  Q195429
+  43  Yuri Gazinskiy                   Russia             Ural Yekaterinburg           Russian First League         MF 1989  Q8061503
+  43  Mikheil Kavelashvili             Georgia            Dinamo Tbilisi               Erovnuli Liga                FW 1971 R  Q711893
+  43  Park Chu-young                   South Korea        Seoul                        K League 1                   FW 1985 R  Q210928
+  43  Antônio Benedito da Silva        Brazil             Associação Portuguesa de Desportos Campeonato Brasileiro Série A MF 1965 R  Q128276
+  43  Jonathan David                   Canada             Atlético Madrid              La Liga                      FW 2000  Q56085180
+  43  Baba Rahman                      Ghana              SpVgg Greuther Fürth         2. Bundesliga                DF 1994 R  Q317389
+  43  Birgit Prinz                     Germany            FSV Frankfurt                2. Bundesliga                FW 1977 R  Q109868
+  42  Óscar Duarte                     Costa Rica         Deportivo Saprissa           Liga FPD                     DF 1989  Q2063279
+  42  Juan Pablo Sorín                 Argentina          Cruzeiro E.C.                Campeonato Brasileiro Série A DF 1976 R  Q220746
+  42  Andrés Palop                     Spain              Sevilla                      La Liga                      GK 1973 R  Q212223
+  42  Jean Makoun                      Cameroon           Lille OSC                    Ligue 1                      MF 1983 R  Q213119
+  42  Anton Miranchuk                  Russia             Lokomotiv Moscow             Russian Premier League       MF 1995 R  Q24009868
+  42  Abdeljalil Hadda                 Morocco            Sporting de Gijón            LaLiga 2                     FW 1972 R  Q596224
+  42  Sérgio Manoel                    Brazil             Santos                       Campeonato Paulista de Futebol MF 1972 R  Q197553
+  42  Marvin Plattenhardt              Germany            Hertha BSC                   2. Bundesliga                DF 1992 R  Q72214
+  42  Marcos Paulo                     Brazil             Cruzeiro E.C.                Campeonato Brasileiro Série A MF 1977 R  Q653138
+  42  Oscar Ruggeri                    Argentina          Boca Juniors                 Argentine Primera División   DF 1962 R  Q346942
+  42  Carlos Sánchez                   Colombia           Valenciennes                 Ligue 3                      MF 1986 R  Q116602
+  42  Lee Kang-in                      South Korea        Atlético Madrid              La Liga                      FW 2001  Q16174734
+  42  Ehsan Hajsafi                    Iran               Sepahan                      Persian Gulf Pro League      DF 1990  Q2762113
+  42  Alexis Saelemaekers              Belgium            AC Milan                     Serie A                      MF 1999  Q49166190
+  42  Gregor Kobel                     Switzerland        Borussia Dortmund            Bundesliga                   GK 1997  Q36184031
+  42  Azzedine Ounahi                  Morocco            Panathinaikos                Super League Greece          MF 2000  Q108109586
+  42  Heurelho Gomes                   Brazil             PSV Eindhoven                Eredivisie                   GK 1981 R  Q177885
+  42  Denílson Pereira Neves           Brazil             São Paulo                    Campeonato Brasileiro Série A MF 1988 R  Q215322
+  42  Kim Young-gwon                   South Korea        Ulsan HD                     K League 1                   DF 1990  Q168530
+  42  Gabriel Popescu                  Romania            U Craiova 1948               Liga III                     MF 1973 R  Q476817
+  42  Tijjani Reijnders                Netherlands        Al Qadsiah                   Saudi First Division League  MF 1998  Q39500352
+  42  Mario Gavranović                 Switzerland        Zürich                       Swiss Super League           FW 1989 R  Q459184
+  42  José Ortigoza                    Paraguay           Club Sol de América          Paraguayan División Intermedia FW 1987 R  Q491544
+  42  Dmitri Sychev                    Russia             Lokomotiv Moscow             Russian Premier League       FW 1983 R  Q299383
+  42  Urby Emanuelson                  Netherlands        AFC Ajax                     Eredivisie                   DF 1986 R  Q311043
+  42  Santiago Arias                   Colombia           Independiente                Argentine Primera División   DF 1992  Q2502118
+  42  Fyodor Kudryashov                Russia             Akhmat Grozny                Russian Premier League       DF 1987 R  Q2701361
+  42  Ciaran Clark                     Republic of Ireland Aston Villa                  Premier League               DF 1989 R  Q350976
+  42  Donald-Olivier Sié               Ivory Coast        Racing Club de France Football Championnat National 1       MF 1970 R  Q181041
+  42  Michel Pensée                    Cameroon           Seongnam                     K League 2                   DF 1973 R  Q166666
+  42  Dan Calichman                    USA                LA Galaxy                    Major League Soccer          MF 1968 R  Q247543
+  42  Adrien Silva                     Portugal           Sporting CP                  Primeira Liga                MF 1989 R  Q2724855
+  42  Peter Utaka                      Belgium            Odense Boldklub              Danish Superliga             FW 1984 R  Q926378
+  42  Hugo Ekitike                     France             Liverpool                    Premier League               FW 2002  Q100602910
+  42  Valdir Benedito                  Brazil             Clube Atlético Mineiro       Campeonato Brasileiro Série A MF 1965 R  Q181096
+  42  Celestine Babayaro               Nigeria            Chelsea                      Premier League               DF 1978 R  Q312354
+  42  Joel Griffiths                   Australia          Newcastle Jets               A-League Men                 FW 1979 R  Q632065
+  42  Steve Perryman                   England            Tottenham Hotspur            Premier League               MF 1951 R  Q376930
+  42  Sergio Reguilón                  Spain              Inter Miami                  Major League Soccer          DF 1996  Q24258610
+  42  Ola Aina                         Nigeria            Hull City                    Premier League               DF 1996 R  Q20730338
+  41  Wilfred Ndidi                    Nigeria            Beşiktaş                     Süper Lig                    MF 1996  Q19587938
+  41  Balázs Dzsudzsák                 Hungary            Debreceni VSC                Nemzeti Bajnokság I          FW 1986  Q314590
+  41  Armando Sadiku                   Albania            Lugano                       Swiss Super League           FW 1991 R  Q2015958
+  41  Pape Gueye                       Senegal            Villarreal                   La Liga                      MF 1999 R  Q45935395
+  41  Besart Berisha                   Albania            Brisbane Roar                A-League Men                 FW 1985 R  Q536773
+  41  Almoez Ali                       Qatar              Al-Duhail SC                 Qatar Stars League           FW 1996 R  Q21011188
+  41  Youssouf Fofana                  France             Sevilla                      La Liga                      MF 1999  Q56282611
+  41  Nicolas Lombaerts                Belgium            Zenit Saint Petersburg       Russian Premier League       DF 1985 R  Q437457
+  41  Jorge Valdivia                   Chile              Palmeiras                    Copa Libertadores            MF 1983 R  Q360782
+  41  Gordon Schildenfeld              Croatia            HNK Šibenik                  Third Football League        DF 1985 R  Q314048
+  41  Glenn Hoddle                     England            Tottenham Hotspur            Premier League               MF 1957 R  Q296666
+  41  Riqui Puig                       Spain              Barcelona                    La Liga                      MF 1999 R  Q50315237
+  41  Donny van de Beek                Netherlands        Girona                       LaLiga 2                     MF 1997  Q19059840
+  41  Mubarak Wakaso                   Ghana              Elche                        La Liga                      MF 1990 R  Q980653
+  41  Fábio Aurélio                    Brazil             Valencia                     La Liga                      DF 1979 R  Q216910
+  41  Rubén Baraja                     Spain              Valencia                     La Liga                      MF 1975 R  Q299488
+  41  Radivoje Manić                   Serbia             FK Radnički Pirot            Serbian League East          FW 1972 R  Q486523
+  41  Max Morlock                      Germany            1. FC Nürnberg               2. Bundesliga                FW 1925 R  Q366361
+  41  Jan Ceulemans                    Belgium            Club Brugge K.V.             Belgian Pro League           FW 1957 R  Q312618
+  41  Felix Nmecha                     Germany            Manchester City              Premier League               MF 2000 R  Q60889488
+  41  Ayumi Hara                       Japan              Iga FC Kunoichi Mie          Nadeshiko League             MF 1979 R  Q3631394
+  41  Curtis Jones                     England            Inter Milan                  Serie A                      MF 2001  Q59913917
+  41  Alexandre Torres                 Brazil             Nagoya Grampus               J1 League                    DF 1966 R  Q888627
+  41  Ubaldo Fillol                    Argentina          River Plate                  Argentine Primera División   GK 1950 R  Q140319
+  41  Konrad Laimer                    Austria            Bayern Munich                Bundesliga                   MF 1997  Q18670270
+  41  Stefano Lilipaly                 Netherlands        Semen Padang                 Indonesian Premier League    MF 1990  Q528420
+  41  Joakim Mæhle                     Denmark            VfL Wolfsburg                2. Bundesliga                DF 1997  Q26405209
+  41  Gélson Fernandes                 Switzerland        Stade Rennais                Ligue 1                      MF 1986 R  Q213095
+  41  Marco Ureña                      Costa Rica         Sporting Football Club       Segunda División de Costa Rica FW 1990  Q1511793
+  41  Tom Starke                       Germany            MSV Duisburg                 2. Bundesliga                GK 1981 R  Q312115
+  41  Miyuki Yanagita                  Japan              Urawa Red Diamonds Ladies    Nadeshiko League             MF 1981 R  Q6884573
+  41  David Odonkor                    Germany            Borussia Dortmund            Bundesliga                   FW 1984 R  Q160795
+  41  Denis Irwin                      Republic of Ireland Manchester United            Premier League               DF 1965 R  Q317807
+  40  Adrián Ramos                     Colombia           América de Cali              Categoría Primera A          FW 1986  Q370348
+  40  Emile Smith Rowe                 England            Fulham                       Premier League               MF 2000  Q55820249
+  40  Cicinho                          Brazil             Sivasspor                    TFF First League             DF 1980 R  Q221798
+  40  Gabriel Paletta                  Italy              Parma Calcio 1913            Serie A                      DF 1986 R  Q342342
+  40  Włodzimierz Lubański             Poland             Górnik Zabrze                Ekstraklasa                  FW 1947 R  Q313446
+  40  Giancarlo Antognoni              Italy              ACF Fiorentina               Serie A                      MF 1954 R  Q379326
+  40  Taribo West                      Nigeria            AJ Auxerre                   Ligue 1                      DF 1974 R  Q449434
+  40  Aliou Cissé                      Senegal            Paris Saint-Germain          Ligue 1                      MF 1976 R  Q2604671
+  40  Shota Arveladze                  Georgia            Trabzonspor                  Süper Lig                    FW 1973 R  Q314365
+  40  Amauri                           Brazil             AC ChievoVerona              Serie D                      FW 1980 R  Q62198
+  40  Carlos Gamarra                   Paraguay           Cerro Porteño                Paraguayan Primera División  DF 1971 R  Q295512
+  40  Rainer Bonhof                    Germany            Borussia Mönchengladbach     Bundesliga                   MF 1952 R  Q44951
+  40  Cosmin Contra                    Romania            Dinamo Bucharest             Liga I                       DF 1975 R  Q296215
+  40  Midori Honda                     Japan              Nippon TV Tokyo Verdy Beleza WE League                    MF 1964 R  Q11520641
+  40  Edu Coimbra                      Brazil             America                      Campeonato Carioca           MF 1947 R  Q2548141
+  40  Luis Fernandez                   France             Paris Saint-Germain          Ligue 1                      MF 1959 R  Q314861
+  40  Ayaka Yamashita                  Japan              Nippon TV Tokyo Verdy Beleza WE League                    GK 1995 R  Q21019784
+  40  Josip Šimunić                    Croatia            Hertha BSC                   2. Bundesliga                DF 1978 R  Q295027
+  40  Héctor Cúper                     Argentina          Ferro Carril Oeste           Primera Nacional             DF 1955 R  Q314599
+  40  Ulf Kirsten                      Germany            Bayer 04 Leverkusen          Bundesliga                   FW 1965 R  Q310519
+  40  Jens Nowotny                     Germany            Bayer 04 Leverkusen          Bundesliga                   DF 1974 R  Q159050
+  40  Davide Calabria                  Italy              Panathinaikos                Super League Greece          DF 1996  Q20019273
+  39  Fulvio Collovati                 Italy              AC Milan                     Serie A                      DF 1957 R  Q366073
+  39  Paulo Bento                      Portugal           Real Oviedo                  LaLiga 2                     MF 1969 R  Q316733
+  39  Trevor Francis                   England            Birmingham City              EFL Championship             FW 1954 R  Q345221
+  39  Sotiris Kyrgiakos                Greece             Panathinaikos                Super League Greece          DF 1979 R  Q208430
+  39  Ryan Nelsen                      New Zealand        Blackburn Rovers             EFL Championship             DF 1977 R  Q208557
+  39  Herbert Wimmer                   Germany            Borussia Mönchengladbach     Bundesliga                   MF 1944 R  Q383106
+  39  Edwin Ifeanyi                    Cameroon           Tokyo                        J1 League                    MF 1972 R  Q3245489
+  39  Les Ferdinand                    England            Queens Park Rangers          EFL Championship             FW 1966 R  Q311709
+  39  Andrei Kanchelskis               Russia             Manchester United            Premier League               FW 1969 R  Q312148
+  39  Martin Peters                    England            West Ham United              EFL Championship             MF 1943 R  Q505028
+  39  Július Bielik                    Czechoslovakia     AC Sparta Prague             Czech First League           DF 1962 R  Q2629215
+  39  Carlos Bocanegra                 USA                Chicago Fire                 Major League Soccer          DF 1979 R  Q213091
+  38  Igor Netto                       Soviet Union       Spartak Moscow               Russian Premier League       MF 1930 R  Q48355
+  38  Åge Hareide                      Norway             Molde FK                     Eliteserien                  DF 1953 R  Q270832
+  38  Diego Tristán                    Spain              Deportivo de A Coruña        La Liga                      FW 1976 R  Q12278088
+  38  Bernard Lama                     France             Paris Saint-Germain          Ligue 1                      GK 1963 R  Q314328
+  38  Fernando Couto                   Portugal           SS Lazio                     Serie A                      DF 1969 R  Q313468
+  38  Giuseppe Favalli                 Italy              SS Lazio                     Serie A                      DF 1972 R  Q270359

@@ -1,0 +1,20 @@
+# Never use these players as a daily answer (they can still be guessed). One Wikidata id per line.
+# Famous mainly as managers
+Q44980   # Alex Ferguson
+# Famous mainly for something other than football
+Q119562  # Sergio Vila Losada (streamer)
+Q122003  # Julio Iglesias
+Q57775   # Boyko Borissov
+Q271464  # Terry Crews
+Q202693  # Jo Nesbø
+Q44473   # O. J. Simpson
+Q171962  # Yochanan Vollach
+Q2633169 # Kozo Tashima
+Q156736  # Eduardo Chillida
+Q320224  # Nicky Byrne
+Q381121  # Simen Agdestein
+Q727786  # Raf Vallone
+Q310406  # Al-Saadi Gaddafi
+Q331786  # Kaj Leo Johannesen
+# Bad data
+Q222815  # Daniel Jarque (wrong birth year)
