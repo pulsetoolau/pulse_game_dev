@@ -42,9 +42,27 @@ foreach ($f in Get-ChildItem $cache -Filter 'teams_*.json') {
     if ($r.x) { $team[$r.t].x = $true }
     # league: skip other sports (multi-sport clubs like Boca Juniors) and turn a season item ("2019 J1 League") into the league
     $ln = "$($r.ln)" -replace '^\d{4}([–/-]\d{2,4})?\s+', ''
-    if ($ln -and -not $team[$r.t].l -and $ln -notmatch '^Q\d+$' -and $ln -notmatch '(?i)volei|volley|basket|handball|hockey|rugby|futsal|women|femin|cricket|baseball|bandy|water polo') { $team[$r.t].l = $ln }
+    if ($ln -and -not $team[$r.t].l -and $ln -notmatch '^Q\d+$' -and $ln -notmatch '(?i)volei|volley|basket|handball|hockey|rugby|futsal|women|femin|cricket|baseball|bandy|water polo' -and $ln -notmatch '(?i)\bcopa\b|\bcup\b|libertadores|sudamericana|champions league|europa league|conference league|coppa|pokal|supercopa|trophy|\bcoupe\b|\bta[cç]a\b') { $team[$r.t].l = $ln; $team[$r.t].lq = $r.l; $team[$r.t].c = $r.c }
   }
 }
+# leagues that share a name across countries ("Premier League" = England and Ukraine): the main one keeps the name,
+# the others get the country added, e.g. "Premier League (Ukraine)"
+$MAINLG = @{ 'Premier League' = 'Q9448'; 'Bundesliga' = 'Q82595'; 'Ligue 1' = 'Q13394'; 'Ligue 2' = 'Q217374'; 'Serie A' = 'Q15804' }
+$lgq = @{}   # label -> league qid -> @{ n = teams; c = country counts }
+foreach ($t in $team.Values) { if ($t.lq) { if (-not $lgq[$t.l]) { $lgq[$t.l] = @{} }; if (-not $lgq[$t.l][$t.lq]) { $lgq[$t.l][$t.lq] = @{ n = 0; c = @{} } }; $e = $lgq[$t.l][$t.lq]; $e.n++; if ($t.c) { $e.c[$t.c] = 1 + [int]$e.c[$t.c] } } }
+$lgRename = @{}
+foreach ($l in $lgq.Keys) {
+  if ($lgq[$l].Count -lt 2) { continue }
+  $main = if ($MAINLG[$l]) { $MAINLG[$l] } else { ($lgq[$l].GetEnumerator() | Sort-Object { $_.Value.n } -Descending | Select-Object -First 1).Key }
+  $mainC = ($lgq[$l][$main].c.GetEnumerator() | Sort-Object Value -Descending | Select-Object -First 1).Key
+  foreach ($q in $lgq[$l].Keys) {
+    if ($q -eq $main) { continue }
+    $cq = ($lgq[$l][$q].c.GetEnumerator() | Sort-Object Value -Descending | Select-Object -First 1).Key
+    if ($cq -and $cq -ne $mainC -and $labels[$cq]) { $cn = Map-Nation $labels[$cq]; if (-not $cn) { $cn = $labels[$cq] }; $lgRename[$q] = "$l ($cn)" }
+  }
+}
+foreach ($t in $team.Values) { if ($t.lq -and $lgRename[$t.lq]) { $t.l = $lgRename[$t.lq] } }
+Write-Host "renamed $($lgRename.Count) leagues that share a name with another country's league"
 # short club names ("Real Madrid Club de Fútbol" -> "Real Madrid"), used only when no other club shortens to the same name
 function Short-Club($n) {
   $s = $n -replace '^(FC|F\.C\.|Club Atlético|Clube de Regatas do|Sociedade Esportiva) ', ''

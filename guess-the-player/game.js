@@ -22,17 +22,20 @@ const dash=v=>v==null||v===''?'<span style="opacity:.6">—</span>':esc(v);
 function dayOfYear(d=new Date()){return Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,1))/864e5)}
 
 Object.assign(G,{
-gplayer:{ic:'🕵️',name:'Guess the Player',d:"Footballdle-style: guess a player and the clues show how close you are on nationality, league, club, position and age. A new mystery player every day, with a different one for each difficulty.",best:'+5 / 10 / 15 pts · 1–6 XP',
- lv:{easy:'Household names. 10 guesses. Start with 3 leads: still playing or retired, position and league.',medium:'For the weekend regular. 8 guesses. Start with 2 leads: still playing or retired, and position.',hard:'For the hardcore. 6 guesses. Start with 2 leads: still playing or retired, and confederation.'},
+gplayer:{ic:'🕵️',name:'Guess the Player',d:"Footballdle-style: guess a player and the clues show how close you are on nationality, league, club, position and age. A new mystery player every day, with a different one for each difficulty.",best:'+5 / 10 / 15 / 25 pts · 1–7 XP',
+ lv:{easy:'Famous players everyone knows. 10 guesses. Start with 3 leads: still playing or retired, position and league.',
+  medium:'Players from the big, popular clubs. 8 guesses. Start with 3 leads: still playing or retired, position and league.',
+  hard:'Players from popular leagues outside the top 5: Eredivisie, Primeira Liga, MLS, Saudi Pro League and more. 7 guesses. Start with 2 leads: still playing or retired, and position.',
+  impossible:'Retired deep cuts from leagues like Japan\'s J.League. 6 guesses. Start with 2 leads: retired, and confederation.'},
  run(api){
   api.el.innerHTML='<div class="loading">Loading players…</div>';
   setTimeout(()=>{if(!api.alive)return;const P=players(),list=DAILY_PLAYERS[api.lv];
   const A=P[api.practice?list[ri(list.length,api.r)]:list[dayOfYear()%list.length]];
   const conf=p=>({UEFA:'Europe (UEFA)',CONMEBOL:'South America (CONMEBOL)',CAF:'Africa (CAF)',AFC:'Asia (AFC)',CONCACAF:'North & Central America (CONCACAF)',OFC:'Oceania (OFC)'}[(NAT[p[1]]||[])[1]]||'');
   const HP={st:['Status',A[6]?'Retired':'Still playing'],pos:['Position',POSN[A[4]]],lg:['League',esc(A[3])],cf:['Nation is in',conf(A)],dec:['Born in the',`${Math.floor(A[5]/10)*10}s`],init:['Name starts with',esc(A[0][0])]};
-  const order={easy:['st','pos','lg','cf','dec','init'],medium:['st','pos','lg','cf','dec','init'],hard:['st','cf','pos','dec','lg']}[api.lv].map(k=>HP[k]);
+  const order={easy:['st','pos','lg','cf','dec','init'],medium:['st','pos','lg','cf','dec','init'],hard:['st','pos','cf','lg','dec','init'],impossible:['st','cf','pos','dec','lg']}[api.lv].map(k=>HP[k]);
   gridGame(api,{noun:'player',answer:A,list:P,name:p=>p[0],search:q=>searchPlayers(q),label:playerLabel,lookup:lookupPlayer,
-  tries:{easy:10,medium:8,hard:6}[api.lv],hints:order,start:{easy:3,medium:2,hard:2}[api.lv],
+  tries:{easy:10,medium:8,hard:7,impossible:6}[api.lv],hints:order,start:{easy:3,medium:3,hard:2,impossible:2}[api.lv],
   intro:'Guess the mystery player. Green = match, yellow = close, ↑ ↓ = the answer is higher or lower.',
   cols:[{h:'Nation',v:p=>p[1]?`${(NAT[p[1]]||['🏳️'])[0]} ${esc(p[1])}`:dash(null),c:(g,a)=>g[1]&&g[1]===a[1]?'g':g[1]&&(NAT[g[1]]||[])[1]===(NAT[a[1]]||[])[1]?'y':'n'},
    {h:'League',v:p=>dash(p[3]),c:(g,a)=>g[3]&&g[3]===a[3]?'g':'n'},

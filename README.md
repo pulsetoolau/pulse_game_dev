@@ -20,12 +20,13 @@ Each game has a daily puzzle (same for everyone, new at midnight, one go per day
 ## Guess the Player data
 
 - `guess-the-player/players.js`: every guessable player (about 118,000 footballers, men and women, current and past, from every country). Each player has a nation, a club (current club if still playing, otherwise the club they played most games for), the club's league, a position and a birth year.
-- `guess-the-player/daily.js`: the daily answers, 366 per difficulty (one per day of the year, no repeats):
-  - **Easy**: the most famous players.
-  - **Medium**: the next band down, for people who watch most weekends.
-  - **Hard**: deeper cuts for hardcore fans.
+- `guess-the-player/daily.js`: the daily answers, 366 per difficulty (one per day of the year, no player used twice):
+  - **Easy**: famous players everyone knows.
+  - **Medium**: players from the big, popular clubs.
+  - **Hard**: players from popular leagues outside the top 5 (Eredivisie, Primeira Liga, MLS, Saudi Pro League and others).
+  - **Impossible**: retired deep cuts from leagues like Japan's J.League.
 
-  Each tier mixes current and retired players.
+  The club lists and league lists behind each tier are at the top of `tools/5-pick-daily.ps1`.
 
 The data comes from [Wikidata](https://www.wikidata.org) (CC0). Fame is measured by how many Wikipedia languages have an article on the player. The scripts in `tools/` rebuild the data. They need PowerShell 7 and write their downloads to `tools/cache/`, which is not committed.
 

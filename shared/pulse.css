@@ -501,3 +501,7 @@ button:focus-visible,input:focus-visible{outline-color:var(--acc2)!important}
 /* difficulty colours */
 .lv-easy{color:#2BF27A!important}.lv-medium{color:#FFCC1F!important}.lv-hard{color:#FF3D5A!important}.lv-practice{color:#38C8FF!important}
 .lv3 .lvn.lv-easy{text-shadow:0 0 14px rgba(43,242,122,.45)}.lv3 .lvn.lv-medium{text-shadow:0 0 14px rgba(255,204,31,.45)}.lv3 .lvn.lv-hard{text-shadow:0 0 14px rgba(255,61,90,.45)}
+/* Impossible difficulty: vivid magenta */
+.lv-impossible{color:#FF3DF5!important}
+.lv3 .lvn.lv-impossible{text-shadow:0 0 14px rgba(255,61,245,.5)}
+.lv3{grid-template-columns:104px minmax(0,1fr) 16px!important}

@@ -34,7 +34,7 @@ function intro() {
         <button data-m="1" class="${practice ? 'on' : ''}">Practice (random)</button>
       </div>
       <h4 class="lvh">Choose your difficulty</h4>
-      <div class="lvl3">${['easy','medium','hard'].map(lv => `<button class="lv3 lv3-${lv}${sel === lv ? ' on' : ''}" data-lv="${lv}"><span class="lvn lv-${lv}">${LVN[lv]}</span><span class="lvd">${esc(g.lv[lv])}</span></button>`).join('')}</div>
+      <div class="lvl3">${Object.keys(g.lv).map(lv => `<button class="lv3 lv3-${lv}${sel === lv ? ' on' : ''}" data-lv="${lv}"><span class="lvn lv-${lv}">${LVN[lv]}</span><span class="lvd">${esc(g.lv[lv])}</span></button>`).join('')}</div>
       <button class="go" id="start">${practice ? 'Start practice' : 'Start'} · ${LVN[sel]}</button>
       <p class="note2">${practice ? 'Practice: a random puzzle every time.' : 'Today\'s puzzle is the same for everyone and changes at midnight. One go per day.'}</p>
     </div>`;
