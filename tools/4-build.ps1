@@ -1,6 +1,6 @@
 # Step 4: build the Guess the Player database from the Wikidata cache.
 # Output: guess-the-player/players.js (all guessable players)
-#         tools/cache/candidates.tsv (players complete enough to be a daily answer, ranked by fame)
+#         tools/cache/candidates.tsv (players complete enough to be a daily answer, ranked by page views)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $cache = Join-Path $PSScriptRoot 'cache'
@@ -135,19 +135,41 @@ foreach ($t in ($use.Keys | Sort-Object { $use[$_] } -Descending)) { $s = Short-
 $clubLabel = @{}; foreach ($t in $use.Keys) { $s = Short-Club $team[$t].n; $clubLabel[$t] = if ($owner[$s] -eq $t) { $s } else { $team[$t].n } }
 foreach ($p in $players) { if ($p.club) { $p.club = $clubLabel[$p.club] } }
 
+# ---------- current fame: English Wikipedia page views, last 12 months (step 4c; 0 if not fetched yet) ----------
+$pv = @{}; $pvf = Join-Path $cache 'pv.csv'
+if (Test-Path $pvf) { foreach ($l in Get-Content $pvf) { $a = $l -split ','; $pv[$a[0]] = [int64]$a[1] } }
+foreach ($p in $players) { $p | Add-Member v ([int64]$pv[$p.q]) }
+Write-Host "page views loaded for $($pv.Count) players"
+
+# ---------- manual fixes for famous players with missing or wrong Wikidata facts (tools/overrides.tsv) ----------
+# one fix per line: <wikidata id> <tab> <field> <tab> <value>; fields: club, lg (league), pos (GK/DF/MF/FW), ret (0 = still playing, 1 = retired), nat, b (birth year)
+$ovf = Join-Path $PSScriptRoot 'overrides.tsv'
+if (Test-Path $ovf) {
+  $byQ = @{}; foreach ($p in $players) { $byQ[$p.q] = $p }
+  $nOv = 0
+  foreach ($l in Get-Content $ovf -Encoding utf8) {
+    if ($l -match '^\s*(#|$)') { continue }
+    $a = $l -split "`t"; if ($a.Count -lt 3 -or -not $byQ[$a[0].Trim()]) { continue }
+    $p = $byQ[$a[0].Trim()]; $v = $a[2].Trim()
+    switch ($a[1].Trim()) { 'club' { $p.club = $v } 'lg' { $p.lg = $v } 'pos' { $p.pos = $v } 'ret' { $p.ret = $v -eq '1' } 'nat' { $p.nat = $v } 'b' { $p.b = [int]$v } }
+    $nOv++
+  }
+  Write-Host "applied $nOv manual fixes"
+}
+
 # ---------- unique display names ----------
 $byName = $players | Group-Object n
 foreach ($g in $byName) {
   if ($g.Count -gt 1) {
-    $top = $g.Group | Sort-Object f -Descending
+    $top = $g.Group | Sort-Object v, f -Descending
     for ($i = 1; $i -lt $top.Count; $i++) { $top[$i].n = "$($top[$i].n) ($(if ($top[$i].b) { $top[$i].b } else { $top[$i].nat }))" }
   }
 }
 # a second pass in case the year did not disambiguate
-$seen = @{}; foreach ($p in ($players | Sort-Object f -Descending)) { $base = $p.n; $i = 2; while ($seen.ContainsKey($p.n.ToLower())) { $p.n = "$base #$i"; $i++ }; $seen[$p.n.ToLower()] = 1 }
+$seen = @{}; foreach ($p in ($players | Sort-Object v, f -Descending)) { $base = $p.n; $i = 2; while ($seen.ContainsKey($p.n.ToLower())) { $p.n = "$base #$i"; $i++ }; $seen[$p.n.ToLower()] = 1 }
 
 # ---------- write players.js ----------
-$sorted = @($players | Sort-Object @{ e = 'f'; Descending = $true }, n)
+$sorted = @($players | Sort-Object @{ e = 'v'; Descending = $true }, @{ e = 'f'; Descending = $true }, n)
 $dict = @{ nat = [System.Collections.Generic.List[string]]::new(); club = [System.Collections.Generic.List[string]]::new(); lg = [System.Collections.Generic.List[string]]::new() }
 $idx = @{ nat = @{}; club = @{}; lg = @{} }
 function Ix($kind, $v) { if (-not $v) { return '' }; if (-not $idx[$kind].ContainsKey($v)) { $idx[$kind][$v] = $dict[$kind].Count; $dict[$kind].Add($v) }; return $idx[$kind][$v] }
@@ -156,13 +178,13 @@ foreach ($p in $sorted) {
   $clean = $p.n -replace '[\t\n|]', ' '
   [void]$sb.Append($clean).Append('|').Append((Ix nat $p.nat)).Append('|').Append((Ix club $p.club)).Append('|').Append((Ix lg $p.lg)).Append('|').Append($p.pos).Append('|').Append($p.b).Append('|').Append($(if ($p.ret) { 1 } else { '' })).Append("`n")
 }
-$js = "/* Guess the Player database: $($sorted.Count) players from Wikidata (CC0), built $(Get-Date -Format 'yyyy-MM-dd') by tools/4-build.ps1.`n   Rows: name|nation|club|league|position|born|retired (indexes into the lists below). Sorted by fame. */`n" +
+$js = "/* Guess the Player database: $($sorted.Count) players from Wikidata (CC0), built $(Get-Date -Format 'yyyy-MM-dd') by tools/4-build.ps1.`n   Rows: name|nation|club|league|position|born|retired (indexes into the lists below). Sorted by fame (page views). */`n" +
   "const PDB={nat:" + (ConvertTo-Json @($dict.nat) -Compress) + ",club:" + (ConvertTo-Json @($dict.club) -Compress) + ",lg:" + (ConvertTo-Json @($dict.lg) -Compress) + ",rows:" + (ConvertTo-Json $sb.ToString().TrimEnd("`n") -Compress) + "};`n"
 [IO.File]::WriteAllText((Join-Path $root 'guess-the-player\players.js'), $js, [Text.UTF8Encoding]::new($false))
 Write-Host ("players.js: {0:N0} players, {1:N1} MB, {2} nations, {3} clubs, {4} leagues" -f $sorted.Count, ($js.Length / 1MB), $dict.nat.Count, $dict.club.Count, $dict.lg.Count)
 
 # ---------- candidates for daily answers: every field present ----------
 $rank = 0
-$cand = foreach ($p in $sorted) { $rank++; if ($p.nat -and $p.club -and $p.lg -and $p.pos -and $p.b -and $p.b -ge 1900) { "{0}`t{1}`t{2}`t{3}`t{4}`t{5}`t{6}`t{7}`t{8}`t{9}`t{10}`t{11}" -f $rank, $p.f, $p.q, $p.n, $p.nat, $p.club, $p.lg, $p.pos, $p.b, [int]$p.ret, [int]$p.sport, [int]$p.nt } }
+$cand = foreach ($p in $sorted) { $rank++; if ($p.nat -and $p.club -and $p.lg -and $p.pos -and $p.b -and $p.b -ge 1900) { "{0}`t{1}`t{2}`t{3}`t{4}`t{5}`t{6}`t{7}`t{8}`t{9}`t{10}`t{11}`t{12}" -f $rank, $p.f, $p.q, $p.n, $p.nat, $p.club, $p.lg, $p.pos, $p.b, [int]$p.ret, [int]$p.sport, [int]$p.nt, $p.v } }
 $cand | Set-Content (Join-Path $cache 'candidates.tsv')
 Write-Host "candidates with complete data: $(@($cand).Count)"

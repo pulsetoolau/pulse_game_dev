@@ -1,0 +1,9 @@
+# Manual fixes for players whose Wikidata facts are missing or out of date. Applied by tools/4-build.ps1.
+# Format: <wikidata id> TAB <field> TAB <value>   (fields: club, lg, pos = GK/DF/MF/FW, ret = 0 still playing / 1 retired, nat, b = birth year)
+# Neymar: no position in Wikidata
+Q142794	pos	FW
+# Francesco Pio Esposito: Inter Milan membership missing, shown as retired
+Q119237165	club	Inter Milan
+Q119237165	lg	Serie A
+Q119237165	pos	FW
+Q119237165	ret	0
