@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2000 380" preserveAspectRatio="xMidYMax meet">
+  <!-- World landmarks skyline, drawn as simple silhouettes. Used as a faint page background (see pulse.css). -->
+  <defs>
+    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7FB8FF" stop-opacity=".35"/>
+      <stop offset=".65" stop-color="#4F8DFF" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#2F6BFF" stop-opacity="1"/>
+    </linearGradient>
+  </defs>
+  <g fill="url(#fade)">
+    <!-- Pyramids of Giza -->
+    <path d="M10 380 L120 262 L230 380 Z"/><path d="M170 380 L250 300 L330 380 Z"/><path d="M290 380 L330 340 L370 380 Z"/>
+    <!-- Big Ben and Parliament -->
+    <path d="M392 380 V318 H420 V300 H432 V318 H470 V306 H480 V318 H520 V380 Z"/>
+    <path fill-rule="evenodd" d="M520 380 V150 H560 V380 Z M516 150 L540 118 L564 150 Z M532 118 L540 70 L548 118 Z M540 70 V54 M528 176 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0 Z"/>
+    <!-- Eiffel Tower -->
+    <path fill-rule="evenodd" d="M600 380 Q646 312 662 250 L668 186 L673 100 L676 58 L679 100 L684 186 L690 250 Q706 312 752 380 Z M626 380 Q676 318 726 380 Z"/>
+    <path d="M652 252 H700 V244 H652 Z"/><path d="M662 188 H690 V182 H662 Z"/>
+    <!-- Leaning Tower of Pisa -->
+    <g transform="rotate(5 812 380)">
+      <path d="M790 380 V192 H834 V380 Z"/><path d="M796 194 V172 H828 V194 Z"/>
+    </g>
+    <!-- Colosseum -->
+    <path fill-rule="evenodd" d="M870 380 V290 Q960 268 1050 282 V380 Z M884 360 h14 v-18 a7 7 0 0 0 -14 0 Z M912 360 h14 v-18 a7 7 0 0 0 -14 0 Z M940 360 h14 v-18 a7 7 0 0 0 -14 0 Z M968 360 h14 v-18 a7 7 0 0 0 -14 0 Z M996 360 h14 v-18 a7 7 0 0 0 -14 0 Z M1024 360 h14 v-18 a7 7 0 0 0 -14 0 Z M884 322 h14 v-14 a7 7 0 0 0 -14 0 Z M912 320 h14 v-14 a7 7 0 0 0 -14 0 Z M940 318 h14 v-14 a7 7 0 0 0 -14 0 Z M968 317 h14 v-14 a7 7 0 0 0 -14 0 Z M996 317 h14 v-14 a7 7 0 0 0 -14 0 Z M1024 318 h14 v-14 a7 7 0 0 0 -14 0 Z"/>
+    <!-- Taj Mahal -->
+    <path d="M1080 380 V246 H1088 V380 Z M1078 246 L1084 232 L1090 246 Z M1252 380 V246 H1260 V380 Z M1250 246 L1256 232 L1262 246 Z"/>
+    <path d="M1134 300 Q1132 246 1170 226 Q1208 246 1206 300 Z M1168 226 V206 H1172 V226 Z M1112 300 V276 Q1120 266 1128 276 V300 Z M1212 300 V276 Q1220 266 1228 276 V300 Z"/><path fill-rule="evenodd" d="M1104 380 V300 H1236 V380 Z M1158 380 V340 Q1170 326 1182 340 V380 Z"/>
+    <!-- Statue of Liberty -->
+    <path d="M1296 380 L1304 318 H1348 L1356 380 Z M1310 318 L1316 300 H1336 L1342 318 Z"/>
+    <path d="M1316 300 L1322 236 Q1326 222 1330 236 L1336 300 Z M1326 222 a7 7 0 1 0 0.1 0 Z M1330 232 L1340 186 L1346 188 L1336 236 Z M1338 186 a5 6 0 1 0 10 0 a5 6 0 1 0 -10 0 Z M1319 213 l-6 -6 M1326 208 v-8 M1333 213 l6 -6"/>
+    <!-- Sydney Opera House -->
+    <path d="M1384 380 V364 H1560 V380 Z"/>
+    <path d="M1396 366 Q1414 300 1450 288 Q1440 326 1452 366 Z M1440 366 Q1468 286 1508 276 Q1494 324 1508 366 Z M1496 366 Q1518 312 1552 304 Q1542 336 1552 366 Z"/>
+    <!-- Christ the Redeemer on Corcovado -->
+    <path d="M1576 380 Q1630 310 1676 300 Q1722 310 1770 380 Z"/>
+    <path d="M1670 302 V236 H1682 V302 Z M1636 244 H1716 V252 H1636 Z M1676 222 a7 8 0 1 0 0.1 0 Z"/>
+    <!-- St Basil's Cathedral -->
+    <path d="M1782 380 V316 H1860 V380 Z M1790 316 V292 Q1790 278 1800 272 Q1810 278 1810 292 V316 Z M1832 316 V292 Q1832 278 1842 272 Q1852 278 1852 292 V316 Z M1812 316 V250 Q1812 232 1821 224 Q1830 232 1830 250 V316 Z M1820 224 V206 H1822 V224 Z M1799 272 V260 H1801 V272 Z M1841 272 V260 H1843 V272 Z"/>
+    <!-- Tokyo Tower -->
+    <path fill-rule="evenodd" d="M1880 380 L1902 290 L1908 220 L1912 150 L1914 110 L1916 150 L1920 220 L1926 290 L1948 380 Z M1898 380 L1914 330 L1930 380 Z"/><path d="M1898 292 H1930 V286 H1898 Z"/><path d="M1905 222 H1923 V216 H1905 Z"/>
+    <!-- Burj Khalifa -->
+    <path d="M1956 380 L1962 262 H1968 L1972 170 H1976 L1979 84 L1981 40 L1983 84 L1986 170 H1990 L1994 262 H2000 V380 Z"/>
+  </g>
+</svg>

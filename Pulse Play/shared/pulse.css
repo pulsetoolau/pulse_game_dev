@@ -505,3 +505,9 @@ button:focus-visible,input:focus-visible{outline-color:var(--acc2)!important}
 .lv-impossible{color:#FF3DF5!important}
 .lv3 .lvn.lv-impossible{text-shadow:0 0 14px rgba(255,61,245,.5)}
 .lv3{grid-template-columns:104px minmax(0,1fr) 16px!important}
+
+/* Guess the National Team: a faint skyline of world landmarks along the bottom of the screen */
+body[data-game="gt"]::before{content:"";position:fixed;left:0;right:0;bottom:0;height:min(42vh,380px);z-index:0;pointer-events:none;
+ background:url("landmarks.svg") center bottom/auto 100% repeat-x;opacity:.09;
+ -webkit-mask-image:linear-gradient(to top,#000 35%,transparent);mask-image:linear-gradient(to top,#000 35%,transparent)}
+body[data-game="gt"] .wrap{position:relative;z-index:1}
