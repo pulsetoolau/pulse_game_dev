@@ -110,30 +110,55 @@ freekick:{ic:'🎯',name:'Free Kick',d:'Pull back from the ball for power, move 
    ballAt(ctx,bx,by,br)});
   setup()}}
 ,
-weighted:{ic:'🎱',name:'Weighted Ball',d:'Pull back like a pool cue and roll the ball to stop as close to your teammate as you can. 3 balls.',best:'+5 / 10 / 15 pts · 1–6 XP',
- lv:{easy:'Aim line shown. Open pitch.',medium:'Aim line shown. A defender in the way.',hard:'No aim line. Two defenders in the way.'},
- run(api){const c=cvSetup(api,'<p class="sub" style="text-align:center;margin-top:10px">Drag back from the ball and let go. Hit the inner ring for full marks.</p>'),ctx=c.ctx;
-  const nD={easy:0,medium:1,hard:2}[api.lv];let k=0,score=0,drag=null,b,t,defs=[],moving=false,done=false;const log=[];
+weighted:{ic:'🎱',name:'Weighted Ball',d:'Pull back to set the power, then add curve to bend the pass around defenders. Stop the ball as close to your teammate as you can. 3 balls.',best:'+5 / 10 / 15 pts · 1–6 XP',
+ lv:{easy:'Open pitch. The whole path of the pass is shown.',medium:'A defender in the way: curve it round him. The first half of the path is shown.',hard:'Two defenders in the way. No path shown.'},
+ run(api){const c=cvSetup(api,`<div class="wctl" id="wctl"><div class="wcl"><span>◀ Curve left</span><b id="wcv">No curve</b><span>Curve right ▶</span></div>
+   <input type="range" id="wcr" min="-100" max="100" step="1" value="0" aria-label="Curve"><div class="wcb"><button class="go alt" id="wre">Reset power</button><button class="go" id="wgo">Kick</button></div></div>
+   <p class="sub" id="whelp" style="text-align:center;margin-top:10px">1. Drag back from the ball and let go to set direction and power. 2. Set the curve. 3. Kick. Hit the inner ring for full marks.</p>`),ctx=c.ctx;
+  const nD={easy:0,medium:1,hard:2}[api.lv],SHOW={easy:1,medium:.5,hard:0}[api.lv],WMAX=2.4,STEP=1/120;
+  let k=0,score=0,drag=null,b,t,defs=[],phase='aim',shot=null,done=false;const log=[];
   const A=()=>c.H*1.1,VMAX=()=>Math.sqrt(2*A()*c.H*1.05);
-  const setup=()=>{b={x:c.W/2,y:c.H*.86,vx:0,vy:0};t={x:c.W*(.18+api.r()*.64),y:c.H*(.14+api.r()*.34)};defs=[];
-   for(let i=0;i<nD;i++){const f=.35+i*.3+api.r()*.1,px=b.x+(t.x-b.x)*f,py=b.y+(t.y-b.y)*f,L=Math.hypot(t.x-b.x,t.y-b.y),off=(api.r()<.5?-1:1)*(8+api.r()*16);defs.push({x:px+(-(t.y-b.y)/L)*off,y:py+((t.x-b.x)/L)*off})}
-   moving=false;done=false;drag=null;c.msg(`Ball ${k+1} of 3`);api.top(`Ball <b>${k+1}</b>/3 · ${+score.toFixed(2)} pts`)};
-  const settle=(m,g)=>{if(done)return;done=true;moving=false;score+=g;log.push([`Ball ${k+1}: ${m}`,g>0]);c.msg(m);k++;
+  // one physics step: rolling friction, curve turns the ball's direction at a steady rate, the side walls bounce
+  const step=(s,dt)=>{const sp=Math.hypot(s.vx,s.vy),ns=Math.max(0,sp-A()*dt);if(ns<=0){s.vx=s.vy=0;return false}
+   const th=s.w*dt,cs=Math.cos(th),sn=Math.sin(th),vx=(s.vx*cs-s.vy*sn)*ns/sp,vy=(s.vx*sn+s.vy*cs)*ns/sp;s.vx=vx;s.vy=vy;s.x+=vx*dt;s.y+=vy*dt;
+   if(s.x<10||s.x>c.W-10){s.vx*=-.7;s.w=-s.w;s.x=Math.max(10,Math.min(c.W-10,s.x))}if(s.y<10||s.y>c.H-10){s.vy*=-.7;s.w=-s.w;s.y=Math.max(10,Math.min(c.H-10,s.y))}return true};
+  const launch=(ang,pw,cv)=>{const v=pw*VMAX();return{x:b.x,y:b.y,vx:Math.cos(ang)*v,vy:Math.sin(ang)*v,w:cv*WMAX}};
+  const hitDef=s=>defs.some(d=>Math.hypot(s.x-d.x,s.y-d.y)<23);
+  const simulate=(s0,keep)=>{const s={...s0},pts=keep?[{x:s.x,y:s.y}]:null;for(let i=0;i<2400;i++){if(!step(s,STEP))break;if(hitDef(s))return{s,pts,blocked:true};if(keep&&i%3===0)pts.push({x:s.x,y:s.y})}return{s,pts,blocked:false}};
+  // is there at least one pass that stops in the inner ring without being intercepted?
+  const solvable=()=>{for(let ci=-1;ci<=1;ci+=.25)for(let ai=-.9;ai<=.9;ai+=.06){const base=Math.atan2(t.y-b.y,t.x-b.x);
+    for(let pw=.3;pw<=1;pw+=.035){const r=simulate(launch(base+ai,pw,ci),false);if(!r.blocked&&Math.hypot(r.s.x-t.x,r.s.y-t.y)/c.H<.035)return true}}return false};
+  const ui=()=>{const on=phase==='curve';$('#wctl').classList.toggle('on',on);$('#wcr').disabled=!on;$('#wgo').disabled=!on;$('#wre').disabled=!on};
+  const cvTxt=()=>{const v=+$('#wcr').value;$('#wcv').textContent=v===0?'No curve':`${Math.abs(v)}% ${v<0?'left':'right'}`};
+  const setup=()=>{for(let tries=0;tries<40;tries++){b={x:c.W/2,y:c.H*.86};t={x:c.W*(.18+api.r()*.64),y:c.H*(.14+api.r()*.34)};defs=[];
+    for(let i=0;i<nD;i++){const f=.35+i*.3+api.r()*.1,px=b.x+(t.x-b.x)*f,py=b.y+(t.y-b.y)*f,L=Math.hypot(t.x-b.x,t.y-b.y),off=(api.r()<.5?-1:1)*(4+api.r()*14);defs.push({x:px+(-(t.y-b.y)/L)*off,y:py+((t.x-b.x)/L)*off})}
+    if(!nD||solvable())break}
+   phase='aim';shot=null;done=false;drag=null;$('#wcr').value=0;cvTxt();ui();c.msg(`Ball ${k+1} of 3 · drag back to set the power`);api.top(`Ball <b>${k+1}</b>/3 · ${+score.toFixed(2)} pts`)};
+  const settle=(m,g)=>{if(done)return;done=true;phase='done';ui();score+=g;log.push([`Ball ${k+1}: ${m}`,g>0]);c.msg(m);k++;
    api.after(()=>{if(k>=3)return api.finish({...fracR(api.lv,score/3,10),txt:`${+score.toFixed(2)}/3 accuracy`,html:rev(log)});setup()},1300)};
-  c.cv.onpointerdown=e=>{if(moving||done)return;const p=c.pt(e);drag={sx:p.x,sy:p.y,x:0,y:0};c.cv.setPointerCapture(e.pointerId)};
+  c.cv.onpointerdown=e=>{if(phase!=='aim'&&phase!=='curve')return;const p=c.pt(e);phase='aim';ui();drag={sx:p.x,sy:p.y,x:0,y:0};c.cv.setPointerCapture(e.pointerId)};
   c.cv.onpointermove=e=>{if(!drag)return;const p=c.pt(e);drag.x=p.x-drag.sx;drag.y=p.y-drag.sy};
-  c.cv.onpointerup=()=>{if(!drag)return;const d=drag;drag=null;const L=Math.hypot(d.x,d.y);if(L<12)return;const pw=Math.min(1,L/(c.H*.45)),v=pw*VMAX();b.vx=-d.x/L*v;b.vy=-d.y/L*v;moving=true};
+  c.cv.onpointerup=()=>{if(!drag)return;const d=drag;drag=null;const L=Math.hypot(d.x,d.y);if(L<12)return;
+   shot={ang:Math.atan2(-d.y,-d.x),pw:Math.min(1,L/(c.H*.45))};phase='curve';ui();c.msg('Now set the curve, then Kick')};
+  $('#wcr').oninput=cvTxt;
+  $('#wre').onclick=()=>{phase='aim';shot=null;ui();c.msg('Drag back to set the power')};
+  $('#wgo').onclick=()=>{if(phase!=='curve')return;b={...b,...launch(shot.ang,shot.pw,+$('#wcr').value/100)};phase='roll';ui();c.msg('')};
+  api.key(e=>{if(phase!=='curve')return;const r=$('#wcr');if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();r.value=+r.value+(e.key==='ArrowLeft'?-5:5);cvTxt()}if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#wgo').click()}});
+  const bar=pw=>{ctx.fillStyle='#2E3036';ctx.fillRect(14,c.H*.55,12,c.H*.3);ctx.fillStyle='#C6F24E';ctx.fillRect(14,c.H*.85-pw*c.H*.3,12,pw*c.H*.3)};
+  const path=pts=>{if(!SHOW||!pts||pts.length<2)return;const n=Math.max(2,Math.round(pts.length*SHOW));ctx.strokeStyle='#FFC93C';ctx.lineWidth=2;ctx.setLineDash([6,6]);ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);for(let i=1;i<n;i++)ctx.lineTo(pts[i].x,pts[i].y);ctx.stroke();ctx.setLineDash([])};
   c.loop(dt=>{grass(ctx,c.W,c.H);const R=c.H;
    [[.17,'rgba(198,242,78,.12)'],[.1,'rgba(198,242,78,.2)'],[.05,'rgba(198,242,78,.35)']].forEach(([r,col])=>{ctx.fillStyle=col;ctx.beginPath();ctx.arc(t.x,t.y,R*r,0,7);ctx.fill()});
    dotP(ctx,t.x,t.y,13,'#38D8FF','9');defs.forEach(d=>dotP(ctx,d.x,d.y,13,'#E0353B',''));
    if(drag){const L=Math.hypot(drag.x,drag.y);if(L>4){const pw=Math.min(1,L/(c.H*.45));ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x+drag.x*.6,b.y+drag.y*.6);ctx.stroke();
-     if(api.lv!=='hard'){ctx.strokeStyle='#FFC93C';ctx.setLineDash([6,6]);ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-drag.x/L*c.H*.5,b.y-drag.y/L*c.H*.5);ctx.stroke();ctx.setLineDash([])}
-     ctx.fillStyle='#2E3036';ctx.fillRect(14,c.H*.55,12,c.H*.3);ctx.fillStyle='#C6F24E';ctx.fillRect(14,c.H*.85-pw*c.H*.3,12,pw*c.H*.3)}}
-   if(moving){const sp=Math.hypot(b.vx,b.vy),ns=Math.max(0,sp-A()*dt);if(ns<=0){b.vx=b.vy=0;const d=Math.hypot(b.x-t.x,b.y-t.y)/R;settle(d<.05?'Perfect weight! 🎯':d<.1?'Close, nice pass':d<.17?'On the edge of the ring':'Too far from your teammate',d<.05?1:d<.1?.66:d<.17?.33:0)}
-    else{b.vx*=ns/sp;b.vy*=ns/sp;b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.x<10||b.x>c.W-10){b.vx*=-.7;b.x=Math.max(10,Math.min(c.W-10,b.x))}if(b.y<10||b.y>c.H-10){b.vy*=-.7;b.y=Math.max(10,Math.min(c.H-10,b.y))}
-     for(const d of defs)if(Math.hypot(b.x-d.x,b.y-d.y)<23)settle('Intercepted by the defender!',0)}}
+     path(simulate(launch(Math.atan2(-drag.y,-drag.x),pw,0),true).pts);bar(pw)}}
+   if(phase==='curve'&&shot){path(simulate(launch(shot.ang,shot.pw,+$('#wcr').value/100),true).pts);bar(shot.pw);
+    ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x+Math.cos(shot.ang)*28,b.y+Math.sin(shot.ang)*28);ctx.stroke()}
+   if(phase==='roll'){let left=dt;while(left>1e-6&&phase==='roll'){const h=Math.min(STEP,left);left-=h;
+     if(!step(b,h)){const d=Math.hypot(b.x-t.x,b.y-t.y)/R;settle(d<.05?'Perfect weight! 🎯':d<.1?'Close, nice pass':d<.17?'On the edge of the ring':'Too far from your teammate',d<.05?1:d<.1?.66:d<.17?.33:0)}
+     else if(hitDef(b))settle('Intercepted by the defender!',0)}}
    ballAt(ctx,b.x,b.y,10)});
   setup()}}
+
 ,
 pass:{ic:'👀',name:'Spot the Pass',d:'Only one teammate has a clear passing lane. Find them. 3 rounds.',best:'+5 / 10 / 15 pts · 1–6 XP',
  lv:{easy:'3 teammates, no time limit.',medium:'4 teammates, 6 seconds.',hard:'5 teammates, 6 seconds. Defenders vanish after 2 seconds.'},
