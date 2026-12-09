@@ -354,29 +354,72 @@ jockey:{ic:'↔️',name:'Jockey',d:"The winger throws dummies before he bursts 
   api.el.querySelectorAll('[data-s]').forEach(b=>b.onpointerdown=e=>{e.preventDefault();act(+b.dataset.s)});api.key(e=>{if(e.key==='ArrowLeft')act(0);if(e.key==='ArrowRight')act(1)});
   api.after(round,500)}}
 ,
-header:{ic:'🆙',name:'Win the Header',d:'Three different crosses: floated, driven and a flick-on that changes direction. Tap to jump so your head meets the ball.',best:'+5 / 10 / 15 pts · 1–6 XP',
- lv:{easy:'Slower crosses, big timing window.',medium:'Quicker crosses.',hard:'Whipped crosses, tight window.'},
- run(api){const c=cvSetup(api,'<p class="sub" style="text-align:center;margin-top:10px">Tap anywhere (or press Space) to jump. One jump per cross.</p>'),ctx=c.ctx;
-  const base={easy:1.7,medium:1.3,hard:1}[api.lv],tolF={easy:.065,medium:.045,hard:.032}[api.lv],JD=.6;const types=shuf(['Floated','Driven','Flick-on'],api.r);
-  let k=0,won=0,ct=-1,tj=-1,state='wait',cr=null;const log=[];
-  const g=()=>c.H*.82,J=()=>c.H*.2,head0=()=>g()-c.H*.2;
-  const jumpH=t=>{if(tj<0)return 0;const u=(t-tj)/JD;return u<0||u>1?0:4*J()*u*(1-u)};
-  const seg=(a,b,A,u)=>({x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u-A*4*u*(1-u)});
-  const setup=()=>{const ty=types[k],side=api.r()<.5?1:-1,W=c.W,H=c.H,dx=W/2+side*W*.12,sx=side>0?W*.05:W*.95,yE=head0()-J()*(.5+api.r()*.45);
-   cr={ty,side,dx,a:{x:sx,y:H*(.28+api.r()*.12)},e:{x:dx,y:yE}};
-   if(ty==='Floated'){cr.T=base*1.35;cr.A=H*.3}else if(ty==='Driven'){cr.T=base*.75;cr.A=H*.04}
-   else{cr.T1=base*.55;cr.T=cr.T1+base*.5;cr.m={x:sx+(dx-sx)*.5,y:head0()-J()*.6};cr.A=H*.1;cr.e={x:dx,y:head0()-J()*(.45+api.r()*.5)}}
-   state='wait';ct=-1;tj=-1;c.msg(`Cross ${k+1} of 3 · ${ty} cross`);api.top(`Cross <b>${k+1}</b>/3 · ${won} won`);api.after(()=>{state='fly';ct=0},700+api.r()*700)};
-  const bp=t=>{if(cr.ty!=='Flick-on')return seg(cr.a,cr.e,cr.A,Math.min(1,t/cr.T));return t<cr.T1?seg(cr.a,cr.m,cr.A,t/cr.T1):seg(cr.m,cr.e,c.H*.06,Math.min(1,(t-cr.T1)/(cr.T-cr.T1)))};
-  const end=(m,gg)=>{state='done';won+=gg;log.push([`${cr.ty} cross: ${m}`,gg>0]);c.msg(m);k++;api.top(`Cross <b>${Math.min(k+1,3)}</b>/3 · ${won} won`);api.after(()=>{if(k>=3)return api.finish({...fracR(api.lv,won/3,10),txt:`${won}/3 headers won`,html:rev(log)});setup()},1400)};
-  const jump=()=>{if(state==='fly'&&tj<0)tj=ct};c.cv.onpointerdown=jump;api.key(e=>{if(e.key===' '){e.preventDefault();jump()}});
-  c.loop(dt=>{const W=c.W,H=c.H;ctx.fillStyle='#16233A';ctx.fillRect(0,0,W,H);ctx.fillStyle='#1F6B37';ctx.fillRect(0,g(),W,H-g());
-   if(state==='fly'){ct+=dt;if(ct>=cr.T){const hy=head0()-jumpH(ct),err=Math.abs(hy-cr.e.y)/H;
-     end(tj<0?'You never jumped!':err<tolF?'Won it in the air! Cleared 🆙':ct-tj<JD/2?'Jumped too late':'Jumped too early',tj>=0&&err<tolF?1:0)}}
-   if(cr.ty==='Flick-on'){const fy=head0()-(state==='fly'&&ct<cr.T1&&ct>cr.T1-.35?J()*.5:0);ctx.fillStyle='#E0353B';ctx.fillRect(cr.m.x-8,fy+12,16,H*.2-12+(head0()-fy));ctx.fillStyle='#F6C9A0';ctx.beginPath();ctx.arc(cr.m.x,fy,11,0,7);ctx.fill()}
-   ctx.fillStyle='#E0353B';ctx.fillRect(cr.a.x-8,g()-H*.16,16,H*.16);
-   const hy=head0()-jumpH(Math.max(0,ct));ctx.fillStyle='#38D8FF';ctx.fillRect(cr.dx-9,hy+12,18,H*.2-12);ctx.fillStyle='#F6C9A0';ctx.beginPath();ctx.arc(cr.dx,hy,12,0,7);ctx.fill();
-   const b=state==='fly'?bp(ct):state==='done'?null:cr.a;if(b)ballAt(ctx,b.x,b.y,9)});
+header:{ic:'🆙',name:'Win the Header',d:'Defend 3 corners. Read where the ball will drop, get there before your man and jump to head it clear.',best:'+5 / 10 / 15 pts · 1–6 XP',
+ lv:{easy:'The drop zone is marked straight away. Your man is slow to arrive.',medium:'The drop zone shows halfway through the flight. Your man arrives just before the ball.',hard:'Whipped corners, no drop marker: read the ball\'s shadow. A decoy runner too.'},
+ run(api){const c=cvSetup(api,'<p class="sub" style="text-align:center;margin-top:10px">Hold and drag to move your defender (blue). <b>Let go to jump</b> (or press Space). One jump per corner.</p>'),ctx=c.ctx;
+  // T = flight time to head height, MARK = when the drop zone appears (fraction of the flight), ARR = when your man reaches it (fraction), TOL = jump timing window (s)
+  const T={easy:2.1,medium:1.7,hard:1.35}[api.lv],MARK={easy:0,medium:.5,hard:2}[api.lv],ARR={easy:1.25,medium:.96,hard:.9}[api.lv],TOL={easy:.17,medium:.12,hard:.09}[api.lv],JD=.5,PR=14;
+  let k=0,score=0,st='wait',t=0,tj=-1,cr=null,hold=false;const log=[],tg={x:0,y:0};
+  if(PRACTICE_ON)window.__hdr={get cr(){return cr},get t(){return t},get st(){return st},T,JD};   // dev-only test hook
+  const goal=()=>({y:Math.max(20,c.H*.07),x0:c.W*.36,x1:c.W*.64});
+  const qb=(a,m,b,u)=>({x:(1-u)*(1-u)*a.x+2*u*(1-u)*m.x+u*u*b.x,y:(1-u)*(1-u)*a.y+2*u*(1-u)*m.y+u*u*b.y});
+  const dist=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y);
+  const setup=()=>{const W=c.W,H=c.H,R=Math.min(W,H)*.06;
+   for(let g=0;g<200;g++){const side=api.r()<.5?-1:1,C={x:side<0?6:W-6,y:goal().y+4},L={x:W*(.32+api.r()*.36),y:H*(.17+api.r()*.22)};
+    const swing=(api.r()<.5?-1:1)*H*.12,M={x:(C.x+L.x)/2,y:(C.y+L.y)/2+swing};
+    const A0={x:W*(.25+api.r()*.5),y:H*(.55+api.r()*.12)},D0={x:A0.x+(L.x-A0.x)*.25+(api.r()-.5)*W*.12,y:A0.y-H*.1};
+    const vA=dist(A0,L)/(T*ARR),vD=Math.max(vA*1.3,H*.32),react={easy:.35,medium:T*.5+.2,hard:.55}[api.lv];
+    const ok=(dist(D0,L)-R*.5)/vD+react<=T*Math.min(ARR,1)-.15;
+    const dec=api.lv==='hard'?{p:{x:W*(.2+api.r()*.6),y:H*(.5+api.r()*.15)},to:{x:W*(.25+api.r()*.5),y:H*(.15+api.r()*.25)}}:null;
+    cr={C,L,M,A:{...A0},D:{...D0},vA,vD,R,dec,side};if(ok)break}   // keep looking until your defender can get there first
+   tg.x=cr.D.x;tg.y=cr.D.y;st='wait';t=0;tj=-1;hold=false;
+   c.msg(`Corner ${k+1} of 3 · from the ${cr.side<0?'left':'right'}`);api.top(`Corner <b>${k+1}</b>/3 · ${score.toFixed(1).replace('.0','')} pts`);
+   api.after(()=>{if(st==='wait'){st='fly';c.msg('')}},900+api.r()*600)};
+  const end=(m,v)=>{st='done';score+=v;log.push([`Corner ${k+1}: ${m}`,v>0]);c.msg(m);k++;
+   api.top(`Corner <b>${Math.min(k+1,3)}</b>/3 · ${Math.round(score*10)/10} pts`);
+   api.after(()=>{if(k>=3)return api.finish({...fracR(api.lv,score/3,10),txt:`${Math.round(score*10)/10}/3 headers won`,html:rev(log)});setup()},1600)};
+  const jump=()=>{if(st==='fly'&&tj<0)tj=t};
+  const setT=e=>{const p=c.pt(e);tg.x=p.x;tg.y=p.y};
+  c.cv.onpointerdown=e=>{c.cv.setPointerCapture(e.pointerId);hold=true;setT(e)};
+  c.cv.onpointermove=e=>{if(hold)setT(e)};
+  c.cv.onpointerup=c.cv.onpointercancel=e=>{if(!hold)return;hold=false;jump()};
+  api.key(e=>{if(e.key===' '){e.preventDefault();jump()}});
+  const mv=(o,q,v,dt)=>{const dx=q.x-o.x,dy=q.y-o.y,L=Math.hypot(dx,dy),s=v*dt;if(L>s){o.x+=dx/L*s;o.y+=dy/L*s}else{o.x=q.x;o.y=q.y}};
+  const jumpS=()=>{if(tj<0)return 0;const u=(t-tj)/JD;return u<0||u>1?0:Math.sin(Math.PI*u)};
+  c.loop(dt=>{const W=c.W,H=c.H,G=goal();if(!cr)return;
+   if(st==='fly'){t+=dt;
+    if(tj<0||t-tj>JD)mv(cr.D,tg,cr.vD,dt);                // can't steer mid-air
+    mv(cr.A,cr.L,cr.vA,dt);if(cr.dec)mv(cr.dec.p,cr.dec.to,cr.vA*.9,dt);
+    // first to the spot holds it: if the two overlap, the one further from the drop zone is pushed off
+    const o=dist(cr.A,cr.D),mn=PR*2;if(o<mn&&o>0){const far=dist(cr.A,cr.L)>dist(cr.D,cr.L)?cr.A:cr.D,nr=far===cr.A?cr.D:cr.A,ux=(far.x-nr.x)/o,uy=(far.y-nr.y)/o;far.x=nr.x+ux*mn;far.y=nr.y+uy*mn}
+    if(t>=T){const dD=dist(cr.D,cr.L),dA=dist(cr.A,cr.L),peak=tj<0?1e9:tj+JD/2,err=Math.abs(peak-T);
+     if(dD<=cr.R&&dD<=dA&&err<=TOL)end(err<=TOL*.5?'Towering header! Cleared 🆙':'Got a head on it. Half cleared',err<=TOL*.5?1:.5);
+     else if(dD<=cr.R&&dD<=dA)end(tj<0?'You never jumped!':peak<T?'Jumped too early':'Jumped too late',0);
+     else if(dA<=cr.R*1.4)end('He beat you to it. Goal 😩',0);
+     else end('You weren\'t there in time',0)}}
+   // pitch: goal at the top, six-yard box, penalty box
+   grass(ctx,W,H);ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=2;
+   ctx.beginPath();ctx.moveTo(0,G.y);ctx.lineTo(W,G.y);ctx.stroke();
+   ctx.strokeRect(W*.27,G.y,W*.46,H*.1);ctx.strokeRect(W*.12,G.y,W*.76,H*.3);
+   ctx.beginPath();ctx.arc(W/2,G.y+H*.3,W*.12,0,Math.PI);ctx.stroke();
+   ctx.fillStyle='rgba(255,255,255,.22)';ctx.fillRect(G.x0,G.y-14,G.x1-G.x0,14);ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1;for(let x=G.x0;x<G.x1;x+=7){ctx.beginPath();ctx.moveTo(x,G.y-14);ctx.lineTo(x,G.y);ctx.stroke()}
+   ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(G.x0,G.y);ctx.lineTo(G.x0,G.y-14);ctx.lineTo(G.x1,G.y-14);ctx.lineTo(G.x1,G.y);ctx.stroke();
+   ctx.fillStyle='#FFC93C';ctx.fillRect(cr.C.x-1,cr.C.y-16,2,16);
+   // drop zone marker (Easy: from the start, Medium: halfway, Hard: never)
+   const showM=st!=='wait'&&t>=T*MARK;const inWin=api.lv==='easy'&&st==='fly'&&Math.abs(t-T)<JD/2+TOL;
+   if(showM||st==='done'){ctx.strokeStyle=inWin?'#C6F24E':'rgba(255,255,255,.8)';ctx.lineWidth=2;ctx.setLineDash([5,5]);ctx.beginPath();ctx.arc(cr.L.x,cr.L.y,cr.R,0,7);ctx.stroke();ctx.setLineDash([]);
+    ctx.beginPath();ctx.moveTo(cr.L.x-6,cr.L.y-6);ctx.lineTo(cr.L.x+6,cr.L.y+6);ctx.moveTo(cr.L.x+6,cr.L.y-6);ctx.lineTo(cr.L.x-6,cr.L.y+6);ctx.stroke()}
+   // players (jumping = drawn bigger)
+   if(cr.dec)dotP(ctx,cr.dec.p.x,cr.dec.p.y,PR,'#E0353B','7');
+   const aj=st==='fly'&&t>T-.25?Math.sin(Math.min(1,(t-T+.25)/JD)*Math.PI):0;
+   dotP(ctx,cr.A.x,cr.A.y,PR*(1+aj*.35),'#E0353B','9');
+   ctx.strokeStyle='rgba(224,53,59,.9)';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(cr.A.x,cr.A.y,PR+5,0,7);ctx.stroke();
+   dotP(ctx,cr.D.x,cr.D.y,PR*(1+jumpS()*.35),'#38D8FF','5');
+   // ball: shadow on the grass, ball drawn above it by its height
+   if(st!=='wait'){const u=Math.min(1.15,t/T),uu=Math.min(1,u),s=qb(cr.C,cr.M,cr.L,uu),ex=u>1?{x:s.x+(cr.L.x-cr.M.x)*(u-1)*.6,y:s.y+(cr.L.y-cr.M.y)*(u-1)*.6}:s;
+    const h=Math.max(0,H*.3*4*uu*(1-uu)+H*.035*uu-(u>1?(u-1)*H*.3:0));
+    if(st!=='done'){ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(ex.x,ex.y,7,3.5,0,0,7);ctx.fill();ballAt(ctx,ex.x,ex.y-h,7+h/H*14)}}
+   else ballAt(ctx,cr.C.x,cr.C.y,7)});
   setup()}}
 });
 
