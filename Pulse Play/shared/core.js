@@ -59,6 +59,6 @@ const LEG=`<div class="legend"><span class="lgc lg-g"><b>✓</b>Match</span><spa
 const LEGNT=`<div class="legend"><span class="lgc lg-g"><b>✓</b>Same confederation as the answer</span><span class="lgc lg-r"><b>✗</b>Different confederation</span></div>`;
 const HOWTO={gplayer:`<p>You start with a lead to point you in the right direction, and you can ask for more (for a little less XP). Type any player to guess. Each guess shows how close it is to the mystery player on nationality, league, club, position and year born.</p>${LEG}`,
  gclub:`<p>You start with a lead to point you in the right direction, and you can ask for more (for a little less XP). Type any club to guess. Each guess shows how close it is on country, league, city, year founded and club colours.</p>${LEG}`,
- gt:`<p>A mystery national team's flag is hidden under six tiles. Some start uncovered, and every wrong guess uncovers another. Type any national team to guess: each guess shows its flag and whether it is in the same confederation as the answer. Hints cost a little XP.</p>${LEGNT}`,
+ gt:`<p>A mystery national team's flag is split into six tiles. On Easy you see the whole flag, on Medium one tile is hidden and on Hard two are, and every wrong guess uncovers another. Type any national team to guess: each guess shows its flag and whether it is in the same confederation as the answer. Hints cost a little XP.</p>${LEGNT}`,
  quiz:`<p>Answer as many multiple-choice questions as you can before the clock runs out. 10 correct is full marks.</p>`};
 const G={};

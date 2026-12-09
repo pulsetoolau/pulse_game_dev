@@ -23,12 +23,12 @@ function searchNations(q){const s=norm(q);if(!s)return[];const a=[],b=[];
 const nationLabel=n=>`<b>${flagImg(n)} ${esc(n)}</b><small>${esc(CONFN[NAT[n][1]]||'')}</small>`;
 
 Object.assign(G,{
-gt:{ic:'🌍',name:'Guess the National Team',d:"Flag-style: a mystery national team is hidden behind its flag. Every wrong guess uncovers more of the flag. All 211 national teams are in the game.",best:'+5 / 10 / 15 pts · 1–6 XP',
- lv:{easy:'The big football nations. 3 of 6 flag tiles uncovered at the start. 6 guesses.',
-  medium:'The rest of Europe and South America, plus well-known teams from elsewhere. 2 tiles uncovered. 6 guesses.',
-  hard:'Every other national team in the world. 1 tile uncovered. 6 guesses.'},
+gt:{ic:'🌍',name:'Guess the National Team',d:"Flag-style: name the national team from its flag. On harder levels part of the flag is hidden, and every wrong guess uncovers more. All 211 national teams are in the game.",best:'+5 / 10 / 15 pts · 1–6 XP',
+ lv:{easy:'The big football nations. The whole flag is shown. 6 guesses.',
+  medium:'The rest of Europe and South America, plus well-known teams from elsewhere. 5 of 6 flag tiles shown. 6 guesses.',
+  hard:'Every other national team in the world. 4 of 6 flag tiles shown. 6 guesses.'},
  run(api){ntPools();
-  const pool=NT_POOL[api.lv],ans=pool[ri(pool.length,api.r)],tries=6,start={easy:3,medium:2,hard:1}[api.lv];
+  const pool=NT_POOL[api.lv],ans=pool[ri(pool.length,api.r)],tries=6,start={easy:6,medium:5,hard:4}[api.lv];
   const order=shuf([0,1,2,3,4,5],api.r);   // which tile comes off next
   let rows=[],over=false,hints={};
   const draw=msg=>{api.top(`Guess <b>${Math.min(rows.length+1,tries)}</b>/${tries}`);
@@ -40,7 +40,7 @@ gt:{ic:'🌍',name:'Guess the National Team',d:"Flag-style: a mystery national t
      <button class="hintb" data-h="conf" ${hints.conf||over?'disabled':''}>${hints.conf?`Confederation: ${esc(CONFN[NAT[ans][1]])}`:'Hint: confederation'}</button>
      <button class="hintb" data-h="init" ${hints.init||over?'disabled':''}>${hints.init?`Starts with ${esc(ans[0])}`:'Hint: first letter'}</button></div>
     ${over?'':`<form class="guess acw" id="gf"><input id="gi" placeholder="Type a national team" autocomplete="off" aria-label="Your guess" aria-autocomplete="list"><button>Guess</button><div class="acl" id="acl" hidden></div></form>`}
-    <div class="msg" id="gm">${esc(msg||`${tries-rows.length} guesses left · a wrong guess uncovers another tile`)}</div>
+    <div class="msg" id="gm">${esc(msg||`${tries-rows.length} guesses left${open<6?" · a wrong guess uncovers another tile":""}`)}</div>
     ${rows.length?`<div class="dgrid ntf"><div class="dh">Team</div><div class="dh">Confederation</div>
      ${rows.map(c=>{const win=c===ans,same=NAT[c][1]===NAT[ans][1];return `<div class="dc ${win?'cg':'cn'} nm" style="--d:0ms">${flagImg(c)} ${esc(c)}</div><div class="dc ${same?'cg':'cr'}" style="--d:120ms">${same?'✓ ':'✗ '}${esc(NAT[c][1])}</div>`}).join('')}</div>`:''}
     ${LEGNT}`;

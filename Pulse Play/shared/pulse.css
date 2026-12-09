@@ -525,3 +525,19 @@ body[data-game="gt"] .wrap{position:relative;z-index:1}
 .fcap{margin-top:12px;font-size:17px;font-weight:800}.fcap .flg{width:1.5em;height:1.12em}
 .dgrid.ntf{grid-template-columns:minmax(150px,1.6fr) minmax(110px,1fr)!important}
 .aci b .flg{margin-right:4px}
+/* Game pages: game centred, "How to play" + "Practice completed" in a column on the right (stacks below on narrow screens) */
+.wrap.glayout{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,640px) minmax(0,1fr);column-gap:28px;align-items:start}
+.wrap.glayout>#v-play{grid-column:2;width:100%;max-width:640px;margin:0}
+#gside{grid-column:3;justify-self:start;width:100%;max-width:340px;display:grid;gap:12px;position:sticky;top:84px;margin-top:58px}
+#gside .howto{border-radius:8px!important}
+#gside .howto p{font-size:13.5px}
+#gside .legend{justify-content:flex-start}
+.pcounts{display:flex;gap:8px;margin:4px 0 10px}
+.pcounts span{flex:1;display:grid;justify-items:center;background:rgba(255,255,255,.04);border:1px solid var(--gline);border-radius:6px;padding:6px 4px}
+.pcounts b{font-size:20px;font-weight:900;line-height:1.1}.pcounts small{font-size:11px;color:var(--mut);font-weight:700}
+.plist{display:grid;gap:6px;max-height:340px;overflow:auto}
+.pitem{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;font-size:12.5px;background:rgba(255,255,255,.035);border:1px solid var(--gline);border-left:3px solid var(--vg);border-radius:5px;padding:7px 9px}
+.pitem.lost{border-left-color:var(--vr)}
+.pitem .ptxt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#D4D4D8}.pitem small{color:var(--mut);font-weight:700;white-space:nowrap}
+@media(max-width:1100px){.wrap.glayout{grid-template-columns:minmax(0,1fr);max-width:640px}
+ .wrap.glayout>#v-play,#gside{grid-column:1}#gside{position:static;max-width:none;margin-top:18px}}
