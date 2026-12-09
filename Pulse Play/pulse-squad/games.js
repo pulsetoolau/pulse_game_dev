@@ -286,7 +286,7 @@ tackle:{ic:'🛡️',name:'Last-Ditch Tackle',d:"An attacker runs at you. Tap wh
   res:(inZ,near,early)=>inZ?['Clean tackle! Ball won 🛡️',1]:early?['Too early: foul! 🟨',0]:["Too late, he's through!",0]})}}
 ,
 mark:{ic:'🧲',name:'Man Marking',d:'Drag your defender to stay tight to the striker for 10 seconds. Stay inside the ring.',best:'+5 / 10 / 15 pts · 1–6 XP',
- lv:{easy:'Slow striker, wide marking ring.',medium:'Quicker striker with sharp turns.',hard:'Rapid striker, tight ring.'},
+ lv:{easy:'Slow striker, wide marking ring. You run at his pace.',medium:'Quicker striker with sharp turns. You run at his pace.',hard:'Rapid striker, tight ring. You run at his pace.'},
  run(api){const c=cvSetup(api,'<p class="sub" style="text-align:center;margin-top:10px">Hold and drag (or move your mouse). Your defender (blue) chases your finger.</p>'),ctx=c.ctx;
   const sA={easy:.2,medium:.3,hard:.4}[api.lv],rr={easy:.16,medium:.12,hard:.09}[api.lv],turn={easy:1.3,medium:.8,hard:.55}[api.lv];
   const a={x:c.W/2,y:c.H*.35},d={x:c.W/2,y:c.H*.7},tg={x:c.W/2,y:c.H*.7};let wp={x:c.W/2,y:c.H*.3},wt=0,t=0,inT=0,started=false,over=false;
@@ -294,7 +294,7 @@ mark:{ic:'🧲',name:'Man Marking',d:'Drag your defender to stay tight to the st
   const setT=e=>{const p=c.pt(e);tg.x=p.x;tg.y=p.y;if(!started){started=true;c.msg('Stay with him!')}};
   c.cv.onpointerdown=e=>{c.cv.setPointerCapture(e.pointerId);setT(e)};c.cv.onpointermove=e=>{if(e.pointerType==='mouse'||e.buttons)setT(e)};
   c.loop(dt=>{const H=c.H;if(started&&!over){t+=dt;wt-=dt;if(wt<=0){wt=turn*(.6+api.r()*.8);wp={x:c.W*(.1+api.r()*.8),y:H*(.1+api.r()*.8)}}
-    const mv=(o,q,s)=>{const dx=q.x-o.x,dy=q.y-o.y,L=Math.hypot(dx,dy),st=s*H*dt;if(L>st){o.x+=dx/L*st;o.y+=dy/L*st}else{o.x=q.x;o.y=q.y}};mv(a,wp,sA);mv(d,tg,sA*1.3);
+    const mv=(o,q,s)=>{const dx=q.x-o.x,dy=q.y-o.y,L=Math.hypot(dx,dy),st=s*H*dt;if(L>st){o.x+=dx/L*st;o.y+=dy/L*st}else{o.x=q.x;o.y=q.y}};mv(a,wp,sA);mv(d,tg,sA);   // your defender runs at the same pace as the striker
     const inside=Math.hypot(a.x-d.x,a.y-d.y)<rr*H;if(inside)inT+=dt;api.top(`<b>${Math.round(inT/Math.max(t,.01)*100)}%</b> marked · ${Math.max(0,10-t).toFixed(1)} s`);
     if(t>=10){over=true;const pct=inT/10;c.msg(`You marked him ${Math.round(pct*100)}% of the time`);api.after(()=>api.finish({...fracR(api.lv,pct/.8,10),txt:`Marked ${Math.round(pct*100)}% of the time (80% = full marks)`}),900)}}
    grass(ctx,c.W,H);const inside=Math.hypot(a.x-d.x,a.y-d.y)<rr*H;ctx.strokeStyle=inside?'#3DBE6B':'rgba(255,255,255,.55)';ctx.lineWidth=3;ctx.setLineDash(inside?[]:[6,6]);ctx.beginPath();ctx.arc(a.x,a.y,rr*H,0,7);ctx.stroke();ctx.setLineDash([]);
