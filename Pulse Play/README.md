@@ -17,6 +17,8 @@ Open the `Pulse` folder in VS Code, install the **Live Server** extension, then 
 
 Each game has a daily puzzle (same for everyone, new at midnight, one go per day). Progress is saved in the browser.
 
+Pulse Squad training (`pulse-squad/games.js`): 20 skill games, 5 for each player stat (FIN Finishing, VIS Vision, SPD Speed, TKL Tackling). Each day one game per stat is in the lineup, so 4 training games a day, one go each. Each stat's 5 games rotate in a shuffled 5-day cycle. Every stat starts at 50; a finished training game adds up to +0.4 / +0.65 / +0.9 (Easy / Medium / Hard), scaled by how well it went, up to 99. They are played on the all-games page (`index.html#freekick` and so on).
+
 Practice mode (random puzzles, unlimited plays) is a developer tool and is not part of the launched game. It switches on automatically when the site runs locally (Live Server, localhost) and off everywhere else. To force it on or off, set `PRACTICE_SETTING` at the top of `shared/core.js` to `true` or `false`.
 
 ## Guess the Player data

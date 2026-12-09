@@ -42,13 +42,18 @@ function drawSide() {
 function intro() {
   stopRun(); header(null, false);
   const k = todayKey(), done = store[k];
+  const off = !done && g.today && !g.today();   // a training game that is not in today's lineup
   if (!g.lv[lastPick.lv]) lastPick.lv = 'easy';
-  let sel = lastPick.lv, practice = PRACTICE_ON && (done ? true : lastPick.practice);
+  let sel = lastPick.lv, practice = PRACTICE_ON && (done || off ? true : lastPick.practice);
   const [c1, c2] = TCOL[id];
   const draw = () => {
     const hero = `<div class="hero${done ? ' hdone' : ''}" style="--t1:${c1};--t2:${c2}"><div class="hart">${ART[id]}</div><div class="htx">
-        ${done ? `<div><span class="dtag dtag-done">✓ Done today</span> <span class="hres"><b class="lv-${done.lv}">${LVN[done.lv]}</b> · ${esc(done.txt)}</span></div>` : `<div>${DTAG}</div>`}
+        ${done ? `<div><span class="dtag dtag-done">✓ Done today</span> <span class="hres"><b class="lv-${done.lv}">${LVN[done.lv]}</b> · ${esc(done.txt)}</span></div>` : `<div>${g.tag || DTAG}</div>`}
         <h2>${esc(g.name)}</h2><p>${done ? (PRACTICE_ON ? 'Come back tomorrow for a new puzzle, or practise with a random one below.' : 'Come back tomorrow for a new puzzle.') : esc(g.d)}</p></div></div>`;
+    if (off && !PRACTICE_ON) {
+      body.innerHTML = `<div class="intro">${hero}<p class="note2">${esc(g.notToday())}</p></div>`;
+      return;
+    }
     if (done && !PRACTICE_ON) {   // launched site: one go per day, nothing more to start
       body.innerHTML = `<div class="intro">${hero}<p class="note2">A new ${esc(g.name)} puzzle unlocks at midnight.</p></div>`;
       return;
@@ -57,9 +62,10 @@ function intro() {
       ${hero}
       ${PRACTICE_ON ? `<h4 class="lvh">Mode</h4>
       <div class="seg" role="group" aria-label="Mode" style="justify-self:start">
-        <button data-m="0" class="${practice ? '' : 'on'}" ${done ? 'disabled style="opacity:.45;cursor:not-allowed"' : ''}>Today's puzzle</button>
+        <button data-m="0" class="${practice ? '' : 'on'}" ${done || off ? 'disabled style="opacity:.45;cursor:not-allowed"' : ''}>Today's puzzle</button>
         <button data-m="1" class="${practice ? 'on' : ''}">Practice (random) <span class="devtag">Dev</span></button>
       </div>` : ''}
+      ${off ? `<p class="note2" style="text-align:left;margin:-4px 0 0">${esc(g.notToday())} Practice only for now.</p>` : ''}
       <h4 class="lvh">Choose your difficulty</h4>
       <div class="lvl3">${Object.keys(g.lv).map(lv => `<button class="lv3 lv3-${lv}${sel === lv ? ' on' : ''}" data-lv="${lv}"><span class="lvn lv-${lv}">${LVN[lv]}</span><span class="lvd">${esc(g.lv[lv])}</span></button>`).join('')}</div>
       <button class="go" id="start">${practice ? 'Start practice' : 'Start'} · ${LVN[sel]}</button>
@@ -67,13 +73,14 @@ function intro() {
     </div>`;
     body.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { sel = b.dataset.lv; draw(); });
     body.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { if (b.disabled) return; practice = b.dataset.m === '1'; draw(); });
-    $('#start').onclick = () => { lastPick = { lv: sel, practice }; start(sel, practice); };
+    $('#start').onclick = () => { lastPick = { lv: sel, practice: done || off ? lastPick.practice : practice }; start(sel, practice); };
   };
   draw();
 }
 
 async function start(lv, practice) {
   practice = practice && PRACTICE_ON;
+  if (!practice && (store[todayKey()] || (g.today && !g.today()))) return intro();   // one go a day, today's lineup only
   stopRun(); header(lv, practice); scrollTo(0, 0);
   if (R.beforeStart) {
     body.innerHTML = '<div class="loading">Loading…</div>';
@@ -93,10 +100,11 @@ async function start(lv, practice) {
     finish: res => {
       if (!api.alive || gid !== id) return; api.alive = false; timers.forEach(f => f()); RUN = null;
       const rec = { lv, xp: res.xp, pts: PTS[lv], txt: res.txt, frac: Math.max(0, Math.min(1, res.f ?? 1)) };
+      const extra = g.onDone ? g.onDone(rec, practice) : '';   // e.g. the stat gain of a training game
       if (!practice) { store[k] = rec; saveStore(); }
       else { plog.unshift({ d: todayKey(), lv, txt: res.txt, won: rec.frac > 0 }); savePlog(); drawSide(); }
       if (R.onFinish) R.onFinish(id, rec, practice);
-      result({ ...rec, html: res.html || '' }, practice);
+      result({ ...rec, html: extra + (res.html || '') }, practice);
     }
   };
   RUN = { api, timers, keys };

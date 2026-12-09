@@ -569,3 +569,22 @@ body.hub .wrap.glayout>#v-play,body.hub #gside{grid-row:1}
 #gnav .lrow.isdone.cur{border-color:var(--vg)!important;box-shadow:0 0 0 1px var(--vg),0 0 18px rgba(18,201,90,.4)}
 /* marks developer-only features (practice): hidden on the launched site */
 .devtag{display:inline-block;font-size:9.5px;font-weight:900;letter-spacing:.8px;text-transform:uppercase;padding:1px 5px;border-radius:4px;background:rgba(255,194,26,.16);color:var(--vy);border:1px solid rgba(255,194,26,.45);vertical-align:2px;margin-left:4px}
+
+/* Pulse Squad training in the game list */
+#gnav .lsec{margin:16px 0 8px}
+#gnav .ltx b .stag{font-size:10px;vertical-align:1px;margin-left:4px}
+.sqstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:8px}
+.sqs{display:grid;gap:3px;padding:7px 8px;border-radius:6px;background:var(--glass);border:1px solid var(--gline)}
+.sqs span{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:900;letter-spacing:.5px}
+.sqs .sani{width:16px;height:14px;margin-right:1px;vertical-align:0}.sqs .sani svg,#gnav .stag .sani svg{width:14px;height:14px}#gnav .stag .sani{width:16px;height:14px;margin-right:2px;vertical-align:-2px}
+.sqs b{font-size:16px;font-weight:900}
+.sqs .pb{display:block;height:4px;border-radius:4px;background:#2A2C33;overflow:hidden}.sqs .pb i{display:block;height:100%;border-radius:4px}
+.devlib{margin-top:10px;border:1px dashed rgba(255,194,26,.35);border-radius:6px;padding:8px 10px;background:rgba(255,194,26,.03)}
+.devlib summary{cursor:pointer;font-size:13px;font-weight:800;color:var(--mut)}
+.devh{font-size:11px;font-weight:900;letter-spacing:1px;margin:10px 0 4px}
+.devg{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:6px;padding:5px 6px;border-radius:5px;color:var(--txt);text-decoration:none;font-size:13px}
+.devg:hover,.devg.cur{background:var(--glass2)}.devg.cur{outline:1px solid var(--acc)}
+.devg small{color:var(--mut);font-size:11px}
+/* emoji game icons (training games) inside the small list icon and the game box */
+.lic .emo{font-size:15px;line-height:1;animation:none;filter:none}
+.hart .emo{font-size:38px!important;line-height:1}

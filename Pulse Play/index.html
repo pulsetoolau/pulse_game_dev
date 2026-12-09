@@ -18,7 +18,11 @@
     <p class="sub" id="hdate"></p>
     <div class="dprog" id="prog"></div>
     <div class="lrows" id="tiles"></div>
-    <p class="foot">A new puzzle in every game each day at midnight. Progress is saved in this browser.</p>
+    <div class="lsec">Pulse Squad training · 4 games</div>
+    <div class="sqstats" id="sqstats"></div>
+    <div class="lrows" id="train"></div>
+    <details class="devlib" id="devlib" hidden><summary>All 20 training games <span class="devtag">Dev</span></summary><div id="devlist"></div></details>
+    <p class="foot">A new puzzle in every game each day at midnight. Training: one game for each stat a day, one go each. Progress is saved in this browser.</p>
   </nav>
   <section class="view on" id="v-play">
     <div class="ghead"><button class="back" id="back">‹ Back</button><div class="gtitle"><span id="gname"></span> <span id="gbadge"></span></div><div class="gtop" id="gtop"></div></div>
@@ -30,6 +34,7 @@
 <script src="guess-the-team/game.js"></script>
 <script src="guess-the-national-team/game.js"></script>
 <script src="pick-the-answer/game.js"></script>
+<script src="pulse-squad/games.js"></script>
 <script src="shared/runner.js"></script>
 <script>
 {
@@ -40,13 +45,22 @@ const rec=id=>{try{return (JSON.parse(localStorage.getItem('pulse-daily-'+id)||'
 const PULSE='<svg width="14" height="14" viewBox="0 0 24 24"><polyline points="2,13 7,13 10,5 14,19 17,11 22,11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const CHECK='<svg width="14" height="14" viewBox="0 0 24 24"><polyline points="5,12.5 10,17 19,7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 let cur=null;
+const ALL=()=>[...GAMES.map(g=>g[0]),...todayLineup()];   // today's 8 games: 4 dailies, then 4 training games
+const row=(id,name,sub,r,extra='')=>{const [c1,c2]=TCOL[id];
+  return `<a class="lrow${r?' isdone':''}${id===cur?' cur':''}" href="#${id}" data-g="${id}"${id===cur?' aria-current="page"':''}><span class="lic" style="--t1:${c1};--t2:${c2}">${ART[id]}</span><span class="ltx"><b>${esc(name)}${extra}</b><small>${r?`${LVN[r.lv]} · ${esc(r.txt)}`:sub}</small></span>${r?`<span class="lbadge ok" title="Done today">${CHECK}</span>`:`<span class="lbadge" title="Today's puzzle">${PULSE}</span>`}</a>`};
 
 // game list on the left: daily status per game, the open game highlighted
-function drawNav(){let dn=0;
-  $('#tiles').innerHTML=GAMES.map(([id,dir,name])=>{const r=rec(id),[c1,c2]=TCOL[id];if(r)dn++;
-    return `<a class="lrow${r?' isdone':''}${id===cur?' cur':''}" href="#${id}" data-g="${id}"${id===cur?' aria-current="page"':''}><span class="lic" style="--t1:${c1};--t2:${c2}">${ART[id]}</span><span class="ltx"><b>${esc(name)}</b><small>${r?`${LVN[r.lv]} · ${esc(r.txt)}`:'Today\'s puzzle waiting'}</small></span>${r?`<span class="lbadge ok" title="Done today">${CHECK}</span>`:`<span class="lbadge" title="Today's puzzle">${PULSE}</span>`}</a>`}).join('');
-  $('#prog').innerHTML=`<span><b>${dn}/4</b> dailies done today</span><span class="pips">${GAMES.map(([id])=>`<i class="${rec(id)?'on':''}"></i>`).join('')}</span><span class="vt"><i class="vlt">⚡</i>${dn===4?'All four done. See you tomorrow!':'Finish all four today'}</span>`;
+function drawNav(){
+  const dn=GAMES.filter(([id])=>rec(id)).length,L=todayLineup(),tn=L.filter(id=>rec(id)).length,st=squadStats();
+  $('#tiles').innerHTML=GAMES.map(([id,dir,name])=>row(id,name,'Today\'s puzzle waiting',rec(id))).join('');
+  $('#prog').innerHTML=`<span><b>${dn}/4</b> dailies · <b>${tn}/4</b> training done today</span><span class="pips">${ALL().map(id=>`<i class="${rec(id)?'on':''}"></i>`).join('')}</span><span class="vt"><i class="vlt">⚡</i>${dn+tn===8?'All eight done. See you tomorrow!':'Finish all eight today'}</span>`;
+  $('#sqstats').innerHTML=STATS.map(([k,a,n,c])=>`<div class="sqs" title="${n}"><span style="color:${c}">${SANI[k]}${a}</span><b>${fmtS(st[k])}</b><i class="pb"><i style="width:${st[k]}%;background:${c}"></i></i></div>`).join('');
+  $('#train').innerHTML=L.map(id=>{const [,a,n]=SN[G[id].stat];return row(id,G[id].name,`Trains ${n}`,rec(id),' '+G[id].tag)}).join('');
+  if(PRACTICE_ON){$('#devlib').hidden=false;
+    $('#devlist').innerHTML=STATS.map(([k,a,n,c])=>`<div class="devh" style="color:${c}">${a} · ${n}</div>`+POOL[k].map(id=>`<a class="devg${id===cur?' cur':''}" href="#${id}"><span>${G[id].ic}</span><b>${esc(G[id].name)}</b><small>${nextInLineup(id)}</small></a>`).join('')).join('')}
+  if(cur&&!ALL().includes(cur)&&$('#devlib'))$('#devlib').open=true;
 }
+
 
 // Guess the Player's database (4 MB) loads only when that game is first played
 const loaded={};
@@ -54,11 +68,11 @@ const loadScript=src=>loaded[src]||(loaded[src]=new Promise((ok,no)=>{const s=do
 PulseRunner.homeHref=null;
 PulseRunner.beforeStart=id=>id==='gplayer'?loadScript('guess-the-player/players.js').then(()=>loadScript('guess-the-player/daily.js')):Promise.resolve();
 PulseRunner.onFinish=()=>drawNav();
-PulseRunner.nextGame=id=>{const i=GAMES.findIndex(([g])=>g===id);for(let j=1;j<GAMES.length;j++){const g=GAMES[(i+j)%GAMES.length][0];if(!rec(g))return g}return null};
+PulseRunner.nextGame=id=>{const L=ALL(),i=L.indexOf(id);for(let j=1;j<L.length;j++){const g=L[(i+j)%L.length];if(!rec(g))return g}return null};
 PulseRunner.goTo=id=>{location.hash=id};
 
 function show(id){
-  if(!G[id])id=(GAMES.find(([g])=>!rec(g))||GAMES[0])[0];
+  if(!G[id])id=ALL().find(g=>!rec(g))||GAMES[0][0];
   if(id===cur)return;
   if(!PulseRunner.mount(id)){history.replaceState(null,'','#'+cur);return}
   cur=id;document.title='Pulse Play · '+G[id].name;

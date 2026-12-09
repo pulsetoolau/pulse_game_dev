@@ -1,0 +1,394 @@
+/* Pulse Squad training games: 20 skill games, 5 for each of the 4 player stats (FIN, VIS, SPD, TKL).
+   Game code taken from the Pulse Play artifact. Each day one game per stat is in the lineup: 4 training games a day,
+   each with one go per day. Every stat's 5 games run in a shuffled 5-day cycle, never the same game two days running. */
+// true/false statements for Blitz
+const TF=[["Extra time is two halves of 15 minutes.",1],["Each team starts a match with 11 players on the pitch.",1],["The penalty spot is 12 yards from the goal line.",1],["The penalty spot is 15 yards from the goal line.",0,"It's 12 yards (11 m)."],["A full-size goal is 8 yards wide.",1],["A full-size goal is 8 feet wide.",0,"It's 8 yards wide and 8 feet high."],["Uruguay hosted the first World Cup, in 1930.",1],["The first World Cup was held in England.",0,"Uruguay hosted the first one, in 1930."],["Brazil won the 2002 World Cup.",1],["Germany won the 2018 World Cup.",0,"France won it in 2018."],["Argentina won the 2022 World Cup in Qatar.",1],["The 2022 World Cup was held in Russia.",0,"Russia hosted 2018. Qatar hosted 2022."],["The 2026 World Cup was the first with 48 teams.",1],["The 2026 World Cup was hosted by the USA, Canada and Mexico.",1],["Pelé won three World Cups with Brazil.",1],["Cristiano Ronaldo started his senior career at Sporting CP.",1],["Cristiano Ronaldo started his senior career at Benfica.",0,"He started at Sporting CP."],["Lev Yashin is the only goalkeeper to win the Ballon d'Or.",1],["You can be offside in your own half.",0,"You can only be offside in the opponents' half."],["You can't be offside directly from a throw-in.",1],["A goal can be scored directly from a throw-in.",0,"A throw-in straight into the opponents' goal is a goal kick."],["Two yellow cards in one match mean a red card.",1],["Adult matches use a size 4 ball.",0,"Adults use a size 5 ball."],["Arsenal went unbeaten through the 2003–04 Premier League season.",1],["Leicester City won the Premier League in 2015–16.",1],["The Premier League's first season was 1988–89.",0,"It began in 1992–93."],["Celtic were the first British club to win the European Cup, in 1967.",1],["Manchester United have won the European Cup five times.",0,"They've won it three times: 1968, 1999 and 2008."],["Real Madrid have won the European Cup more times than any other club.",1],["Barcelona play their home games at the Santiago Bernabéu.",0,"That's Real Madrid's ground. Barcelona play at Camp Nou."],["Liverpool play their home games at Anfield.",1],["Zinedine Zidane was sent off in the 2006 World Cup final.",1],["Brazil hosted the 2010 World Cup.",0,"South Africa hosted 2010. Brazil hosted 2014."],["Spain won Euro 2008 and Euro 2012.",1],["England have won the European Championship.",0,"England lost the 2020 and 2024 finals and have never won it."],["Greece won Euro 2004.",1],["Denmark won Euro 1992.",1],["Italy won the 1982 World Cup.",1],["Italy won the 1994 World Cup.",0,"Brazil beat Italy on penalties in the 1994 final."],["A normal match is two halves of 45 minutes.",1],["A goalkeeper may pick up a deliberate back-pass kicked by a teammate.",0,"That gives the other team an indirect free kick."],["Johan Cruyff won the World Cup with the Netherlands.",0,"The Netherlands lost the 1974 final to West Germany."],["Diego Maradona captained Argentina to the 1986 World Cup.",1]];
+// moving marker on a bar with a target zone (Penalty Kick, Last-Ditch Tackle), and canvas helpers
+function meter(api,o){let k=0,score=0,pos=0,dir=1,lt=performance.now(),zs=0,locked=true;const log=[];
+  api.el.innerHTML=`<div class="qcard">${o.q}</div><div class="meter ${o.cls}"><i class="mz" id="mz"></i><i class="mk" id="mk">${o.mk}</i></div><div class="msg" id="mm"></div><button class="go" id="mt">${o.btn}</button><p class="sub" style="text-align:center;margin-top:8px">Or press Space.</p>`;
+  const top=()=>api.top(`${o.unit} <b>${Math.min(k+1,3)}</b>/3 · ${score} ${o.sc}`);
+  const round=()=>{zs=(o.lo||.1)+api.r()*((o.lo?.9:.8)-(o.lo||.1)-o.w);const z=$('#mz');z.style.left=zs*100+'%';z.style.width=o.w*100+'%';pos=0;dir=1;lt=performance.now();locked=false;top();$('#mm').textContent='';$('#mt').disabled=false};
+  const hit=(auto)=>{if(locked)return;locked=true;$('#mt').disabled=true;const inZ=!auto&&pos>=zs&&pos<=zs+o.w,near=!auto&&!inZ&&pos>=zs-.07&&pos<=zs+o.w+.07,early=!auto&&pos<zs;
+   const [m,g]=o.res(inZ,near,early);score+=g;log.push([`${o.unit} ${k+1}: ${m}`,g>0]);$('#mm').textContent=m;k++;top();
+   api.after(()=>{if(k>=3)return api.finish({...fracR(api.lv,score/3,10),txt:`${score}/3 ${o.sc}`,html:rev(log)});round()},1200)};
+  $('#mt').onclick=()=>hit(false);api.key(e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();hit(false)}});
+  const loop=t=>{if(!api.alive)return;const dt=Math.min(.05,(t-lt)/1000);lt=t;
+   if(!locked){pos+=dir*o.sp*dt;if(o.oneway){if(pos>=1){pos=1;hit(true)}}else{if(pos>1){pos=1;dir=-1}if(pos<0){pos=0;dir=1}}}
+   const mk=$('#mk');if(mk)mk.style.left=pos*100+'%';requestAnimationFrame(loop)};
+  round();requestAnimationFrame(loop)}
+function cvSetup(api,extra=''){api.el.innerHTML=`<div class="cv"><canvas id="gc"></canvas><div class="cvmsg" id="cm"></div></div>${extra}`;
+  const cv=$('#gc'),ctx=cv.getContext('2d'),o={cv,ctx,W:300,H:400,msg:t=>{const m=$('#cm');if(m)m.textContent=t}};
+  const b=cv.getBoundingClientRect(),d=devicePixelRatio||1;o.W=b.width;o.H=b.height;cv.width=o.W*d;cv.height=o.H*d;ctx.setTransform(d,0,0,d,0,0);
+  o.pt=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+  o.loop=f=>{let lt=performance.now();const L=t=>{if(!api.alive)return;const dt=Math.min(.05,(t-lt)/1000);lt=t;f(dt,t);requestAnimationFrame(L)};requestAnimationFrame(L)};return o}
+function grass(ctx,W,H){for(let k=0;k<10;k++){ctx.fillStyle=k%2?'#237A3F':'#1F6B37';ctx.fillRect(0,k*H/10,W,H/10+1)}}
+function ballAt(ctx,x,y,r){ctx.fillStyle='#F4F6F8';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.strokeStyle='#111';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#111';ctx.beginPath();ctx.arc(x,y,r*.38,0,7);ctx.fill()}
+function dotP(ctx,x,y,r,col,n){ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y+r*.9,r,r*.35,0,0,7);ctx.fill();ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();if(n){ctx.fillStyle='#fff';ctx.font=`900 ${r}px system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(n,x,y+1)}}
+Object.assign(G,{
+bins:{ic:'🥅',name:'Top Bins',d:'Stop the moving aim twice to place your shot. Top corners score big. 3 shots.',best:'+5 / 10 / 15 pts · 1–6 XP',
+ lv:{easy:'Slow aim.',medium:'Normal aim.',hard:'Fast aim.'},
+ run(api){api.el.innerHTML='<div class="cv"><canvas id="tc"></canvas><div class="cvmsg" id="tm">Tap to lock the aim left–right</div></div><p class="sub" style="text-align:center;margin-top:10px">Top corner: 3 pts · on target: 1 pt · the keeper covers the middle</p>';
+  const cv=$('#tc'),ctx=cv.getContext('2d');let W=300,H=400;const fit=()=>{const b=cv.getBoundingClientRect(),d=devicePixelRatio||1;W=b.width;H=b.height;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)};fit();
+  const sp={easy:.55,medium:.9,hard:1.4}[api.lv];let shot=0,pts=0,phase='x',ax=.5,ay=.5,t0=performance.now(),fly=null,last='';const log=[];
+  const goal=()=>{const gw=W*.8,gh=gw*.4;return{x:(W-gw)/2,y:H*.22,w:gw,h:gh}};
+  const tap=()=>{if(fly)return;const t=(performance.now()-t0)/1000;
+   if(phase==='x'){ax=-.08+1.16*(.5-.5*Math.cos(t*sp*Math.PI*2));phase='y';t0=performance.now();$('#tm').textContent='Now lock the height'}
+   else if(phase==='y'){ay=-.12+1.12*(.5-.5*Math.cos(t*sp*Math.PI*2));phase='fly';fly={s:performance.now()}}};
+  cv.onpointerdown=tap;api.key(e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();tap()}});
+  const judge=()=>{const inX=ax>=0&&ax<=1,inY=ay>=0&&ay<=1;let g=0,m='Wide!';
+   if(inX&&inY){const corner=ay<.32&&(ax<.2||ax>.8),keeper=ax>.34&&ax<.66&&ay>.22;if(keeper)m='Saved by the keeper!';else if(corner){g=3;m='TOP BINS! +3'}else{g=1;m='Goal! +1'}}else if(inX&&ay<0)m='Over the bar!';
+   pts+=g;shot++;log.push([`Shot ${shot}: ${m}`,g>0]);last=m;$('#tm').textContent=m;api.top(`Shot <b>${Math.min(shot+1,3)}</b>/3 · ${pts} pts`);
+   api.after(()=>{if(shot>=3)return api.finish({...fracR(api.lv,pts/9,10),txt:`${pts}/9 pts from 3 shots`,html:`<div class="rev">${log.map(([q,o])=>`<div class="${o?'':'x'}">${o?'✓':'✗'} ${esc(q)}</div>`).join('')}</div>`});fly=null;phase='x';t0=performance.now();$('#tm').textContent='Tap to lock the aim left–right'},1200)};
+  const loop=now=>{if(!api.alive)return;const G0=goal(),t=(now-t0)/1000;
+   ctx.fillStyle='#0E1522';ctx.fillRect(0,0,W,H);for(let k=0;k<10;k++){ctx.fillStyle=k%2?'#237A3F':'#1F6B37';ctx.fillRect(0,G0.y+G0.h+k*(H-G0.y-G0.h)/10,W,(H-G0.y-G0.h)/10+1)}
+   ctx.fillStyle='rgba(255,255,255,.05)';for(let x=G0.x;x<G0.x+G0.w;x+=12)ctx.fillRect(x,G0.y,1,G0.h);for(let y=G0.y;y<G0.y+G0.h;y+=12)ctx.fillRect(G0.x,y,G0.w,1);
+   ctx.fillStyle='rgba(255,201,60,.22)';ctx.fillRect(G0.x,G0.y,G0.w*.2,G0.h*.32);ctx.fillRect(G0.x+G0.w*.8,G0.y,G0.w*.2,G0.h*.32);
+   const kx=G0.x+G0.w*.5,kh=G0.h*.78;ctx.fillStyle='#FF4FD8';ctx.fillRect(kx-G0.w*.06,G0.y+G0.h-kh+G0.h*.12,G0.w*.12,kh-G0.h*.12);ctx.beginPath();ctx.arc(kx,G0.y+G0.h-kh+G0.h*.06,G0.h*.08,0,7);ctx.fill();
+   ctx.strokeStyle='#EDEFF2';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(G0.x,G0.y+G0.h);ctx.lineTo(G0.x,G0.y);ctx.lineTo(G0.x+G0.w,G0.y);ctx.lineTo(G0.x+G0.w,G0.y+G0.h);ctx.stroke();
+   let cx=ax,cy=ay;if(phase==='x')cx=-.08+1.16*(.5-.5*Math.cos(t*sp*Math.PI*2));if(phase==='y')cy=-.12+1.12*(.5-.5*Math.cos(t*sp*Math.PI*2));
+   const px=G0.x+cx*G0.w,py=G0.y+cy*G0.h;ctx.strokeStyle='#38D8FF';ctx.lineWidth=2;
+   if(phase==='x'){ctx.beginPath();ctx.moveTo(px,G0.y-20);ctx.lineTo(px,G0.y+G0.h+20);ctx.stroke()}
+   if(phase==='y'){ctx.beginPath();ctx.moveTo(px,G0.y-20);ctx.lineTo(px,G0.y+G0.h+20);ctx.moveTo(G0.x-20,py);ctx.lineTo(G0.x+G0.w+20,py);ctx.stroke();ctx.beginPath();ctx.arc(px,py,10,0,7);ctx.stroke()}
+   const sx=W/2,sy=H-50;let bx=sx,by=sy,br=16;
+   if(fly){const f=Math.min(1,(now-fly.s)/450);bx=sx+(px-sx)*f;by=sy+(py-sy)*f-Math.sin(f*Math.PI)*40;br=16-7*f;if(f>=1&&!fly.j){fly.j=1;judge()}}
+   ctx.fillStyle='#F4F6F8';ctx.beginPath();ctx.arc(bx,by,br,0,7);ctx.fill();ctx.strokeStyle='#111';ctx.lineWidth=2;ctx.stroke();
+   requestAnimationFrame(loop)};
+  api.top(`Shot <b>1</b>/3 · 0 pts`);requestAnimationFrame(loop)}}
+,
+pen:{ic:'🦶',name:'Penalty Kick',d:'A power bar sweeps back and forth. Stop it in the sweet spot to score. 3 penalties.',best:'+5 / 10 / 15 pts · 1–6 XP',
+ lv:{easy:'Wide sweet spot, slow bar.',medium:'Smaller sweet spot, quicker bar.',hard:'Tiny sweet spot, fast bar.'},
+ run(api){meter(api,{w:{easy:.26,medium:.17,hard:.1}[api.lv],sp:{easy:.75,medium:1.1,hard:1.55}[api.lv],unit:'Penalty',sc:'goals',btn:'Strike! ⚽',mk:'',cls:'pen',
+  q:'<small>Stop the bar in the green sweet spot</small><div style="font-size:40px">🥅</div>',
+  res:(inZ,near)=>inZ?['GOAL! Bottom corner ⚽',1]:near?['Saved by the keeper 🧤',0]:['Skied it over the bar!',0]})}}
+,
+keepy:{ic:'⚽',name:'Keepy-Uppy',d:'First touch: tap the ball to keep it in the air.',best:'+5 / 10 / 15 pts · 1–6 XP',
+ lv:{easy:'Big ball, slow drop. Target 10 touches.',medium:'Normal ball. Target 12 touches.',hard:'Small ball, fast drop. Target 15 touches.'},
+ run(api){api.el.innerHTML='<div class="cv"><canvas id="kc"></canvas><div class="cvmsg" id="km">Tap the ball to start</div></div>';
+  const cv=$('#kc'),ctx=cv.getContext('2d');let W=300,H=400;
+  const fit=()=>{const b=cv.getBoundingClientRect(),d=devicePixelRatio||1;W=b.width;H=b.height;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)};fit();
+  const g={easy:1300,medium:1800,hard:2300}[api.lv],R={easy:36,medium:29,hard:23}[api.lv],hit={easy:2.1,medium:1.7,hard:1.45}[api.lv],target={easy:10,medium:12,hard:15}[api.lv];
+  const b={x:W/2,y:H*.45,vx:0,vy:0,a:0};let started=false,over=false,n=0,lt=performance.now();
+  cv.onpointerdown=e=>{if(over)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+   if(Math.hypot(x-b.x,y-b.y)<R*hit){started=true;n++;b.vy=-Math.sqrt(2*g*H*(.42+Math.random()*.12));b.vx=(b.x-x)/R*260+(Math.random()-.5)*120;$('#km').textContent=`${n} touch${n===1?'':'es'}`;api.top(`<b>${n}</b> / ${target}`)}};
+  const loop=t=>{if(!api.alive)return;const dt=Math.min(.033,(t-lt)/1000);lt=t;
+   if(started&&!over){b.vy+=g*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.vx*dt/R;if(b.x<R){b.x=R;b.vx=Math.abs(b.vx)*.8}if(b.x>W-R){b.x=W-R;b.vx=-Math.abs(b.vx)*.8}if(b.y<R){b.y=R;b.vy=Math.abs(b.vy)*.5}
+    if(b.y>H-40-R){b.y=H-40-R;over=true;$('#km').textContent=`Dropped! ${n} touches`;api.after(()=>{const f=n/target;api.finish({...fracR(api.lv,f,10),txt:`${n} touches (target ${target})`})},900)}}
+   const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#16233A');sky.addColorStop(1,'#0E1522');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+   for(let k=0;k<8;k++){ctx.fillStyle=k%2?'#237A3F':'#1F6B37';ctx.fillRect(k*W/8,H-40,W/8+1,40)}
+   const s=1-(H-40-b.y)/H;ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(b.x,H-34,R*(.4+.6*s),R*.22*(.4+.6*s),0,0,7);ctx.fill();
+   ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.a);ctx.fillStyle='#F4F6F8';ctx.beginPath();ctx.arc(0,0,R,0,7);ctx.fill();ctx.fillStyle='#111';
+   const pent=(cx,cy,rr)=>{ctx.beginPath();for(let k=0;k<5;k++){const an=k*1.2566-1.5708;ctx.lineTo(cx+rr*Math.cos(an),cy+rr*Math.sin(an))}ctx.fill()};
+   pent(0,0,R*.32);for(let k=0;k<5;k++){const an=k*1.2566-1.5708;pent(Math.cos(an)*R*.82,Math.sin(an)*R*.82,R*.22)}
+   ctx.restore();ctx.strokeStyle='rgba(0,0,0,.5)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(b.x,b.y,R,0,7);ctx.stroke();
+   requestAnimationFrame(loop)};
+  api.top(`<b>0</b> / ${target}`);requestAnimationFrame(loop)}},
+freekick:{ic:'🎯',name:'Free Kick',d:'Pull back from the ball for power, move sideways to aim. Beat the wall and time it so the moving keeper is on the wrong side. 3 free kicks.',best:'+5 / 10 / 15 pts · 1–6 XP',
+ lv:{easy:'2-man wall, slow keeper. Your landing spot is shown.',medium:'3-man wall, quicker keeper. No landing guide.',hard:'4-man wall, fast keeper with a big reach. No guide.'},
+ run(api){const c=cvSetup(api,'<p class="sub" style="text-align:center;margin-top:10px">Drag down and away from the ball, then let go. Longer pull = more power and height.</p>'),ctx=c.ctx;
+  const nW={easy:2,medium:3,hard:4}[api.lv],kw={easy:.17,medium:.2,hard:.25}[api.lv],guide=api.lv==='easy';let k=0,goals=0,drag=null,fly=null,wallX=.5,keepX=.5,ph=0;const KS={easy:1.3,medium:2,hard:2.8}[api.lv];const log=[];
+  const GL=()=>{const w=c.W*.8,h=w*.36;return{x:(c.W-w)/2,y:c.H*.12,w,h}},B=()=>({x:c.W/2,y:c.H*.84});
+  const aim=d=>{const p=Math.min(1.2,Math.hypot(d.x,Math.max(0,d.y))/(c.H*.42));return{fx:.5-d.x/(c.W*.5)*.95,h:p}};
+  const wallHalf=()=>nW*.06;
+  const judge=(fx,h)=>{if(h>1)return['Over the bar!',0];if(fx<0||fx>1)return['Wide of the post!',0];
+   const L={easy:[.45,.04,.8],medium:[.48,.09,.86],hard:[.52,.14,.92]}[api.lv];if(Math.abs(fx-wallX)<wallHalf()&&h<L[0])return['Smashed into the wall!',0];if(Math.abs(fx-keepX)<kw/2+L[1]&&h<L[2])return['The keeper dives and saves 🧤',0];
+   return[h>.72&&(fx<.16||fx>.84)?'TOP BINS! What a free kick! ⚽':'GOAL! ⚽',1]};
+  const setup=()=>{wallX=.28+api.r()*.44;ph=api.r()*6.28;drag=null;fly=null;c.msg(`Free kick ${k+1} of 3`);api.top(`Kick <b>${k+1}</b>/3 · ${goals} goals`)};
+  c.cv.onpointerdown=e=>{if(fly)return;const p=c.pt(e);drag={sx:p.x,sy:p.y,x:0,y:0};c.cv.setPointerCapture(e.pointerId)};
+  c.cv.onpointermove=e=>{if(!drag)return;const p=c.pt(e);drag.x=p.x-drag.sx;drag.y=p.y-drag.sy};
+  c.cv.onpointerup=()=>{if(!drag||fly)return;const d=drag;drag=null;if(Math.hypot(d.x,d.y)<18)return;const a=aim(d);fly={s:performance.now(),...a}};
+  c.loop((dt,now)=>{const g=GL(),b=B();if(!fly||!fly.done)keepX=.5+.34*Math.sin(now/1000*KS+ph);grass(ctx,c.W,c.H);
+   ctx.fillStyle='rgba(255,255,255,.07)';for(let x=g.x;x<g.x+g.w;x+=10)ctx.fillRect(x,g.y,1,g.h);for(let y=g.y;y<g.y+g.h;y+=10)ctx.fillRect(g.x,y,g.w,1);
+   const kx=g.x+keepX*g.w;ctx.fillStyle='#FF4FD8';ctx.fillRect(kx-kw*g.w/2,g.y+g.h*.2,kw*g.w,g.h*.8);ctx.beginPath();ctx.arc(kx,g.y+g.h*.14,g.h*.09,0,7);ctx.fill();
+   ctx.strokeStyle='#EDEFF2';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(g.x,g.y+g.h);ctx.lineTo(g.x,g.y);ctx.lineTo(g.x+g.w,g.y);ctx.lineTo(g.x+g.w,g.y+g.h);ctx.stroke();
+   const wl=g.x+(wallX-wallHalf())*g.w,ww=wallHalf()*2*g.w;for(let i=0;i<nW;i++){const x=wl+ww*(i+.5)/nW;ctx.fillStyle='#E0353B';ctx.fillRect(x-ww/nW*.4,g.y+g.h*.55,ww/nW*.8,g.h*.45+8);ctx.fillStyle='#F6C9A0';ctx.beginPath();ctx.arc(x,g.y+g.h*.5,ww/nW*.28,0,7);ctx.fill()}
+   if(drag&&!fly){const a=aim(drag),tx=g.x+a.fx*g.w,ty=g.y+g.h-a.h*g.h;ctx.strokeStyle='#38D8FF';ctx.lineWidth=3;ctx.setLineDash([8,6]);ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x+(tx-b.x)*.35,b.y+(ty-b.y)*.35);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='#2E3036';ctx.fillRect(c.W-26,c.H*.55,12,c.H*.3);ctx.fillStyle=a.h>1?'#FF6B6B':'#C6F24E';const ph=Math.min(1,a.h/1.2)*c.H*.3;ctx.fillRect(c.W-26,c.H*.85-ph,12,ph);
+    if(guide){ctx.strokeStyle='#FFC93C';ctx.lineWidth=2;ctx.beginPath();ctx.arc(tx,ty,9,0,7);ctx.stroke()}}
+   let bx=b.x,by=b.y,br=12;if(fly){const f=Math.min(1,(now-fly.s)/550),tx=g.x+fly.fx*g.w,ty=g.y+g.h-fly.h*g.h;bx=b.x+(tx-b.x)*f+Math.sin(f*Math.PI)*(fly.fx-.5)*-40;by=b.y+(ty-b.y)*f;br=12-5*f;
+    if(f>=1&&!fly.done){fly.done=1;const [m,gl]=judge(fly.fx,fly.h);goals+=gl;log.push([`Free kick ${k+1}: ${m}`,gl>0]);c.msg(m);k++;api.top(`Kick <b>${Math.min(k+1,3)}</b>/3 · ${goals} goals`);
+     api.after(()=>{if(k>=3)return api.finish({...fracR(api.lv,goals/3,10),txt:`${goals}/3 free kicks scored`,html:rev(log)});setup()},1300)}}
+   ballAt(ctx,bx,by,br)});
+  setup()}}
+,
+weighted:{ic:'🎱',name:'Weighted Ball',d:'Pull back like a pool cue and roll the ball to stop as close to your teammate as you can. 3 balls.',best:'+5 / 10 / 15 pts · 1–6 XP',
+ lv:{easy:'Aim line shown. Open pitch.',medium:'Aim line shown. A defender in the way.',hard:'No aim line. Two defenders in the way.'},
+ run(api){const c=cvSetup(api,'<p class="sub" style="text-align:center;margin-top:10px">Drag back from the ball and let go. Hit the inner ring for full marks.</p>'),ctx=c.ctx;
+  const nD={easy:0,medium:1,hard:2}[api.lv];let k=0,score=0,drag=null,b,t,defs=[],moving=false,done=false;const log=[];
+  const A=()=>c.H*1.1,VMAX=()=>Math.sqrt(2*A()*c.H*1.05);
+  const setup=()=>{b={x:c.W/2,y:c.H*.86,vx:0,vy:0};t={x:c.W*(.18+api.r()*.64),y:c.H*(.14+api.r()*.34)};defs=[];
+   for(let i=0;i<nD;i++){const f=.35+i*.3+api.r()*.1,px=b.x+(t.x-b.x)*f,py=b.y+(t.y-b.y)*f,L=Math.hypot(t.x-b.x,t.y-b.y),off=(api.r()<.5?-1:1)*(8+api.r()*16);defs.push({x:px+(-(t.y-b.y)/L)*off,y:py+((t.x-b.x)/L)*off})}
+   moving=false;done=false;drag=null;c.msg(`Ball ${k+1} of 3`);api.top(`Ball <b>${k+1}</b>/3 · ${+score.toFixed(2)} pts`)};
+  const settle=(m,g)=>{if(done)return;done=true;moving=false;score+=g;log.push([`Ball ${k+1}: ${m}`,g>0]);c.msg(m);k++;
+   api.after(()=>{if(k>=3)return api.finish({...fracR(api.lv,score/3,10),txt:`${+score.toFixed(2)}/3 accuracy`,html:rev(log)});setup()},1300)};
+  c.cv.onpointerdown=e=>{if(moving||done)return;const p=c.pt(e);drag={sx:p.x,sy:p.y,x:0,y:0};c.cv.setPointerCapture(e.pointerId)};
+  c.cv.onpointermove=e=>{if(!drag)return;const p=c.pt(e);drag.x=p.x-drag.sx;drag.y=p.y-drag.sy};
+  c.cv.onpointerup=()=>{if(!drag)return;const d=drag;drag=null;const L=Math.hypot(d.x,d.y);if(L<12)return;const pw=Math.min(1,L/(c.H*.45)),v=pw*VMAX();b.vx=-d.x/L*v;b.vy=-d.y/L*v;moving=true};
+  c.loop(dt=>{grass(ctx,c.W,c.H);const R=c.H;
+   [[.17,'rgba(198,242,78,.12)'],[.1,'rgba(198,242,78,.2)'],[.05,'rgba(198,242,78,.35)']].forEach(([r,col])=>{ctx.fillStyle=col;ctx.beginPath();ctx.arc(t.x,t.y,R*r,0,7);ctx.fill()});
+   dotP(ctx,t.x,t.y,13,'#38D8FF','9');defs.forEach(d=>dotP(ctx,d.x,d.y,13,'#E0353B',''));
+   if(drag){const L=Math.hypot(drag.x,drag.y);if(L>4){const pw=Math.min(1,L/(c.H*.45));ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x+drag.x*.6,b.y+drag.y*.6);ctx.stroke();
+     if(api.lv!=='hard'){ctx.strokeStyle='#FFC93C';ctx.setLineDash([6,6]);ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-drag.x/L*c.H*.5,b.y-drag.y/L*c.H*.5);ctx.stroke();ctx.setLineDash([])}
+     ctx.fillStyle='#2E3036';ctx.fillRect(14,c.H*.55,12,c.H*.3);ctx.fillStyle='#C6F24E';ctx.fillRect(14,c.H*.85-pw*c.H*.3,12,pw*c.H*.3)}}
+   if(moving){const sp=Math.hypot(b.vx,b.vy),ns=Math.max(0,sp-A()*dt);if(ns<=0){b.vx=b.vy=0;const d=Math.hypot(b.x-t.x,b.y-t.y)/R;settle(d<.05?'Perfect weight! 🎯':d<.1?'Close, nice pass':d<.17?'On the edge of the ring':'Too far from your teammate',d<.05?1:d<.1?.66:d<.17?.33:0)}
+    else{b.vx*=ns/sp;b.vy*=ns/sp;b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.x<10||b.x>c.W-10){b.vx*=-.7;b.x=Math.max(10,Math.min(c.W-10,b.x))}if(b.y<10||b.y>c.H-10){b.vy*=-.7;b.y=Math.max(10,Math.min(c.H-10,b.y))}
+     for(const d of defs)if(Math.hypot(b.x-d.x,b.y-d.y)<23)settle('Intercepted by the defender!',0)}}
+   ballAt(ctx,b.x,b.y,10)});
+  setup()}}
+,
+pass:{ic:'👀',name:'Spot the Pass',d:'Only one teammate has a clear passing lane. Find them. 3 rounds.',best:'+5 / 10 / 15 pts · 1–6 XP',
+ lv:{easy:'3 teammates, no time limit.',medium:'4 teammates, 6 seconds.',hard:'5 teammates, 6 seconds. Defenders vanish after 2 seconds.'},
+ run(api){const nT={easy:3,medium:4,hard:5}[api.lv],nD={easy:3,medium:5,hard:6}[api.lv],P={x:50,y:110};let i=0,score=0;const log=[];
+  const seg=(p,a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy,u=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-a.x-u*dx,p.y-a.y-u*dy)};
+  const gen=()=>{for(let g=0;g<3000;g++){const T=[],D=[];const far=(q,L,m)=>L.every(o=>Math.hypot(o.x-q.x,o.y-q.y)>m);
+    while(T.length<nT){const q={x:8+api.r()*84,y:8+api.r()*60};if(far(q,T,16))T.push(q)}
+    let ok=true;while(D.length<nD){const q={x:8+api.r()*84,y:22+api.r()*70};if(far(q,D,9)&&far(q,T,9)&&Math.hypot(q.x-P.x,q.y-P.y)>14)D.push(q)}
+    const st=T.map(t=>{const m=Math.min(...D.map(d=>seg(d,P,t)));return m>9?'c':m<5.5?'b':'x'});if(st.includes('x'))continue;
+    if(st.filter(s=>s==='c').length===1)return{T,D,a:st.indexOf('c'),st}}return null};
+  const draw=()=>{const R=gen();if(!R){api.finish({...fracR(api.lv,score/3,10),txt:`${score}/3 passes found`});return}let done=false,t0=Date.now();
+   api.top(`Round <b>${i+1}</b>/3 · ${score} found`);
+   const svg=reveal=>`<svg viewBox="0 0 100 120" class="passv">${[0,1,2,3,4,5].map(k=>`<rect x="0" y="${k*20}" width="100" height="20" fill="${k%2?'#237A3F':'#1F6B37'}"/>`).join('')}
+    ${reveal?R.T.map((t,k)=>`<line x1="${P.x}" y1="${P.y}" x2="${t.x}" y2="${t.y}" stroke="${R.st[k]==='c'?'#3DBE6B':'#FF6B6B'}" stroke-width="1.4" ${R.st[k]==='c'?'':'stroke-dasharray="3 2"'}/>`).join(''):''}
+    <g id="defs">${R.D.map(d=>`<circle cx="${d.x}" cy="${d.y}" r="3.6" fill="#E0353B" stroke="#fff" stroke-width=".7"/>`).join('')}</g>
+    <circle cx="${P.x}" cy="${P.y}" r="4.4" fill="#FFC93C" stroke="#111" stroke-width=".8"/><text x="${P.x}" y="${P.y+1.6}" font-size="4.4" text-anchor="middle" font-weight="900" fill="#111">YOU</text>
+    ${R.T.map((t,k)=>`<g data-t="${k}" style="cursor:pointer"><circle cx="${t.x}" cy="${t.y}" r="8" fill="transparent"/><circle cx="${t.x}" cy="${t.y}" r="4.4" fill="#38D8FF" stroke="#fff" stroke-width=".8"/><text x="${t.x}" y="${t.y+1.6}" font-size="4.4" text-anchor="middle" font-weight="900" fill="#06202A">${k+1}</text></g>`).join('')}</svg>`;
+   api.el.innerHTML=`<div class="prog">${[0,1,2].map(k=>`<i class="${k<i?(log[k][1]?'ok':'no'):k===i?'cur':''}"></i>`).join('')}</div>${api.lv!=='easy'?'<div class="tbar"><i id="tb"></i></div>':''}<div class="qcard" style="padding:10px"><small>Tap the teammate (blue) you can pass to without a defender (red) cutting it out</small><div id="pv">${svg(false)}</div></div><div class="msg" id="pm"></div><div id="pn"></div>`;
+   const pick=k=>{if(done)return;done=true;const ok=k===R.a;if(ok)score++;log.push([`Round ${i+1}: ${ok?'found the open pass':k<0?'out of time':'that lane was blocked'}`,ok]);
+    $('#pv').innerHTML=svg(true);$('#pm').textContent=ok?'Defence-splitting pass! 👀':k<0?'Out of time':`Blocked! Player ${R.a+1} was open`;api.top(`Round <b>${i+1}</b>/3 · ${score} found`);
+    $('#pn').innerHTML=`<button class="go" id="px">${i<2?'Next round':'See results'}</button>`;$('#px').onclick=()=>{i++;i<3?draw():api.finish({...fracR(api.lv,score/3,10),txt:`${score}/3 passes found`,html:rev(log)})}};
+   api.el.querySelector('#pv').onclick=e=>{const g=e.target.closest('[data-t]');if(g)pick(+g.dataset.t)};
+   if(api.lv==='hard')api.after(()=>{if(!done){const d=$('#defs');if(d)d.style.display='none'}},2000);
+   if(api.lv!=='easy'){const tm=api.every(()=>{if(done)return clearInterval(tm);const f=1-(Date.now()-t0)/6000,tb=$('#tb');if(tb)tb.style.width=Math.max(0,f*100)+'%';if(f<=0){clearInterval(tm);pick(-1)}},100)}};
+  draw()}}
+,
+scan:{ic:'📡',name:'Scan the Pitch',d:'Check your shoulder: the pitch flashes up, then goes dark. Tap where your unmarked teammate was. 3 rounds.',best:'+5 / 10 / 15 pts · 1–6 XP',
+ lv:{easy:'3 seconds to scan, 3 teammates.',medium:'2 seconds to scan, 4 teammates.',hard:'1.2 seconds to scan, 5 teammates.'},
+ run(api){const show={easy:3000,medium:2000,hard:1200}[api.lv],nT={easy:3,medium:4,hard:5}[api.lv],tol={easy:12,medium:10,hard:8}[api.lv];let i=0,score=0;const log=[];
+  const gen=()=>{for(let g=0;g<2000;g++){const T=[],D=[];const far=(q,L,m)=>L.every(o=>Math.hypot(o.x-q.x,o.y-q.y)>m);
+    while(T.length<nT){const q={x:10+api.r()*80,y:10+api.r()*80};if(far(q,T,22))T.push(q)}const free=ri(nT,api.r);let ok=true;
+    T.forEach((t,k)=>{if(k===free)return;const a=api.r()*6.28;D.push({x:t.x+Math.cos(a)*6,y:t.y+Math.sin(a)*6})});
+    for(let j=0;j<2;j++){const q={x:8+api.r()*84,y:8+api.r()*90};D.push(q)}
+    if(D.some(d=>d.x<4||d.x>96||d.y<4||d.y>110))ok=false;if(D.some(d=>Math.hypot(d.x-T[free].x,d.y-T[free].y)<16))ok=false;
+    if(T.some((t,k)=>k!==free&&D.every(d=>Math.hypot(d.x-t.x,d.y-t.y)>9)))ok=false;if(ok)return{T,D,free}}return null};
+  const pitch=`${[0,1,2,3,4,5].map(k=>`<rect x="0" y="${k*20}" width="100" height="20" fill="${k%2?'#237A3F':'#1F6B37'}"/>`).join('')}<line x1="0" y1="60" x2="100" y2="60" stroke="rgba(255,255,255,.4)" stroke-width=".5"/><circle cx="50" cy="60" r="10" fill="none" stroke="rgba(255,255,255,.4)" stroke-width=".5"/>`;
+  const draw=()=>{const R=gen();let phase='show',done=false;api.top(`Round <b>${i+1}</b>/3 · ${score} found`);
+   const ply=(hl,tap)=>`${R.D.map(d=>`<circle cx="${d.x}" cy="${d.y}" r="3.4" fill="#E0353B" stroke="#fff" stroke-width=".6"/>`).join('')}${R.T.map((t,k)=>`<circle cx="${t.x}" cy="${t.y}" r="3.8" fill="#38D8FF" stroke="${hl&&k===R.free?'#C6F24E':'#fff'}" stroke-width="${hl&&k===R.free?1.6:.6}"/>`).join('')}${hl?`<circle cx="${R.T[R.free].x}" cy="${R.T[R.free].y}" r="${tol}" fill="none" stroke="#C6F24E" stroke-dasharray="2 2" stroke-width=".6"/>`:''}${tap?`<circle cx="${tap.x}" cy="${tap.y}" r="2" fill="#FFC93C"/>`:''}`;
+   api.el.innerHTML=`<div class="prog">${[0,1,2].map(k=>`<i class="${k<i?(log[k][1]?'ok':'no'):k===i?'cur':''}"></i>`).join('')}</div><div class="tbar"><i id="tb"></i></div><div class="qcard" style="padding:10px"><small id="sq">Scan! Find the blue teammate with no red defender near him</small><svg viewBox="0 0 100 120" class="passv" id="sv">${pitch}<g id="pl">${ply(false)}</g></svg></div><div class="msg" id="sm"></div><div id="sn"></div>`;
+   const t0=Date.now(),tm=api.every(()=>{const f=1-(Date.now()-t0)/show,tb=$('#tb');if(tb)tb.style.width=Math.max(0,f*100)+'%';if(f<=0){clearInterval(tm);phase='tap';$('#pl').innerHTML='';$('#sq').textContent='Lights out. Tap where the free teammate was'}},50);
+   $('#sv').onclick=e=>{if(phase!=='tap'||done)return;done=true;const r=$('#sv').getBoundingClientRect(),p={x:(e.clientX-r.left)/r.width*100,y:(e.clientY-r.top)/r.height*120},d=Math.hypot(p.x-R.T[R.free].x,p.y-R.T[R.free].y),ok=d<=tol;if(ok)score++;
+    log.push([`Round ${i+1}: ${ok?'spotted the free man':'missed him'}`,ok]);$('#pl').innerHTML=ply(true,p);$('#sm').textContent=ok?'Head up, great awareness! 📡':'Not there. He was in the green ring';api.top(`Round <b>${i+1}</b>/3 · ${score} found`);
+    $('#sn').innerHTML=`<button class="go" id="sx">${i<2?'Next round':'See results'}</button>`;$('#sx').onclick=()=>{i++;i<3?draw():api.finish({...fracR(api.lv,score/3,10),txt:`${score}/3 free teammates found`,html:rev(log)})}}};
+  draw()}}
+,
+through:{ic:'📐',name:'Through Ball',d:'Your striker is making a run. Tap the space to play the ball into, so it meets him in stride. 3 passes.',best:'+5 / 10 / 15 pts · 1–6 XP',
+ lv:{easy:'Slow run. His path is shown.',medium:'Quicker run. No path shown.',hard:'Fast run that bends. No path shown.'},
+ run(api){const c=cvSetup(api,'<p class="sub" style="text-align:center;margin-top:10px">Tap where to play the ball. It takes time to get there, so lead the run.</p>'),ctx=c.ctx;
+  const sp={easy:.17,medium:.24,hard:.3}[api.lv],tol={easy:.075,medium:.06,hard:.05}[api.lv],bend=api.lv==='hard';let k=0,won=0,run,ball,state='wait',tap=null;const log=[];
+  const P=()=>({x:c.W/2,y:c.H*.9}),VB=()=>c.H*.85;
+  const rpos=t=>{const a=run.a+(bend?run.w*t:0);if(!bend)return{x:run.x+Math.cos(run.a)*sp*c.H*t,y:run.y+Math.sin(run.a)*sp*c.H*t};const w=run.w,v=sp*c.H;return{x:run.x+v/w*(Math.sin(run.a+w*t)-Math.sin(run.a)),y:run.y-v/w*(Math.cos(run.a+w*t)-Math.cos(run.a))}};
+  const setup=()=>{const left=api.r()<.5;run={x:c.W*(left?.2:.8),y:c.H*(.5+api.r()*.12),a:-Math.PI/2+(left?1:-1)*(.35+api.r()*.4),w:(left?-1:1)*(.5+api.r()*.4),t:0};state='run';tap=null;ball=null;c.msg(`Pass ${k+1} of 3 · tap to play it`);api.top(`Pass <b>${k+1}</b>/3 · ${won} found`)};
+  const end=(m,g)=>{state='done';won+=g;log.push([`Pass ${k+1}: ${m}`,g>0]);c.msg(m);k++;api.top(`Pass <b>${Math.min(k+1,3)}</b>/3 · ${won} found`);api.after(()=>{if(k>=3)return api.finish({...fracR(api.lv,won/3,10),txt:`${won}/3 through balls found the run`,html:rev(log)});setup()},1300)};
+  c.cv.onpointerdown=e=>{if(state!=='run')return;const p=c.pt(e),o=P();tap=p;ball={t:0,T:Math.hypot(p.x-o.x,p.y-o.y)/VB()};state='pass'};
+  c.loop(dt=>{grass(ctx,c.W,c.H);const o=P();ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=2;ctx.strokeRect(c.W*.2,-2,c.W*.6,c.H*.16);
+   if(state==='run'||state==='pass'){run.t+=dt;const q=rpos(run.t);if(state==='run'&&(q.y<0||q.x<0||q.x>c.W||run.t>4))end('Too late, he ran offside!',0)}
+   if(api.lv==='easy'&&state==='run'){ctx.strokeStyle='rgba(255,201,60,.6)';ctx.setLineDash([5,6]);ctx.beginPath();const a=rpos(run.t),b=rpos(run.t+2);ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.setLineDash([])}
+   const q=rpos(run.t);dotP(ctx,q.x,q.y,13,'#38D8FF','9');dotP(ctx,o.x,o.y,13,'#FFC93C','');
+   if(ball){ball.t+=dt;const f=Math.min(1,ball.t/ball.T);ballAt(ctx,o.x+(tap.x-o.x)*f,o.y+(tap.y-o.y)*f,8);ctx.strokeStyle='rgba(255,255,255,.4)';ctx.beginPath();ctx.arc(tap.x,tap.y,tol*c.H,0,7);ctx.stroke();
+    if(f>=1&&state==='pass'){const d=Math.hypot(q.x-tap.x,q.y-tap.y)/c.H;end(d<tol?'Perfect through ball! He\'s in on goal 📐':q.y>tap.y?'Overhit, it ran away from him':'Underhit, it\'s behind him',d<tol?1:0)}}
+   else ballAt(ctx,o.x,o.y-16,8)});
+  setup()}}
+,
+track:{ic:'🔍',name:'Track the Runner',d:'Watch the player with the ball. Keep your eyes on him as the players shuffle, then tap him. 3 rounds.',best:'+5 / 10 / 15 pts · 1–6 XP',
+ lv:{easy:'4 players, slow shuffle.',medium:'5 players, quicker shuffle.',hard:'7 players, fast shuffle.'},
+ run(api){const c=cvSetup(api),ctx=c.ctx;const n={easy:4,medium:5,hard:7}[api.lv],sp={easy:.22,medium:.32,hard:.42}[api.lv],dur={easy:3.5,medium:4,hard:4.5}[api.lv];let k=0,won=0,P=[],tgt=0,t=0,state='show',pick=-1;const log=[];
+  const setup=()=>{P=[];while(P.length<n){const q={x:c.W*(.12+api.r()*.76),y:c.H*(.12+api.r()*.76)};if(P.every(o=>Math.hypot(o.x-q.x,o.y-q.y)>c.W*.16))P.push({...q,wx:q.x,wy:q.y})}tgt=ri(n,api.r);t=0;pick=-1;state='show';c.msg(`Round ${k+1}: watch the player with the ball`);api.top(`Round <b>${k+1}</b>/3 · ${won} tracked`)};
+  const end=(m,g)=>{state='done';won+=g;log.push([`Round ${k+1}: ${m}`,g>0]);c.msg(m);k++;api.top(`Round <b>${Math.min(k+1,3)}</b>/3 · ${won} tracked`);api.after(()=>{if(k>=3)return api.finish({...fracR(api.lv,won/3,10),txt:`${won}/3 runners tracked`,html:rev(log)});setup()},1400)};
+  c.cv.onpointerdown=e=>{if(state!=='pick')return;const p=c.pt(e);let b=-1,bd=1e9;P.forEach((o,j)=>{const d=Math.hypot(o.x-p.x,o.y-p.y);if(d<bd){bd=d;b=j}});if(bd>55)return;pick=b;end(b===tgt?'Eyes on him the whole time! 🔍':'Lost him in the shuffle',b===tgt?1:0)};
+  c.loop(dt=>{grass(ctx,c.W,c.H);t+=dt;
+   if(state==='show'&&t>1.4){state='move';t=0;c.msg('Keep watching…')}
+   if(state==='move'){const v=sp*c.H*(1+k*.12);P.forEach(o=>{if(Math.hypot(o.wx-o.x,o.wy-o.y)<6){o.wx=c.W*(.1+api.r()*.8);o.wy=c.H*(.1+api.r()*.8)}const dx=o.wx-o.x,dy=o.wy-o.y,L=Math.hypot(dx,dy);o.x+=dx/L*v*dt;o.y+=dy/L*v*dt});if(t>dur){state='pick';c.msg('Stop! Tap the player who had the ball')}}
+   P.forEach((o,j)=>{const show=state==='show'||state==='done';dotP(ctx,o.x,o.y,15,state==='done'&&j===tgt?'#3DBE6B':state==='done'&&j===pick?'#E0353B':'#38D8FF','');if(show&&j===tgt)ballAt(ctx,o.x+14,o.y+12,7)})});
+  setup()}}
+,
+memory:{ic:'🧠',name:'Corner Memory',d:'Watch the corner flags light up, then repeat the order. 3 rounds.',best:'+5 / 10 / 15 pts · 1–6 XP',
+ lv:{easy:'3 rounds: 3, 4, then 5 flags. Slow.',medium:'3 rounds: 4, 5, then 6 flags.',hard:'3 rounds: 5, 6, then 7 flags. Fast.'},
+ run(api){const sp={easy:720,medium:520,hard:360}[api.lv],start={easy:3,medium:4,hard:5}[api.lv],target=start+2,C=['#C6F24E','#38D8FF','#FFC93C','#FF4FD8'],P=[['3%','3%'],['3%','auto','auto','3%'],['auto','3%','3%'],['auto','auto','3%','3%']];
+  const seq=[];for(let k=0;k<target;k++)seq.push(ri(4,api.r));let len=start,pos=0,input=false;
+  api.el.innerHTML=`<div class="msg" id="mm">Watch…</div><div class="pitch">${C.map((c,k)=>{const p=P[k];return `<button class="cf" data-c="${k}" aria-label="Corner ${k+1}" style="background:${c};color:${c};top:${p[0]};left:${p[1]||'auto'};bottom:${p[2]||'auto'};right:${p[3]||'auto'}">⚑</button>`}).join('')}</div>`;
+  const bs=[...api.el.querySelectorAll('.cf')];
+  const flash=(k,ms)=>{bs[k].classList.add('lit');api.after(()=>bs[k].classList.remove('lit'),ms)};
+  const play=()=>{input=false;pos=0;$('#mm').textContent=`Watch… (${len})`;api.top(`Round <b>${len-start+1}</b>/3`);
+   for(let k=0;k<len;k++)api.after(()=>flash(seq[k],sp*.7),600+k*sp);api.after(()=>{input=true;$('#mm').textContent='Your turn'},600+len*sp)};
+  const end=done=>{input=false;api.after(()=>api.finish({...fracR(api.lv,done/3,10),txt:`${done}/3 rounds remembered`}),700)};
+  bs.forEach((b,k)=>b.onclick=()=>{if(!input)return;flash(k,180);if(k!==seq[pos]){$('#mm').textContent='Wrong corner!';return end(len-start)}
+   pos++;if(pos===len){if(len===target){$('#mm').textContent='Perfect memory!';return end(3)}len++;input=false;$('#mm').textContent='Nice!';api.after(play,700)}});
+  play()}},
+blitz:{ic:'⚡',name:'Blitz',d:'Rapid-fire true or false against the clock.',best:'+5 / 10 / 15 pts · 1–6 XP',
+ lv:{easy:'45 seconds. No time lost for wrong answers.',medium:'30 seconds. −3 s per wrong answer.',hard:'20 seconds. −4 s per wrong answer.'},
+ run(api){const [secs,pen]={easy:[45,0],medium:[30,3],hard:[20,4]}[api.lv],Q=shuf(TF,api.r);let t=secs*1000,last=Date.now(),i=0,streak=0,over=false;const ans=[];
+  api.el.innerHTML=`<div class="clock" id="bc">${secs}</div><div class="qcard" id="bq" style="min-height:110px;display:grid;place-items:center"></div><div class="msg" id="bm"></div><div class="tf"><button class="t" data-a="1">TRUE</button><button class="f" data-a="0">FALSE</button></div><p class="sub" style="text-align:center;margin-top:12px">Keyboard: T / F or ← / →</p>`;
+  const show=()=>{$('#bq').textContent=Q[i%Q.length][0];api.top(`<b>${ans.filter(a=>a.ok).length}</b> correct`)};
+  const answer=v=>{if(over)return;const q=Q[i%Q.length],ok=q[1]===v;ans.push({q,ok});
+   if(ok){streak++;$('#bm').textContent=streak>=5?`🔥 ${streak} in a row`:''}else{streak=0;t-=pen*1000;$('#bm').textContent=pen?`−${pen} s`:'Wrong';const b=$('#bq');b.classList.remove('flash');void b.offsetWidth;b.classList.add('flash')}
+   i++;show()};
+  api.el.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>answer(+b.dataset.a));
+  api.key(e=>{const k=e.key.toLowerCase();if(k==='t'||k==='arrowleft')answer(1);if(k==='f'||k==='arrowright')answer(0)});
+  const tm=api.every(()=>{const n=Date.now();t-=n-last;last=n;const c=$('#bc');if(c){c.textContent=Math.max(0,Math.ceil(t/1000));c.classList.toggle('low',t<10000)}
+   if(t<=0&&!over){over=true;clearInterval(tm);const c=ans.filter(a=>a.ok).length,m=1,r=lvR(api.lv,c>=10?3:c>=6?2:1,Math.min(10,c),c>=10);
+    api.finish({f:Math.min(1,c/10),xp:r.xp*m,pts:r.pts*m,txt:`${c} correct${m>1?' · weekend 2×':''}`,html:`<div class="rev">${ans.map(a=>`<div class="${a.ok?'':'x'}">${a.ok?'✓':'✗'} ${esc(a.q[0])} <b>${a.q[1]?'True':'False'}</b>${a.q[2]?` · ${esc(a.q[2])}`:''}</div>`).join('')}</div>`})}},100);
+  show()}},
+shot:{ic:'🧤',name:'Spot the Shot',d:'A ball flashes in part of the goal. Tap that spot before it flies in. 3 shots.',best:'+5 / 10 / 15 pts · 1–6 XP',
+ lv:{easy:'Ball shows for 0.95 s.',medium:'Ball shows for 0.65 s.',hard:'Ball shows for 0.42 s.'},
+ run(api){const show={easy:950,medium:650,hard:420}[api.lv];let k=0,saves=0,zone=-1,open=false;const log=[];
+  api.el.innerHTML=`<div class="msg" id="sm" style="font-size:16px">Get ready…</div><div class="goal" id="gz">${[0,1,2,3,4,5].map(z=>`<button data-z="${z}" aria-label="Zone ${z+1}"></button>`).join('')}</div><div class="grass"></div><p class="sub" style="text-align:center;margin-top:12px">A ball flashes in one part of the goal. Tap that spot to save it.</p>`;
+  const bs=[...api.el.querySelectorAll('[data-z]')];
+  const next=()=>{if(k>=3){api.finish({...fracR(api.lv,saves/3,10),txt:`${saves}/3 saves`});return}
+   bs.forEach(b=>b.className='');api.top(`Shot <b>${k+1}</b>/3 · ${saves} saved`);$('#sm').textContent=`Shot ${k+1}…`;
+   api.after(()=>{zone=ri(6,api.r);open=true;bs[zone].classList.add('ball');api.after(()=>bs[zone]&&bs[zone].classList.remove('ball'),show);
+    api.after(()=>{if(open){open=false;bs[zone].classList.add('ms');$('#sm').textContent='Goal! Too slow.';k++;api.after(next,800)}},show+300)},700+api.r()*1100)};
+  bs.forEach((b,z)=>b.onclick=()=>{if(!open)return;open=false;bs[zone].classList.remove('ball');if(z===zone){saves++;b.classList.add('sv');$('#sm').textContent='Saved! 🧤'}else{b.classList.add('ms');bs[zone].classList.add('sv');$('#sm').textContent='Wrong way!'}k++;api.after(next,800)});
+  next()}},
+react:{ic:'⏱️',name:'Off the Mark',d:"Wait for the whistle, then tap as fast as you can. Tap early and it's a false start. 3 starts.",best:'+5 / 10 / 15 pts · 1–6 XP',
+ lv:{easy:'React in under 500 ms.',medium:'React in under 400 ms.',hard:'React in under 320 ms.'},
+ run(api){const lim={easy:500,medium:400,hard:320}[api.lv];let k=0,score=0,state='idle',t0=0,tok=0;const log=[];
+  api.el.innerHTML=`<button class="react" id="rb">Get ready…</button><div class="msg" id="rm"></div><p class="sub" style="text-align:center">Tap the box, or press Space.</p>`;
+  const rb=$('#rb');
+  const round=()=>{state='wait';const my=++tok;rb.className='react';rb.textContent='Wait for the whistle…';api.top(`Start <b>${k+1}</b>/3 · ${score} quick`);
+   api.after(()=>{if(state!=='wait'||my!==tok)return;state='go';t0=performance.now();rb.className='react go';rb.textContent='GO! 📣'},1200+api.r()*2200)};
+  const next=()=>{k++;api.top(`Start <b>${Math.min(k+1,3)}</b>/3 · ${score} quick`);api.after(()=>{$('#rm').textContent='';if(k>=3)return api.finish({...fracR(api.lv,score/3,10),txt:`${score}/3 starts under ${lim} ms`,html:rev(log)});round()},1300)};
+  const tap=()=>{if(state==='wait'){state='done';tok++;rb.className='react bad';rb.textContent='False start!';$('#rm').textContent='Wait for the whistle';log.push([`Start ${k+1}: false start`,0]);next()}
+   else if(state==='go'){state='done';const ms=Math.round(performance.now()-t0),ok=ms<=lim;if(ok)score++;rb.className='react '+(ok?'ok':'bad');rb.textContent=`${ms} ms`;$('#rm').textContent=ok?'Rapid! ⚡':`Need under ${lim} ms`;log.push([`Start ${k+1}: ${ms} ms`,ok]);next()}};
+  rb.onpointerdown=e=>{e.preventDefault();tap()};api.key(e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();tap()}});
+  api.after(round,400)}}
+,
+sprint:{ic:'👟',name:'Tap Sprint',d:'Tap as fast as you can for 5 seconds. Hit the target to win the race.',best:'+5 / 10 / 15 pts · 1–6 XP',
+ lv:{easy:'Target: 25 taps in 5 seconds.',medium:'Target: 32 taps in 5 seconds.',hard:'Target: 40 taps in 5 seconds.'},
+ run(api){const target={easy:25,medium:32,hard:40}[api.lv];let n=0,t0=0,over=false;
+  api.el.innerHTML=`<div class="track"><span class="flag">🏁</span><span class="runner" id="sr">🏃</span></div><div class="clock" id="sc">5.0</div><div class="msg" id="sm">Clock starts on your first tap</div><button class="tapbtn" id="tb2">TAP!<small id="sn">0 / ${target}</small></button>`;
+  const upd=()=>{$('#sn').textContent=`${n} / ${target}`;$('#sr').style.left=`calc(${Math.min(1,n/target)*88}% )`;api.top(`<b>${n}</b> / ${target} taps`)};
+  const tap=()=>{if(over)return;if(!t0){t0=performance.now();$('#sm').textContent='Go go go!';const tm=api.every(()=>{const left=Math.max(0,5000-(performance.now()-t0));$('#sc').textContent=(left/1000).toFixed(1);
+    if(left<=0&&!over){over=true;clearInterval(tm);$('#sm').textContent=n>=target?'You won the race! 🏆':`${target-n} taps short`;api.after(()=>api.finish({...fracR(api.lv,n/target,10),txt:`${n} taps (target ${target})`}),900)}},50)}n++;upd()};
+  $('#tb2').onpointerdown=e=>{e.preventDefault();tap()};api.key(e=>{if(e.key===' '&&!e.repeat){e.preventDefault();tap()}});upd()}}
+,
+cones:{ic:'🟠',name:'Cone Drill',d:'Tap each cone as it lights up, as many as you can in 10 seconds.',best:'+5 / 10 / 15 pts · 1–6 XP',
+ lv:{easy:'Target: 12 cones.',medium:'Target: 16 cones.',hard:'Target: 20 cones. A wrong tap costs a cone.'},
+ run(api){const target={easy:12,medium:16,hard:20}[api.lv];let hits=0,lit=-1,t0=0,over=false;
+  api.el.innerHTML=`<div class="clock" id="cc">10.0</div><div class="msg" id="cmg">Tap the lit cone to start</div><div class="cones">${[...Array(9)].map((_,k)=>`<button data-c="${k}" aria-label="Cone ${k+1}">▲</button>`).join('')}</div>`;
+  const bs=[...api.el.querySelectorAll('[data-c]')];const light=()=>{let n;do n=ri(9,api.r);while(n===lit);lit=n;bs.forEach((b,k)=>b.classList.toggle('lit',k===lit))};
+  const end=()=>{over=true;bs.forEach(b=>b.classList.remove('lit'));$('#cmg').textContent=hits>=target?'Lightning feet! ⚡':`${target-hits} short of the target`;api.after(()=>api.finish({...fracR(api.lv,hits/target,10),txt:`${hits} cones (target ${target})`}),900)};
+  bs.forEach((b,k)=>b.onpointerdown=e=>{e.preventDefault();if(over)return;if(k===lit){if(!t0){t0=performance.now();$('#cmg').textContent='Keep going!';const tm=api.every(()=>{const left=Math.max(0,1e4-(performance.now()-t0));$('#cc').textContent=(left/1000).toFixed(1);if(left<=0&&!over){clearInterval(tm);end()}},50)}hits++;light()}
+   else if(t0&&api.lv==='hard'){hits=Math.max(0,hits-1);b.classList.add('miss');setTimeout(()=>b.classList.remove('miss'),200)}api.top(`<b>${hits}</b> / ${target} cones`)});
+  light();api.top(`<b>0</b> / ${target} cones`)}}
+,
+tackle:{ic:'🛡️',name:'Last-Ditch Tackle',d:"An attacker runs at you. Tap when they reach the tackle zone: too early is a foul, too late and they're gone. 3 tackles.",best:'+5 / 10 / 15 pts · 1–6 XP',
+ lv:{easy:'Slow attacker, wide tackle zone.',medium:'Quicker attacker, smaller zone.',hard:'Rapid attacker, tiny zone.'},
+ run(api){meter(api,{w:{easy:.2,medium:.14,hard:.09}[api.lv],sp:{easy:.42,medium:.62,hard:.9}[api.lv],oneway:true,lo:.45,unit:'Tackle',sc:'won',btn:'Slide in! 🛡️',mk:'🏃',cls:'tkl',
+  q:'<small>Tap when the attacker is inside the green zone</small>Time your tackle',
+  res:(inZ,near,early)=>inZ?['Clean tackle! Ball won 🛡️',1]:early?['Too early: foul! 🟨',0]:["Too late, he's through!",0]})}}
+,
+mark:{ic:'🧲',name:'Man Marking',d:'Drag your defender to stay tight to the striker for 10 seconds. Stay inside the ring.',best:'+5 / 10 / 15 pts · 1–6 XP',
+ lv:{easy:'Slow striker, wide marking ring.',medium:'Quicker striker with sharp turns.',hard:'Rapid striker, tight ring.'},
+ run(api){const c=cvSetup(api,'<p class="sub" style="text-align:center;margin-top:10px">Hold and drag (or move your mouse). Your defender (blue) chases your finger.</p>'),ctx=c.ctx;
+  const sA={easy:.2,medium:.3,hard:.4}[api.lv],rr={easy:.16,medium:.12,hard:.09}[api.lv],turn={easy:1.3,medium:.8,hard:.55}[api.lv];
+  const a={x:c.W/2,y:c.H*.35},d={x:c.W/2,y:c.H*.7},tg={x:c.W/2,y:c.H*.7};let wp={x:c.W/2,y:c.H*.3},wt=0,t=0,inT=0,started=false,over=false;
+  c.msg('Touch the pitch to start');api.top('<b>0%</b> marked');
+  const setT=e=>{const p=c.pt(e);tg.x=p.x;tg.y=p.y;if(!started){started=true;c.msg('Stay with him!')}};
+  c.cv.onpointerdown=e=>{c.cv.setPointerCapture(e.pointerId);setT(e)};c.cv.onpointermove=e=>{if(e.pointerType==='mouse'||e.buttons)setT(e)};
+  c.loop(dt=>{const H=c.H;if(started&&!over){t+=dt;wt-=dt;if(wt<=0){wt=turn*(.6+api.r()*.8);wp={x:c.W*(.1+api.r()*.8),y:H*(.1+api.r()*.8)}}
+    const mv=(o,q,s)=>{const dx=q.x-o.x,dy=q.y-o.y,L=Math.hypot(dx,dy),st=s*H*dt;if(L>st){o.x+=dx/L*st;o.y+=dy/L*st}else{o.x=q.x;o.y=q.y}};mv(a,wp,sA);mv(d,tg,sA*1.3);
+    const inside=Math.hypot(a.x-d.x,a.y-d.y)<rr*H;if(inside)inT+=dt;api.top(`<b>${Math.round(inT/Math.max(t,.01)*100)}%</b> marked · ${Math.max(0,10-t).toFixed(1)} s`);
+    if(t>=10){over=true;const pct=inT/10;c.msg(`You marked him ${Math.round(pct*100)}% of the time`);api.after(()=>api.finish({...fracR(api.lv,pct/.8,10),txt:`Marked ${Math.round(pct*100)}% of the time (80% = full marks)`}),900)}}
+   grass(ctx,c.W,H);const inside=Math.hypot(a.x-d.x,a.y-d.y)<rr*H;ctx.strokeStyle=inside?'#3DBE6B':'rgba(255,255,255,.55)';ctx.lineWidth=3;ctx.setLineDash(inside?[]:[6,6]);ctx.beginPath();ctx.arc(a.x,a.y,rr*H,0,7);ctx.stroke();ctx.setLineDash([]);
+   dotP(ctx,a.x,a.y,14,'#E0353B','9');dotP(ctx,d.x,d.y,14,'#38D8FF','4')});}}
+,
+intercept:{ic:'✋',name:'Interception',d:'Tap the ball to cut out the pass before it reaches the striker. 3 passes.',best:'+5 / 10 / 15 pts · 1–6 XP',
+ lv:{easy:'Slow passes, big ball. Tap as often as you like.',medium:'Quicker passes. One tap per pass.',hard:'Fast passes, small target. One tap per pass.'},
+ run(api){const c=cvSetup(api),ctx=c.ctx;const T={easy:1.5,medium:1.05,hard:.75}[api.lv],hr={easy:42,medium:32,hard:24}[api.lv];let k=0,won=0,ps,rc,bt=-1,state='wait',miss=null;const log=[];
+  const setup=()=>{ps={x:c.W*(.08+api.r()*.12),y:c.H*(.15+api.r()*.7)};rc={x:c.W*(.8+api.r()*.12),y:c.H*(.15+api.r()*.7)};state='wait';bt=-1;miss=null;c.msg(`Pass ${k+1} of 3 · watch the passer`);api.top(`Pass <b>${k+1}</b>/3 · ${won} won`);
+   api.after(()=>{state='fly';bt=0},700+api.r()*900)};
+  const pos=()=>{const u=Math.min(1,bt/T);return{x:ps.x+(rc.x-ps.x)*u,y:ps.y+(rc.y-ps.y)*u}};
+  const end=(m,g)=>{state='done';won+=g;log.push([`Pass ${k+1}: ${m}`,g>0]);c.msg(m);k++;api.top(`Pass <b>${Math.min(k+1,3)}</b>/3 · ${won} won`);api.after(()=>{if(k>=3)return api.finish({...fracR(api.lv,won/3,10),txt:`${won}/3 passes cut out`,html:rev(log)});setup()},1200)};
+  c.cv.onpointerdown=e=>{const p=c.pt(e);if(state!=='fly')return;const b=pos();if(Math.hypot(p.x-b.x,p.y-b.y)<hr)end('Intercepted! ✋',1);else{miss={...p,t:.4};if(api.lv!=='easy')end('Missed it. He\'s through!',0)}};
+  c.loop(dt=>{grass(ctx,c.W,c.H);dotP(ctx,ps.x,ps.y,14,'#E0353B','6');dotP(ctx,rc.x,rc.y,14,'#E0353B','9');
+   ctx.strokeStyle='rgba(255,255,255,.18)';ctx.setLineDash([4,8]);ctx.beginPath();ctx.moveTo(ps.x,ps.y);ctx.lineTo(rc.x,rc.y);ctx.stroke();ctx.setLineDash([]);
+   if(state==='fly'){bt+=dt;if(bt>=T)end('Pass completed. Too slow!',0)}
+   const b=state==='wait'?ps:pos();ballAt(ctx,b.x+(state==='wait'?16:0),b.y,9);
+   if(miss&&miss.t>0){miss.t-=dt;ctx.strokeStyle='rgba(255,107,107,'+miss.t*2+')';ctx.lineWidth=3;ctx.beginPath();ctx.arc(miss.x,miss.y,16,0,7);ctx.stroke()}});
+  setup()}}
+,
+jockey:{ic:'↔️',name:'Jockey',d:"The winger throws dummies before he bursts past. Don't bite on the dummy. Tap the side he really goes. 3 duels.",best:'+5 / 10 / 15 pts · 1–6 XP',
+ lv:{easy:'Grey dummies, slow burst.',medium:'Up to 2 dummies, quicker burst.',hard:'Up to 3 dummies that look almost real. Lightning burst.'},
+ run(api){const maxF={easy:1,medium:2,hard:3}[api.lv],fMs={easy:750,medium:600,hard:480}[api.lv],win={easy:1000,medium:700,hard:500}[api.lv],fCol=api.lv==='hard'?'#FF8A3C':api.lv==='medium'?'#B8A27A':'#7D8794';
+  let k=0,won=0,phase='idle',side=0,tok=0;const log=[];
+  api.el.innerHTML=`<div class="duel"><div class="arr" id="al">◀</div><div class="wing">🏃</div><div class="arr" id="ar">▶</div></div><div class="msg" id="jm"></div><div class="tf jk"><button data-s="0">◀ Left</button><button data-s="1">Right ▶</button></div><p class="sub" style="text-align:center;margin-top:10px"><span style="color:${fCol};font-weight:800">${api.lv==='easy'?'Grey':api.lv==='medium'?'Pale':'Orange'} arrow</span> = dummy, ignore it. <span style="color:#FF4040;font-weight:800">Red arrow</span> = he's going, tap that side. Keyboard: ← →</p>`;
+  const show=(s,col)=>{['al','ar'].forEach((id,j)=>{const e=$('#'+id);e.style.color=j===s?col:'#2E3036';e.classList.toggle('on',j===s)})};
+  const end=(m,g)=>{phase='done';tok++;won+=g;log.push([`Duel ${k+1}: ${m}`,g>0]);$('#jm').textContent=m;show(-1);k++;api.top(`Duel <b>${Math.min(k+1,3)}</b>/3 · ${won} won`);api.after(()=>{if(k>=3)return api.finish({...fracR(api.lv,won/3,10),txt:`${won}/3 duels won`,html:rev(log)});round()},1300)};
+  const round=()=>{const my=++tok,f=ri(maxF+1,api.r);let t=600;phase='wait';$('#jm').textContent=`Duel ${k+1}: stay on your toes…`;api.top(`Duel <b>${k+1}</b>/3 · ${won} won`);show(-1);
+   for(let j=0;j<f;j++){const s=ri(2,api.r);api.after(()=>{if(my!==tok)return;phase='feint';show(s,fCol)},t);t+=fMs;api.after(()=>{if(my!==tok)return;phase='wait';show(-1)},t);t+=300+api.r()*300}
+   const s=ri(2,api.r);api.after(()=>{if(my!==tok)return;phase='go';side=s;show(s,'#FF4040')},t);api.after(()=>{if(my!==tok||phase!=='go')return;end('Burned for pace! 💨',0)},t+win)};
+  const act=s=>{if(phase==='feint')return end('Sold the dummy! 🤦',0);if(phase==='wait')return end('Dived in too early!',0);if(phase==='go')end(s===side?'Stayed with him. Ball won! 🛡️':'Wrong way!',s===side?1:0)};
+  api.el.querySelectorAll('[data-s]').forEach(b=>b.onpointerdown=e=>{e.preventDefault();act(+b.dataset.s)});api.key(e=>{if(e.key==='ArrowLeft')act(0);if(e.key==='ArrowRight')act(1)});
+  api.after(round,500)}}
+,
+header:{ic:'🆙',name:'Win the Header',d:'Three different crosses: floated, driven and a flick-on that changes direction. Tap to jump so your head meets the ball.',best:'+5 / 10 / 15 pts · 1–6 XP',
+ lv:{easy:'Slower crosses, big timing window.',medium:'Quicker crosses.',hard:'Whipped crosses, tight window.'},
+ run(api){const c=cvSetup(api,'<p class="sub" style="text-align:center;margin-top:10px">Tap anywhere (or press Space) to jump. One jump per cross.</p>'),ctx=c.ctx;
+  const base={easy:1.7,medium:1.3,hard:1}[api.lv],tolF={easy:.065,medium:.045,hard:.032}[api.lv],JD=.6;const types=shuf(['Floated','Driven','Flick-on'],api.r);
+  let k=0,won=0,ct=-1,tj=-1,state='wait',cr=null;const log=[];
+  const g=()=>c.H*.82,J=()=>c.H*.2,head0=()=>g()-c.H*.2;
+  const jumpH=t=>{if(tj<0)return 0;const u=(t-tj)/JD;return u<0||u>1?0:4*J()*u*(1-u)};
+  const seg=(a,b,A,u)=>({x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u-A*4*u*(1-u)});
+  const setup=()=>{const ty=types[k],side=api.r()<.5?1:-1,W=c.W,H=c.H,dx=W/2+side*W*.12,sx=side>0?W*.05:W*.95,yE=head0()-J()*(.5+api.r()*.45);
+   cr={ty,side,dx,a:{x:sx,y:H*(.28+api.r()*.12)},e:{x:dx,y:yE}};
+   if(ty==='Floated'){cr.T=base*1.35;cr.A=H*.3}else if(ty==='Driven'){cr.T=base*.75;cr.A=H*.04}
+   else{cr.T1=base*.55;cr.T=cr.T1+base*.5;cr.m={x:sx+(dx-sx)*.5,y:head0()-J()*.6};cr.A=H*.1;cr.e={x:dx,y:head0()-J()*(.45+api.r()*.5)}}
+   state='wait';ct=-1;tj=-1;c.msg(`Cross ${k+1} of 3 · ${ty} cross`);api.top(`Cross <b>${k+1}</b>/3 · ${won} won`);api.after(()=>{state='fly';ct=0},700+api.r()*700)};
+  const bp=t=>{if(cr.ty!=='Flick-on')return seg(cr.a,cr.e,cr.A,Math.min(1,t/cr.T));return t<cr.T1?seg(cr.a,cr.m,cr.A,t/cr.T1):seg(cr.m,cr.e,c.H*.06,Math.min(1,(t-cr.T1)/(cr.T-cr.T1)))};
+  const end=(m,gg)=>{state='done';won+=gg;log.push([`${cr.ty} cross: ${m}`,gg>0]);c.msg(m);k++;api.top(`Cross <b>${Math.min(k+1,3)}</b>/3 · ${won} won`);api.after(()=>{if(k>=3)return api.finish({...fracR(api.lv,won/3,10),txt:`${won}/3 headers won`,html:rev(log)});setup()},1400)};
+  const jump=()=>{if(state==='fly'&&tj<0)tj=ct};c.cv.onpointerdown=jump;api.key(e=>{if(e.key===' '){e.preventDefault();jump()}});
+  c.loop(dt=>{const W=c.W,H=c.H;ctx.fillStyle='#16233A';ctx.fillRect(0,0,W,H);ctx.fillStyle='#1F6B37';ctx.fillRect(0,g(),W,H-g());
+   if(state==='fly'){ct+=dt;if(ct>=cr.T){const hy=head0()-jumpH(ct),err=Math.abs(hy-cr.e.y)/H;
+     end(tj<0?'You never jumped!':err<tolF?'Won it in the air! Cleared 🆙':ct-tj<JD/2?'Jumped too late':'Jumped too early',tj>=0&&err<tolF?1:0)}}
+   if(cr.ty==='Flick-on'){const fy=head0()-(state==='fly'&&ct<cr.T1&&ct>cr.T1-.35?J()*.5:0);ctx.fillStyle='#E0353B';ctx.fillRect(cr.m.x-8,fy+12,16,H*.2-12+(head0()-fy));ctx.fillStyle='#F6C9A0';ctx.beginPath();ctx.arc(cr.m.x,fy,11,0,7);ctx.fill()}
+   ctx.fillStyle='#E0353B';ctx.fillRect(cr.a.x-8,g()-H*.16,16,H*.16);
+   const hy=head0()-jumpH(Math.max(0,ct));ctx.fillStyle='#38D8FF';ctx.fillRect(cr.dx-9,hy+12,18,H*.2-12);ctx.fillStyle='#F6C9A0';ctx.beginPath();ctx.arc(cr.dx,hy,12,0,7);ctx.fill();
+   const b=state==='fly'?bp(ct):state==='done'?null:cr.a;if(b)ballAt(ctx,b.x,b.y,9)});
+  setup()}}
+});
+
+/* ---------- the 4 stats and today's training lineup ---------- */
+const STATS=[['fin','FIN','Finishing','#F59E0B'],['vis','VIS','Vision','#2DD4BF'],['spd','SPD','Speed','#38BDF8'],['tkl','TKL','Tackling','#A78BFA']];
+const POOL={fin:['bins','pen','keepy','freekick','weighted'],vis:['pass','scan','through','track','memory'],spd:['blitz','shot','react','sprint','cones'],tkl:['tackle','mark','intercept','jockey','header']};
+const STATOF={};for(const k in POOL)POOL[k].forEach(id=>STATOF[id]=k);
+const SN=Object.fromEntries(STATS.map(x=>[x[0],x]));
+const GAIN={easy:.4,medium:.65,hard:.9},SET_BONUS=.1;
+const SANI={fin:`<i class="sani" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2.5 21V5h19v16" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M2.5 9h19M2.5 13h19M2.5 17h19M7.2 5v16M12 5v16M16.8 5v16" stroke="currentColor" stroke-opacity=".35" stroke-width=".8"/><circle class="fnet" cx="18" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.4"/><circle class="fb" cx="11" cy="21" r="2.7" fill="#fff" stroke="currentColor" stroke-width="1.2"/></svg></i>`,
+ vis:`<i class="sani" aria-hidden="true"><svg viewBox="0 0 24 24"><g class="vlid"><path d="M1.5 12C5.5 5 18.5 5 22.5 12C18.5 19 5.5 19 1.5 12Z" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><g class="viris"><circle cx="12" cy="12" r="4.4" fill="currentColor"/><circle cx="12" cy="12" r="1.9" fill="#0A0D13"/><circle cx="13.4" cy="10.6" r=".9" fill="#fff"/></g></g><path class="vray" d="M12 1.5v2.2M4.5 4.5l1.4 1.6M19.5 4.5l-1.4 1.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></i>`,
+ spd:`<i class="sani" aria-hidden="true"><svg viewBox="0 0 24 24"><g class="slines"><path d="M1 7h6M0 12h5M2 17h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></g><path class="sbolt" d="M15.5 1.5L8.5 13h5l-2.5 9.5L20 9.5h-5.2l3.2-8z" fill="currentColor" stroke="currentColor" stroke-width=".8" stroke-linejoin="round"/></svg></i>`,
+ tkl:`<i class="sani" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1.8l7.5 3v5.4c0 4.6-3.3 7.4-7.5 8.9-4.2-1.5-7.5-4.3-7.5-8.9V4.8z" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-opacity=".55" stroke-width="1.3"/><path class="tsw" d="M1.5 21.5Q8 14.5 15.5 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" pathLength="1"/><path class="tdust" d="M3 23.3h2.2M7 23.6h1.6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><circle class="tball" cx="18" cy="19" r="2.6" fill="#fff" stroke="currentColor" stroke-width="1.3"/></svg></i>`};
+/* ---------- tile art (animated) ---------- */
+const dayNum=d=>Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
+function statGame(k,n){const c=Math.floor(n/5),i=((n%5)+5)%5,p=shuf(POOL[k],rng('pulse-'+k+'-'+c)),prev=shuf(POOL[k],rng('pulse-'+k+'-'+(c-1)))[4];if(p[0]===prev)[p[0],p[1]]=[p[1],p[0]];return p[i]}
+const lineup=d=>STATS.map(x=>statGame(x[0],dayNum(d)));
+const todayLineup=()=>lineup(new Date());
+// next date (from today) that a game is in the lineup, as a short label
+function nextInLineup(id){for(let o=0;o<12;o++){const d=new Date();d.setDate(d.getDate()+o);if(lineup(d).includes(id))return o===0?'Today':o===1?'Tomorrow':d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}return 'Later'}
+// stat values: everyone starts at 50 and each finished training game adds GAIN[level] × how well it went (max 99)
+function squadStats(){const st={fin:50,vis:50,spd:50,tkl:50};
+  for(const k in POOL)for(const id of POOL[k]){let S={};try{S=JSON.parse(localStorage.getItem('pulse-daily-'+id)||'{}')||{}}catch(e){}
+    for(const d in S)if(S[d]&&S[d].gain)st[k]+=S[d].gain}
+  for(const k in st)st[k]=Math.min(99,Math.round(st[k]*100)/100);return st}
+const fmtS=v=>String(Math.round(v*100)/100);
+const statTag=k=>{const [sk,sa,,sc]=SN[k];return `<span class="stag" style="--sc:${sc}">${SANI[sk]}${sa}</span>`};
+
+// hook every training game into the shared page runner
+for(const k in POOL)POOL[k].forEach(id=>{const g=G[id],[,sa,sn,sc]=SN[k];
+  TCOL[id]=[`color-mix(in srgb,${sc} 55%,#1A1B1F)`,'#1A1B1F'];
+  ART[id]=`<span class="emo" style="--sc:${sc}">${g.ic}</span>`;
+  HOWTO[id]=`<p>${esc(g.d)}</p><p>Trains <b style="color:${sc}">${sn} (${sa})</b>: up to +${GAIN.easy} on Easy, +${GAIN.medium} on Medium and +${GAIN.hard} on Hard, scaled by how well you do.</p>`;
+  g.stat=k;
+  g.tag=statTag(k);
+  g.today=()=>todayLineup().includes(id);
+  g.notToday=()=>`Not in today's training. Next in the lineup: ${nextInLineup(id)}.`;
+  g.onDone=(rec,practice)=>{if(practice)return '';rec.stat=k;rec.gain=Math.round(GAIN[rec.lv]*rec.frac*100)/100;
+    return `<div class="note" style="border-left-color:${sc}">📈 <b>+${fmtS(rec.gain)} ${sa}</b> (${Math.round(rec.frac*100)}% of the ${LVN[rec.lv]} max +${GAIN[rec.lv]}) · ${sn} is now ${fmtS(squadStats()[k]+rec.gain)}</div>`};
+});
