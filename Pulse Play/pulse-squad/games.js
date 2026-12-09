@@ -273,8 +273,8 @@ shot:{ic:'🧤',name:'Spot the Shot',d:'A ball flashes in part of the goal. Tap 
   bs.forEach((b,z)=>b.onclick=()=>{if(!open)return;open=false;bs[zone].classList.remove('ball');if(z===zone){saves++;b.classList.add('sv');$('#sm').textContent='Saved! 🧤'}else{b.classList.add('ms');bs[zone].classList.add('sv');$('#sm').textContent='Wrong way!'}k++;api.after(next,800)});
   next()}},
 react:{ic:'⏱️',name:'Off the Mark',d:"Wait for the whistle, then tap as fast as you can. Tap early and it's a false start. 3 starts.",best:'+5 / 10 / 15 pts · 1–6 XP',
- lv:{easy:'React in under 500 ms.',medium:'React in under 400 ms.',hard:'React in under 320 ms.'},
- run(api){const lim={easy:500,medium:400,hard:320}[api.lv];let k=0,score=0,state='idle',t0=0,tok=0;const log=[];
+ lv:{easy:'React in under 500 ms.',medium:'React in under 350 ms.',hard:'React in under 200 ms.'},
+ run(api){const lim={easy:500,medium:350,hard:200}[api.lv];let k=0,score=0,state='idle',t0=0,tok=0;const log=[];
   api.el.innerHTML=`<button class="react" id="rb">Get ready…</button><div class="msg" id="rm"></div><p class="sub" style="text-align:center">Tap the box, or press Space.</p>`;
   const rb=$('#rb');
   const round=()=>{state='wait';const my=++tok;rb.className='react';rb.textContent='Wait for the whistle…';api.top(`Start <b>${k+1}</b>/3 · ${score} quick`);
