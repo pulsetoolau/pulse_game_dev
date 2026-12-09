@@ -567,3 +567,5 @@ body.hub .wrap.glayout>#v-play,body.hub #gside{grid-row:1}
 #gnav .lrow.isdone .lbadge.ok{background:var(--vg)!important;border-color:var(--vg)!important;box-shadow:0 0 12px -2px rgba(18,201,90,.7)!important}
 #gnav .lrow.isdone small{color:#9BE8B8}
 #gnav .lrow.isdone.cur{border-color:var(--vg)!important;box-shadow:0 0 0 1px var(--vg),0 0 18px rgba(18,201,90,.4)}
+/* marks developer-only features (practice): hidden on the launched site */
+.devtag{display:inline-block;font-size:9.5px;font-weight:900;letter-spacing:.8px;text-transform:uppercase;padding:1px 5px;border-radius:4px;background:rgba(255,194,26,.16);color:var(--vy);border:1px solid rgba(255,194,26,.45);vertical-align:2px;margin-left:4px}

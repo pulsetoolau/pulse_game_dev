@@ -1,4 +1,9 @@
 /* Shared helpers taken from Pulse Play. Loaded by every game page and the hub. */
+/* Practice mode (random puzzles, unlimited plays) is a developer tool, not part of the launched game.
+   null = automatic: on when the site runs locally (Live Server, localhost), off everywhere else.
+   Set to true or false to force it. */
+const PRACTICE_SETTING=null;
+const PRACTICE_ON=PRACTICE_SETTING??/^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(location.hostname);
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ---------- seeded randomness ---------- */

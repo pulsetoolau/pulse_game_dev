@@ -10,11 +10,13 @@ const R = {
   homeHref: '../index.html',   // "Back to all games" on the result screen; null on the all-games page
   beforeStart: null,           // optional: id => Promise, e.g. load a game's data files on first use
   onFinish: null,              // optional: (id, record, practice) => void
+  nextGame: null,              // optional: id => the game to offer next on the result screen, or null
+  goTo: null,                  // optional: id => open that game (the all-games page)
   mount
 };
 
 let id = null, g = null, body = null, side = null, store = {}, plog = [], RUN = null;
-let lastPick = { lv: 'easy', practice: location.hash === '#practice' };
+let lastPick = { lv: 'easy', practice: PRACTICE_ON && location.hash === '#practice' };
 const saveStore = () => writeJSON('pulse-daily-' + id, store);
 const savePlog = () => writeJSON('pulse-practice-' + id, plog.slice(0, 50));
 
@@ -30,29 +32,34 @@ const when = iso => { if (iso === todayKey()) return 'Today'; const d = new Date
 function drawSide() {
   const counts = Object.keys(g.lv).map(lv => [lv, plog.filter(p => p.lv === lv).length]);
   side.innerHTML = `${HOWTO[id] ? `<div class="howto"><h4>How to play</h4>${HOWTO[id]}</div>` : ''}
-    <div class="howto pdone"><h4>Practice completed</h4>
+    ${PRACTICE_ON ? `<div class="howto pdone"><h4>Practice completed <span class="devtag">Dev</span></h4>
       ${plog.length ? `<div class="pcounts">${counts.map(([lv, n]) => `<span><b class="lv-${lv}">${n}</b><small>${LVN[lv]}</small></span>`).join('')}</div>
       <div class="plist">${plog.slice(0, 8).map(p => `<div class="pitem${p.won ? '' : ' lost'}"><span class="lvbadge lv-${p.lv}">${LVN[p.lv]}</span><span class="ptxt">${esc(p.txt || '')}</span><small>${when(p.d)}</small></div>`).join('')}</div>`
       : `<p>No practice games yet. Choose <b>Practice (random)</b> to play as many puzzles as you like.</p>`}
-    </div>`;
+    </div>` : ''}`;
 }
 
 function intro() {
   stopRun(); header(null, false);
   const k = todayKey(), done = store[k];
   if (!g.lv[lastPick.lv]) lastPick.lv = 'easy';
-  let sel = lastPick.lv, practice = done ? true : lastPick.practice;
+  let sel = lastPick.lv, practice = PRACTICE_ON && (done ? true : lastPick.practice);
   const [c1, c2] = TCOL[id];
   const draw = () => {
-    body.innerHTML = `<div class="intro">
-      <div class="hero${done ? ' hdone' : ''}" style="--t1:${c1};--t2:${c2}"><div class="hart">${ART[id]}</div><div class="htx">
+    const hero = `<div class="hero${done ? ' hdone' : ''}" style="--t1:${c1};--t2:${c2}"><div class="hart">${ART[id]}</div><div class="htx">
         ${done ? `<div><span class="dtag dtag-done">✓ Done today</span> <span class="hres"><b class="lv-${done.lv}">${LVN[done.lv]}</b> · ${esc(done.txt)}</span></div>` : `<div>${DTAG}</div>`}
-        <h2>${esc(g.name)}</h2><p>${done ? 'Come back tomorrow for a new puzzle, or practise with a random one below.' : esc(g.d)}</p></div></div>
-      <h4 class="lvh">Mode</h4>
+        <h2>${esc(g.name)}</h2><p>${done ? (PRACTICE_ON ? 'Come back tomorrow for a new puzzle, or practise with a random one below.' : 'Come back tomorrow for a new puzzle.') : esc(g.d)}</p></div></div>`;
+    if (done && !PRACTICE_ON) {   // launched site: one go per day, nothing more to start
+      body.innerHTML = `<div class="intro">${hero}<p class="note2">A new ${esc(g.name)} puzzle unlocks at midnight.</p></div>`;
+      return;
+    }
+    body.innerHTML = `<div class="intro">
+      ${hero}
+      ${PRACTICE_ON ? `<h4 class="lvh">Mode</h4>
       <div class="seg" role="group" aria-label="Mode" style="justify-self:start">
         <button data-m="0" class="${practice ? '' : 'on'}" ${done ? 'disabled style="opacity:.45;cursor:not-allowed"' : ''}>Today's puzzle</button>
-        <button data-m="1" class="${practice ? 'on' : ''}">Practice (random)</button>
-      </div>
+        <button data-m="1" class="${practice ? 'on' : ''}">Practice (random) <span class="devtag">Dev</span></button>
+      </div>` : ''}
       <h4 class="lvh">Choose your difficulty</h4>
       <div class="lvl3">${Object.keys(g.lv).map(lv => `<button class="lv3 lv3-${lv}${sel === lv ? ' on' : ''}" data-lv="${lv}"><span class="lvn lv-${lv}">${LVN[lv]}</span><span class="lvd">${esc(g.lv[lv])}</span></button>`).join('')}</div>
       <button class="go" id="start">${practice ? 'Start practice' : 'Start'} · ${LVN[sel]}</button>
@@ -66,6 +73,7 @@ function intro() {
 }
 
 async function start(lv, practice) {
+  practice = practice && PRACTICE_ON;
   stopRun(); header(lv, practice); scrollTo(0, 0);
   if (R.beforeStart) {
     body.innerHTML = '<div class="loading">Loading…</div>';
@@ -97,12 +105,14 @@ async function start(lv, practice) {
 
 function result(r, practice) {
   header(r.lv, practice); scrollTo(0, 0);
-  const top = r.frac >= .999;
+  const top = r.frac >= .999, nx = R.nextGame ? R.nextGame(id) : null;
   body.innerHTML = `<div class="res"><div class="big">${top ? '🏆' : TICK(64)}</div><div style="font-weight:800">${practice ? 'Practice complete' : 'Done for today'}</div>
     <div class="rw"><b>+${r.xp} XP</b> · <i>+${r.pts} pts</i></div><div class="rt">${esc(r.txt || '')}</div>${r.html || ''}
-    <button class="go" id="again">${practice ? 'Practise again' : 'Practise with a random puzzle'}</button>
+    ${PRACTICE_ON ? `<button class="go" id="again">${practice ? 'Practise again' : 'Practise with a random puzzle'} <span class="devtag">Dev</span></button>` : ''}
+    ${nx ? `<button class="go${PRACTICE_ON ? ' alt' : ''}" id="nextg">Next game: ${esc(G[nx].name)}</button>` : ''}
     ${R.homeHref ? `<a class="go alt" href="${R.homeHref}" style="text-decoration:none">Back to all games</a>` : ''}</div>`;
-  $('#again').onclick = () => start(r.lv, true);
+  if (PRACTICE_ON) $('#again').onclick = () => start(r.lv, true);
+  if (nx) $('#nextg').onclick = () => R.goTo(nx);
 }
 
 // Show a game: on a single game page this happens once; on the all-games page every time a game is picked.

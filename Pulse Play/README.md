@@ -15,7 +15,9 @@ Pulse Play daily mini-games, as a static website.
 
 Open the `Pulse` folder in VS Code, install the **Live Server** extension, then click **Go Live** in the status bar or right-click any `index.html` → **Open with Live Server**. The top-level `index.html` forwards to `Pulse Play/index.html`.
 
-Each game has a daily puzzle (same for everyone, new at midnight, one go per day) and a Practice mode with a random puzzle. Progress is saved in the browser.
+Each game has a daily puzzle (same for everyone, new at midnight, one go per day). Progress is saved in the browser.
+
+Practice mode (random puzzles, unlimited plays) is a developer tool and is not part of the launched game. It switches on automatically when the site runs locally (Live Server, localhost) and off everywhere else. To force it on or off, set `PRACTICE_SETTING` at the top of `shared/core.js` to `true` or `false`.
 
 ## Guess the Player data
 

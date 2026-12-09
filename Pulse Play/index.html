@@ -18,7 +18,7 @@
     <p class="sub" id="hdate"></p>
     <div class="dprog" id="prog"></div>
     <div class="lrows" id="tiles"></div>
-    <p class="foot">A new puzzle in every game each day at midnight. Practice gives you a random puzzle any time. Progress is saved in this browser.</p>
+    <p class="foot">A new puzzle in every game each day at midnight. Progress is saved in this browser.</p>
   </nav>
   <section class="view on" id="v-play">
     <div class="ghead"><button class="back" id="back">‹ Back</button><div class="gtitle"><span id="gname"></span> <span id="gbadge"></span></div><div class="gtop" id="gtop"></div></div>
@@ -54,6 +54,8 @@ const loadScript=src=>loaded[src]||(loaded[src]=new Promise((ok,no)=>{const s=do
 PulseRunner.homeHref=null;
 PulseRunner.beforeStart=id=>id==='gplayer'?loadScript('guess-the-player/players.js').then(()=>loadScript('guess-the-player/daily.js')):Promise.resolve();
 PulseRunner.onFinish=()=>drawNav();
+PulseRunner.nextGame=id=>{const i=GAMES.findIndex(([g])=>g===id);for(let j=1;j<GAMES.length;j++){const g=GAMES[(i+j)%GAMES.length][0];if(!rec(g))return g}return null};
+PulseRunner.goTo=id=>{location.hash=id};
 
 function show(id){
   if(!G[id])id=(GAMES.find(([g])=>!rec(g))||GAMES[0])[0];
