@@ -2,4 +2,4 @@
 .claude/
 
 # Raw Wikidata downloads used to build the player database (rebuildable, large)
-tools/cache/
+Pulse Play/tools/cache/
