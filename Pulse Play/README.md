@@ -19,6 +19,31 @@ Each game has a daily puzzle (same for everyone, new at midnight, one go per day
 
 Pulse Squad training (`pulse-squad/games.js`): 20 skill games, 5 for each player stat (FIN Finishing, VIS Vision, SPD Speed, TKL Tackling). Each day one game per stat is in the lineup, so 4 training games a day, one go each. Each stat's 5 games rotate in a shuffled 5-day cycle. Every stat starts at 50; a finished training game adds up to +0.4 / +0.65 / +0.9 (Easy / Medium / Hard), scaled by how well it went, up to 99. They are played on the all-games page (`index.html#freekick` and so on).
 
+### Bonuses
+
+- **Daily bonus**: finish all 4 daily mini-games on the same day to earn **+1 Volt**. The Volt total is shown in the top bar and on the daily section's bonus card.
+- **Training bonus**: finish all 4 Pulse Squad training games on the same day to earn **+0.1 to every stat** (still capped at 99).
+
+Both are worked out from the saved daily records (`shared/hub.js` and `squadStats()` in `pulse-squad/games.js`), so nothing extra is stored.
+
+### Three layouts to compare
+
+The same games and bonuses in three layouts that keep the daily mini-games and the training games as two separate sections:
+
+| Layout | Page | Idea |
+|---|---|---|
+| A | `index.html` | Sidebar with the two sections stacked, game on the right |
+| B | `ui-b.html` | Home page with the two sections side by side; a game opens full-page |
+| C | `ui-c.html` | Two tabs in the top bar, one per section |
+
+They share `shared/hub.js` and `shared/hub.css`. Once one is chosen, the other two pages can be deleted.
+
+### Question and club databases
+
+- `pick-the-answer/questions.js`: about 1,480 multiple-choice questions. Easy is for anyone who watches football, Medium for fans with decent knowledge, Hard for die-hard fans. Only settled facts: no records that are likely to be broken, and nothing that depends on a result still to come.
+- `guess-the-team/clubs.js`: 746 clubs from 64 leagues, grouped by league. Easy is well-known clubs (mostly European), Medium is clubs from the major leagues, Hard is every other league. **League membership is for the 2025–26 season**, so promotions and relegations need updating each summer.
+- `pulse-squad/blitz-questions.js`: 561 true/false statements for the Blitz training game, each with a short explanation.
+
 Practice mode (random puzzles, unlimited plays) is a developer tool and is not part of the launched game. It switches on automatically when the site runs locally (Live Server, localhost) and off everywhere else. To force it on or off, set `PRACTICE_SETTING` at the top of `shared/core.js` to `true` or `false`.
 
 ## Guess the Player data
