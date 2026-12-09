@@ -44,3 +44,8 @@ To change the answers, add a player's Wikidata id to:
 - `tools/overrides.tsv` to fix a player's club, league, position or retired status by hand.
 
 Then run step 6 again.
+
+## Credits
+
+- Flags in `shared/flags/` are from [flag-icons](https://github.com/lipis/flag-icons) (MIT licence, see `shared/flags/LICENSE.txt`).
+- Player data is from [Wikidata](https://www.wikidata.org) (CC0) and English Wikipedia.
