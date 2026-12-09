@@ -7,37 +7,64 @@
 <title>Pulse Play · Daily mini-games</title>
 <link rel="stylesheet" href="shared/pulse.css">
 </head>
-<body>
+<body class="hub">
 <div class="top"><div class="bar">
-  <a class="brand" href="index.html" style="text-decoration:none"><span class="mark"><svg width="19" height="19" viewBox="0 0 24 24"><polyline points="2,13 7,13 10,5 14,19 17,11 22,11" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="bt"><b>Pulse</b><span class="bsub">Sport</span></span></a>
+  <a class="brand" href="index.html" style="text-decoration:none"><span class="mark"><svg width="19" height="19" viewBox="0 0 24 24"><polyline points="2,13 7,13 10,5 14,19 17,11 22,11" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="bt"><b>Pulse</b><span class="bsub">Play</span></span></a>
 </div></div>
 <div class="wrap">
-  <div class="eyebrow">Pulse Play</div>
-  <h1>Daily <span class="hn">mini-games</span></h1>
-  <p class="sub" id="hdate"></p>
-  <div class="dprog" id="prog"></div>
-  <div class="lsec">Today's dailies · 4 games</div>
-  <div class="lrows" id="tiles"></div>
-  <div class="lsec">Practice</div>
-  <div class="lrows" id="prac"></div>
-  <p class="foot">A new puzzle in each game every day at midnight. Practice mode gives you a random puzzle any time. Progress is saved in this browser.</p>
+  <nav id="gnav" aria-label="Games">
+    <div class="eyebrow">Pulse Play</div>
+    <h1 class="navh">Daily <span class="hn">mini-games</span></h1>
+    <p class="sub" id="hdate"></p>
+    <div class="dprog" id="prog"></div>
+    <div class="lrows" id="tiles"></div>
+    <p class="foot">A new puzzle in every game each day at midnight. Practice gives you a random puzzle any time. Progress is saved in this browser.</p>
+  </nav>
+  <section class="view on" id="v-play">
+    <div class="ghead"><button class="back" id="back">‹ Back</button><div class="gtitle"><span id="gname"></span> <span id="gbadge"></span></div><div class="gtop" id="gtop"></div></div>
+    <div id="gbody"></div>
+  </section>
 </div>
 <script src="shared/core.js"></script>
+<script src="guess-the-player/game.js"></script>
+<script src="guess-the-team/game.js"></script>
+<script src="guess-the-national-team/game.js"></script>
+<script src="pick-the-answer/game.js"></script>
+<script src="shared/runner.js"></script>
 <script>
 {
 const GAMES=[['gplayer','guess-the-player','Guess the Player'],['gclub','guess-the-team','Guess the Team'],['gt','guess-the-national-team','Guess the National Team'],['quiz','pick-the-answer','Pick the Answer']];
 const d=new Date(),k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 $('#hdate').textContent=d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
 const rec=id=>{try{return (JSON.parse(localStorage.getItem('pulse-daily-'+id)||'{}')||{})[k]}catch(e){return null}};
-let dn=0;
 const PULSE='<svg width="14" height="14" viewBox="0 0 24 24"><polyline points="2,13 7,13 10,5 14,19 17,11 22,11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const CHECK='<svg width="14" height="14" viewBox="0 0 24 24"><polyline points="5,12.5 10,17 19,7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const row=(id,dir,name,sub,badge,cls='',hash='')=>{const [c1,c2]=TCOL[id];
-  return `<a class="lrow${cls}" href="${dir}/index.html${hash}"><span class="lic" style="--t1:${c1};--t2:${c2}">${ART[id]}</span><span class="ltx"><b>${esc(name)}</b>${sub?`<small>${sub}</small>`:''}</span>${badge}<span class="lchev"></span></a>`};
-$('#tiles').innerHTML=GAMES.map(([id,dir,name])=>{const r=rec(id);if(r)dn++;
-  return row(id,dir,name,r?`${LVN[r.lv]} · ${esc(r.txt)}`:'',r?`<span class="lbadge ok" title="Done today">${CHECK}</span>`:`<span class="lbadge" title="Today's puzzle">${PULSE}</span>`,r?' isdone':'')}).join('');
-$('#prac').innerHTML=GAMES.map(([id,dir,name])=>row(id,dir,name,'Random puzzle, any time','','','#practice')).join('');
-$('#prog').innerHTML=`<span><b>${dn}/4</b> dailies done today</span><span class="pips">${GAMES.map(([id])=>`<i class="${rec(id)?'on':''}"></i>`).join('')}</span><span class="vt"><i class="vlt">⚡</i>${dn===4?'All four done. See you tomorrow!':'Finish all four today'}</span>`;
+let cur=null;
+
+// game list on the left: daily status per game, the open game highlighted
+function drawNav(){let dn=0;
+  $('#tiles').innerHTML=GAMES.map(([id,dir,name])=>{const r=rec(id),[c1,c2]=TCOL[id];if(r)dn++;
+    return `<a class="lrow${r?' isdone':''}${id===cur?' cur':''}" href="#${id}" data-g="${id}"${id===cur?' aria-current="page"':''}><span class="lic" style="--t1:${c1};--t2:${c2}">${ART[id]}</span><span class="ltx"><b>${esc(name)}</b><small>${r?`${LVN[r.lv]} · ${esc(r.txt)}`:'Today\'s puzzle waiting'}</small></span>${r?`<span class="lbadge ok" title="Done today">${CHECK}</span>`:`<span class="lbadge" title="Today's puzzle">${PULSE}</span>`}</a>`}).join('');
+  $('#prog').innerHTML=`<span><b>${dn}/4</b> dailies done today</span><span class="pips">${GAMES.map(([id])=>`<i class="${rec(id)?'on':''}"></i>`).join('')}</span><span class="vt"><i class="vlt">⚡</i>${dn===4?'All four done. See you tomorrow!':'Finish all four today'}</span>`;
+}
+
+// Guess the Player's database (4 MB) loads only when that game is first played
+const loaded={};
+const loadScript=src=>loaded[src]||(loaded[src]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{delete loaded[src];no(new Error('could not load '+src))};document.head.appendChild(s)}));
+PulseRunner.homeHref=null;
+PulseRunner.beforeStart=id=>id==='gplayer'?loadScript('guess-the-player/players.js').then(()=>loadScript('guess-the-player/daily.js')):Promise.resolve();
+PulseRunner.onFinish=()=>drawNav();
+
+function show(id){
+  if(!G[id])id=(GAMES.find(([g])=>!rec(g))||GAMES[0])[0];
+  if(id===cur)return;
+  if(!PulseRunner.mount(id)){history.replaceState(null,'','#'+cur);return}
+  cur=id;document.title='Pulse Play · '+G[id].name;
+  if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);
+  drawNav();
+}
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+show(location.hash.slice(1));
 }
 </script>
 </body>

@@ -5,11 +5,11 @@ const SWC={red:'#D7263D',white:'#F4F6F8',blue:'#1D4ED8','sky blue':'#7CC4F0',nav
 Object.assign(G,{
 gclub:{ic:'🏟️',name:'Guess the Team',d:'Footballdle-style for clubs: each guess shows how close you are on country, league, city, year founded and club colours.',best:'+5 / 10 / 15 pts · 1–6 XP',
  lv:{easy:'10 guesses. Start with 2 leads: country and decade founded.',medium:'8 guesses. Start with 1 lead: country.',hard:'6 guesses. Start with 1 lead: club colours.'},
- run(api){const A=DLECLUBS[ri(DLECLUBS.length,api.r)];const HC={ct:['Country',`${(NAT[A[1]]||[''])[0]} ${esc(A[1])}`],dec:['Founded in the',`${Math.floor(A[4]/10)*10}s`],col:['Colours',A[5].map(x=>`<i class="sw" style="background:${SWC[x]}"></i>`).join('')+' '+A[5].join(', ')],lg:['League',esc(A[2])],init:['Name starts with',esc(A[0][0])]};
+ run(api){const A=DLECLUBS[ri(DLECLUBS.length,api.r)];const HC={ct:['Country',`${flagImg(A[1])} ${esc(A[1])}`],dec:['Founded in the',`${Math.floor(A[4]/10)*10}s`],col:['Colours',A[5].map(x=>`<i class="sw" style="background:${SWC[x]}"></i>`).join('')+' '+A[5].join(', ')],lg:['League',esc(A[2])],init:['Name starts with',esc(A[0][0])]};
   const order={easy:['ct','dec','col','lg','init'],medium:['ct','col','dec','lg','init'],hard:['col','dec','ct','init']}[api.lv].map(k=>HC[k]);
   gridGame(api,{noun:'club',answer:A,list:DLECLUBS,name:c=>c[0],tries:{easy:10,medium:8,hard:6}[api.lv],hints:order,start:{easy:2,medium:1,hard:1}[api.lv],
   intro:'Guess the mystery club. Green = match, yellow = close, ↑ ↓ = the answer is higher or lower.',
-  cols:[{h:'Country',v:c=>`${(NAT[c[1]]||['🏳️'])[0]} ${esc(c[1])}`,c:(g,a)=>g[1]===a[1]?'g':(NAT[g[1]]||[])[1]===(NAT[a[1]]||[])[1]?'y':'n'},
+  cols:[{h:'Country',v:c=>`${flagImg(c[1])} ${esc(c[1])}`,c:(g,a)=>g[1]===a[1]?'g':(NAT[g[1]]||[])[1]===(NAT[a[1]]||[])[1]?'y':'n'},
    {h:'League',v:c=>esc(c[2]),c:(g,a)=>g[2]===a[2]?'g':'n'},
    {h:'City',v:c=>esc(c[3]),c:(g,a)=>g[3]===a[3]?'g':'n'},
    {h:'Founded',v:c=>c[4],c:(g,a)=>g[4]===a[4]?'g':Math.abs(g[4]-a[4])<=10?'y':'n',ar:(g,a)=>a[4]>g[4]?'↑':a[4]<g[4]?'↓':''},

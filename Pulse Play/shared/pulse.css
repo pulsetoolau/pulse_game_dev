@@ -541,3 +541,20 @@ body[data-game="gt"] .wrap{position:relative;z-index:1}
 .pitem .ptxt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#D4D4D8}.pitem small{color:var(--mut);font-weight:700;white-space:nowrap}
 @media(max-width:1100px){.wrap.glayout{grid-template-columns:minmax(0,1fr);max-width:640px}
  .wrap.glayout>#v-play,#gside{grid-column:1}#gside{position:static;max-width:none;margin-top:18px}}
+
+/* all-games page: game list left, game centre, How to play + practice right */
+body.hub .wrap.glayout>#gnav{grid-column:1;grid-row:1;justify-self:end;width:100%;max-width:330px;position:sticky;top:84px}
+body.hub .wrap.glayout>#v-play,body.hub #gside{grid-row:1}
+#gnav .navh{font-size:28px!important;margin-bottom:2px}
+#gnav .sub{margin:0 0 12px}
+#gnav .lrow small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#gnav .ltx{min-width:0;flex:1}
+#gnav .lrow.cur{background:var(--glass2);border-color:var(--acc)!important;box-shadow:0 0 0 1px var(--acc),0 0 18px var(--accglow)}
+#gnav .foot{margin-top:12px}
+@media(max-width:1100px){
+  body.hub .wrap.glayout>#gnav{grid-column:1;grid-row:auto;position:static;max-width:none;justify-self:stretch;margin-bottom:18px}
+  body.hub .wrap.glayout>#v-play,body.hub #gside{grid-row:auto}
+  #gnav .lrows{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #gnav .foot{display:none}
+}
+@media(max-width:560px){#gnav .lrows{grid-template-columns:minmax(0,1fr)}}

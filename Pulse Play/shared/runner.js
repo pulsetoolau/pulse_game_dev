@@ -1,37 +1,22 @@
-/* Page runner for a single Pulse daily mini-game.
-   Each game folder sets <body data-game="..."> and loads core.js + its game.js before this file. */
-(() => {
-const id = document.body.dataset.game, g = G[id];
-const body = $('#gbody');
+/* Page runner for the Pulse daily mini-games.
+   A single game page sets <body data-game="..."> and loads core.js + its game.js before this file: the game starts by itself.
+   The all-games page (index.html) calls PulseRunner.mount(id) to switch between games on one page.
+   Both need these elements: .wrap > #v-play with #back, #gname, #gbadge, #gtop and #gbody. */
+const PulseRunner = (() => {
 const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
-const LSK = 'pulse-daily-' + id;
-let store = {};
-try { store = JSON.parse(localStorage.getItem(LSK) || '{}') || {}; } catch (e) {}
-const saveStore = () => { try { localStorage.setItem(LSK, JSON.stringify(store)); } catch (e) {} };
-let RUN = null;
+const readJSON = (k, def) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? def; } catch (e) { return def; } };
+const writeJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const R = {
+  homeHref: '../index.html',   // "Back to all games" on the result screen; null on the all-games page
+  beforeStart: null,           // optional: id => Promise, e.g. load a game's data files on first use
+  onFinish: null,              // optional: (id, record, practice) => void
+  mount
+};
+
+let id = null, g = null, body = null, side = null, store = {}, plog = [], RUN = null;
 let lastPick = { lv: 'easy', practice: location.hash === '#practice' };
-
-// Finished practice games, newest first (kept in this browser, up to 50).
-const PSK = 'pulse-practice-' + id;
-let plog = [];
-try { plog = JSON.parse(localStorage.getItem(PSK) || '[]') || []; } catch (e) {}
-const savePlog = () => { try { localStorage.setItem(PSK, JSON.stringify(plog.slice(0, 50))); } catch (e) {} };
-
-// Page layout: the game in the middle, "How to play" and "Practice completed" in a column on the right.
-const wrap = body.closest('.wrap');
-wrap.classList.add('glayout');
-const side = document.createElement('aside'); side.id = 'gside'; side.setAttribute('aria-label', 'How to play and practice history');
-wrap.appendChild(side);
-const when = iso => { if (iso === todayKey()) return 'Today'; const d = new Date(iso + 'T12:00:00'); return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }); };
-function drawSide() {
-  const lvs = Object.keys(g.lv), counts = lvs.map(lv => [lv, plog.filter(p => p.lv === lv).length]);
-  side.innerHTML = `${HOWTO[id] ? `<div class="howto"><h4>How to play</h4>${HOWTO[id]}</div>` : ''}
-    <div class="howto pdone"><h4>Practice completed</h4>
-      ${plog.length ? `<div class="pcounts">${counts.map(([lv, n]) => `<span><b class="lv-${lv}">${n}</b><small>${LVN[lv]}</small></span>`).join('')}</div>
-      <div class="plist">${plog.slice(0, 8).map(p => `<div class="pitem${p.won ? '' : ' lost'}"><span class="lvbadge lv-${p.lv}">${LVN[p.lv]}</span><span class="ptxt">${esc(p.txt || '')}</span><small>${when(p.d)}</small></div>`).join('')}</div>`
-      : `<p>No practice games yet. Choose <b>Practice (random)</b> to play as many puzzles as you like.</p>`}
-    </div>`;
-}
+const saveStore = () => writeJSON('pulse-daily-' + id, store);
+const savePlog = () => writeJSON('pulse-practice-' + id, plog.slice(0, 50));
 
 function header(lv, practice) {
   $('#gname').textContent = g.ic + ' ' + g.name;
@@ -40,9 +25,22 @@ function header(lv, practice) {
 }
 function stopRun() { if (!RUN) return; RUN.api.alive = false; RUN.timers.forEach(f => f()); RUN = null; }
 
+// right-hand column: How to play + finished practice games
+const when = iso => { if (iso === todayKey()) return 'Today'; const d = new Date(iso + 'T12:00:00'); return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }); };
+function drawSide() {
+  const counts = Object.keys(g.lv).map(lv => [lv, plog.filter(p => p.lv === lv).length]);
+  side.innerHTML = `${HOWTO[id] ? `<div class="howto"><h4>How to play</h4>${HOWTO[id]}</div>` : ''}
+    <div class="howto pdone"><h4>Practice completed</h4>
+      ${plog.length ? `<div class="pcounts">${counts.map(([lv, n]) => `<span><b class="lv-${lv}">${n}</b><small>${LVN[lv]}</small></span>`).join('')}</div>
+      <div class="plist">${plog.slice(0, 8).map(p => `<div class="pitem${p.won ? '' : ' lost'}"><span class="lvbadge lv-${p.lv}">${LVN[p.lv]}</span><span class="ptxt">${esc(p.txt || '')}</span><small>${when(p.d)}</small></div>`).join('')}</div>`
+      : `<p>No practice games yet. Choose <b>Practice (random)</b> to play as many puzzles as you like.</p>`}
+    </div>`;
+}
+
 function intro() {
-  stopRun(); header(null, false); scrollTo(0, 0);
+  stopRun(); header(null, false);
   const k = todayKey(), done = store[k];
+  if (!g.lv[lastPick.lv]) lastPick.lv = 'easy';
   let sel = lastPick.lv, practice = done ? true : lastPick.practice;
   const [c1, c2] = TCOL[id];
   const draw = () => {
@@ -66,9 +64,16 @@ function intro() {
   draw();
 }
 
-function start(lv, practice) {
-  stopRun(); header(lv, practice); scrollTo(0, 0); body.innerHTML = '';
-  const k = todayKey(), timers = [], keys = [];
+async function start(lv, practice) {
+  stopRun(); header(lv, practice); scrollTo(0, 0);
+  if (R.beforeStart) {
+    body.innerHTML = '<div class="loading">Loading…</div>';
+    const forId = id;
+    try { await R.beforeStart(id); } catch (e) { body.innerHTML = `<div class="note">Could not load this game: ${esc(e.message || String(e))}</div>`; return; }
+    if (forId !== id) return;   // the player switched game while it was loading
+  }
+  body.innerHTML = '';
+  const k = todayKey(), timers = [], keys = [], gid = id;
   const api = {
     id, lv, practice, alive: true, el: body,
     r: practice ? rng('p' + Math.random()) : rng(k + '|' + id + '|' + lv),
@@ -77,10 +82,11 @@ function start(lv, practice) {
     after: (f, ms) => { const t = setTimeout(() => { if (api.alive) f(); }, ms); timers.push(() => clearTimeout(t)); },
     key: f => keys.push(f),
     finish: res => {
-      if (!api.alive) return; api.alive = false; timers.forEach(f => f()); RUN = null;
+      if (!api.alive || gid !== id) return; api.alive = false; timers.forEach(f => f()); RUN = null;
       const rec = { lv, xp: res.xp, pts: PTS[lv], txt: res.txt, frac: Math.max(0, Math.min(1, res.f ?? 1)) };
       if (!practice) { store[k] = rec; saveStore(); }
       else { plog.unshift({ d: todayKey(), lv, txt: res.txt, won: rec.frac > 0 }); savePlog(); drawSide(); }
+      if (R.onFinish) R.onFinish(id, rec, practice);
       result({ ...rec, html: res.html || '' }, practice);
     }
   };
@@ -94,13 +100,30 @@ function result(r, practice) {
   body.innerHTML = `<div class="res"><div class="big">${top ? '🏆' : TICK(64)}</div><div style="font-weight:800">${practice ? 'Practice complete' : 'Done for today'}</div>
     <div class="rw"><b>+${r.xp} XP</b> · <i>+${r.pts} pts</i></div><div class="rt">${esc(r.txt || '')}</div>${r.html || ''}
     <button class="go" id="again">${practice ? 'Practise again' : 'Practise with a random puzzle'}</button>
-    <a class="go alt" href="../index.html" style="text-decoration:none">Back to all games</a></div>`;
+    ${R.homeHref ? `<a class="go alt" href="${R.homeHref}" style="text-decoration:none">Back to all games</a>` : ''}</div>`;
   $('#again').onclick = () => start(r.lv, true);
 }
 
+// Show a game: on a single game page this happens once; on the all-games page every time a game is picked.
+function mount(newId) {
+  if (!G[newId]) return false;
+  if (RUN && RUN.api.alive && newId !== id && !confirm('Leave this game? Your progress in this round will be lost.')) return false;
+  stopRun();
+  id = newId; g = G[id]; body = $('#gbody');
+  document.body.dataset.game = id;   // per-game styling, e.g. the landmarks background
+  store = readJSON('pulse-daily-' + id, {}) || {};
+  plog = readJSON('pulse-practice-' + id, []) || [];
+  const wrap = body.closest('.wrap');
+  wrap.classList.add('glayout');
+  side = $('#gside');
+  if (!side) { side = document.createElement('aside'); side.id = 'gside'; side.setAttribute('aria-label', 'How to play and practice history'); wrap.appendChild(side); }
+  $('#back').onclick = () => { if (RUN && RUN.api.alive) { if (!confirm('Leave this game? Your progress in this round will be lost.')) return; } intro(); };
+  document.title = g.name + ' · Pulse Play';
+  drawSide(); intro(); scrollTo(0, 0);
+  return true;
+}
+
 document.addEventListener('keydown', e => { if (RUN && RUN.api.alive && e.target.tagName !== 'INPUT') RUN.keys.forEach(f => f(e)); });
-$('#back').onclick = () => { if (RUN && RUN.api.alive) { if (!confirm('Leave this game? Your progress in this round will be lost.')) return; } intro(); };
-document.title = g.name + ' · Pulse Play';
-drawSide();
-intro();
+if (document.body.dataset.game) mount(document.body.dataset.game);
+return R;
 })();
