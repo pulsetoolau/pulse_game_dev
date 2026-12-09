@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Nunito:wght@600;700;800;900&family=Archivo+Black&display=swap" rel="stylesheet">
+<title>Pulse Play</title>
+<link rel="stylesheet" href="shared/pulse.css">
+<link rel="stylesheet" href="shared/hub.css">
+</head>
+<!-- Layout B: a home page with the two sections side by side; a game opens on its own page, Back returns home -->
+<body class="hubb">
+<div class="top"><div class="bar">
+  <a class="brand" href="ui-b.html" style="text-decoration:none"><span class="mark"><svg width="19" height="19" viewBox="0 0 24 24"><polyline points="2,13 7,13 10,5 14,19 17,11 22,11" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="bt"><b>Pulse</b><span class="bsub">Play</span></span></a>
+  <div class="htot" id="htot"></div>
+</div></div>
+<div class="wrap">
+  <nav id="gnav" aria-label="Games">
+    <header class="bhead"><h1>Today</h1><p class="sub" id="hdate"></p></header>
+    <div class="bgrid">
+      <section class="zone zone-daily" aria-label="Daily mini-games">
+        <div class="zh"><span class="zic">⚡</span><div><div class="eyebrow">Open to everyone</div><h2>Daily mini-games</h2></div></div>
+        <p class="sub">Four puzzles, new every day at midnight.</p>
+        <div class="lrows" id="tiles"></div>
+        <div id="voltc"></div>
+      </section>
+      <section class="zone zone-squad" aria-label="Pulse Squad training">
+        <div class="zh"><span class="zic">🎯</span><div><div class="eyebrow">Members</div><h2>Pulse Squad training</h2></div></div>
+        <div class="pcard"><div class="pov"><div><b id="ovr"></b><small>OVERALL</small></div></div><div class="sqstats" id="sqstats"></div></div>
+        <div class="lrows" id="train"></div>
+        <div id="setc"></div>
+        <details class="devlib" id="devlib" hidden><summary>All 20 training games <span class="devtag">Dev</span></summary><div id="devlist"></div></details>
+      </section>
+    </div>
+  </nav>
+  <section class="view on" id="v-play">
+    <div class="ghead"><button class="back" id="back">‹ Home</button><div class="gtitle"><span id="gname"></span> <span id="gbadge"></span></div><div class="gtop" id="gtop"></div></div>
+    <div id="gbody"></div>
+  </section>
+</div>
+<script src="shared/core.js"></script>
+<script src="guess-the-player/game.js"></script>
+<script src="guess-the-team/game.js"></script>
+<script src="guess-the-national-team/game.js"></script>
+<script src="pick-the-answer/game.js"></script>
+<script src="pulse-squad/blitz-questions.js"></script>
+<script src="pulse-squad/games.js"></script>
+<script src="shared/runner.js"></script>
+<script src="shared/hub.js"></script>
+<script>
+$('#hdate').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
+Hub.init({home:true,draw(){
+  $('#tiles').innerHTML=Hub.dailyRows('big');
+  $('#voltc').innerHTML=Hub.voltCard();
+  $('#ovr').textContent=Hub.ovr();
+  $('#sqstats').innerHTML=Hub.statsHTML();
+  $('#train').innerHTML=Hub.trainRows('big');
+  $('#setc').innerHTML=Hub.setCard();
+  $('#htot').innerHTML=`<span class="hv">⚡ <b>${Hub.volts()}</b> Volts</span><span class="ho">OVR <b>${Hub.ovr()}</b></span>`;
+  if(PRACTICE_ON){$('#devlib').hidden=false;$('#devlist').innerHTML=Hub.devList()}
+}});
+</script>
+</body>
+</html>

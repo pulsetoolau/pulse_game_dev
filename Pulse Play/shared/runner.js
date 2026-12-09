@@ -12,6 +12,8 @@ const R = {
   onFinish: null,              // optional: (id, record, practice) => void
   nextGame: null,              // optional: id => the game to offer next on the result screen, or null
   goTo: null,                  // optional: id => open that game (the all-games page)
+  onBack: null,                // optional: () => void, what Back does on a game's start screen (e.g. show the home view)
+  leave: () => leave(),        // close the open game; false if the player chose to stay
   mount
 };
 
@@ -124,6 +126,12 @@ function result(r, practice) {
 }
 
 // Show a game: on a single game page this happens once; on the all-games page every time a game is picked.
+// Leave the open game (for pages with a home view). Asks first if a round is being played.
+function leave() {
+  if (RUN && RUN.api.alive && !confirm('Leave this game? Your progress in this round will be lost.')) return false;
+  stopRun(); id = null; return true;
+}
+
 function mount(newId) {
   if (!G[newId]) return false;
   if (RUN && RUN.api.alive && newId !== id && !confirm('Leave this game? Your progress in this round will be lost.')) return false;
@@ -136,7 +144,8 @@ function mount(newId) {
   wrap.classList.add('glayout');
   side = $('#gside');
   if (!side) { side = document.createElement('aside'); side.id = 'gside'; side.setAttribute('aria-label', 'How to play and practice history'); wrap.appendChild(side); }
-  $('#back').onclick = () => { if (RUN && RUN.api.alive) { if (!confirm('Leave this game? Your progress in this round will be lost.')) return; } intro(); };
+  // Back: during a game, confirm and return to the game's start screen; on the start screen, use the page's onBack (e.g. go to its home view) if it has one
+  $('#back').onclick = () => { if (RUN && RUN.api.alive) { if (!confirm('Leave this game? Your progress in this round will be lost.')) return; return intro(); } if (R.onBack && !RUN) return R.onBack(); intro(); };
   document.title = g.name + ' · Pulse Play';
   drawSide(); intro(); scrollTo(0, 0);
   return true;

@@ -6,23 +6,30 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Nunito:wght@600;700;800;900&family=Archivo+Black&display=swap" rel="stylesheet">
 <title>Pulse Play · Daily mini-games</title>
 <link rel="stylesheet" href="shared/pulse.css">
+<link rel="stylesheet" href="shared/hub.css">
 </head>
+<!-- Layout A: one sidebar with the two sections stacked (Daily mini-games, then Pulse Squad training) -->
 <body class="hub">
 <div class="top"><div class="bar">
   <a class="brand" href="index.html" style="text-decoration:none"><span class="mark"><svg width="19" height="19" viewBox="0 0 24 24"><polyline points="2,13 7,13 10,5 14,19 17,11 22,11" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="bt"><b>Pulse</b><span class="bsub">Play</span></span></a>
+  <div class="htot" id="htot"></div>
 </div></div>
 <div class="wrap">
   <nav id="gnav" aria-label="Games">
-    <div class="eyebrow">Pulse Play</div>
-    <h1 class="navh">Daily <span class="hn">mini-games</span></h1>
-    <p class="sub" id="hdate"></p>
-    <div class="dprog" id="prog"></div>
-    <div class="lrows" id="tiles"></div>
-    <div class="lsec">Pulse Squad training · 4 games</div>
-    <div class="sqstats" id="sqstats"></div>
-    <div class="lrows" id="train"></div>
-    <details class="devlib" id="devlib" hidden><summary>All 20 training games <span class="devtag">Dev</span></summary><div id="devlist"></div></details>
-    <p class="foot">A new puzzle in every game each day at midnight. Training: one game for each stat a day, one go each. Progress is saved in this browser.</p>
+    <section class="zone zone-daily" aria-label="Daily mini-games">
+      <div class="zh"><span class="zic">⚡</span><div><div class="eyebrow">Open to everyone</div><h2>Daily mini-games</h2></div></div>
+      <p class="sub" id="hdate"></p>
+      <div class="lrows" id="tiles"></div>
+      <div id="voltc"></div>
+    </section>
+    <section class="zone zone-squad" aria-label="Pulse Squad training">
+      <div class="zh"><span class="zic">🎯</span><div><div class="eyebrow">Members</div><h2>Pulse Squad training</h2></div><div class="ovr" id="ovr"></div></div>
+      <div class="sqstats" id="sqstats"></div>
+      <div class="lrows" id="train"></div>
+      <div id="setc"></div>
+      <details class="devlib" id="devlib" hidden><summary>All 20 training games <span class="devtag">Dev</span></summary><div id="devlist"></div></details>
+    </section>
+    <p class="foot">New puzzles every day at midnight. Training: one game for each stat a day, one go each. Progress is saved in this browser.</p>
   </nav>
   <section class="view on" id="v-play">
     <div class="ghead"><button class="back" id="back">‹ Back</button><div class="gtitle"><span id="gname"></span> <span id="gbadge"></span></div><div class="gtop" id="gtop"></div></div>
@@ -37,52 +44,19 @@
 <script src="pulse-squad/blitz-questions.js"></script>
 <script src="pulse-squad/games.js"></script>
 <script src="shared/runner.js"></script>
+<script src="shared/hub.js"></script>
 <script>
-{
-const GAMES=[['gplayer','guess-the-player','Guess the Player'],['gclub','guess-the-team','Guess the Team'],['gt','guess-the-national-team','Guess the National Team'],['quiz','pick-the-answer','Pick the Answer']];
-const d=new Date(),k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-$('#hdate').textContent=d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
-const rec=id=>{try{return (JSON.parse(localStorage.getItem('pulse-daily-'+id)||'{}')||{})[k]}catch(e){return null}};
-const PULSE='<svg width="14" height="14" viewBox="0 0 24 24"><polyline points="2,13 7,13 10,5 14,19 17,11 22,11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const CHECK='<svg width="14" height="14" viewBox="0 0 24 24"><polyline points="5,12.5 10,17 19,7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-let cur=null;
-const ALL=()=>[...GAMES.map(g=>g[0]),...todayLineup()];   // today's 8 games: 4 dailies, then 4 training games
-const row=(id,name,sub,r,extra='')=>{const [c1,c2]=TCOL[id];
-  return `<a class="lrow${r?' isdone':''}${id===cur?' cur':''}" href="#${id}" data-g="${id}"${id===cur?' aria-current="page"':''}><span class="lic" style="--t1:${c1};--t2:${c2}">${ART[id]}</span><span class="ltx"><b>${esc(name)}${extra}</b><small>${r?`${LVN[r.lv]} · ${esc(r.txt)}`:sub}</small></span>${r?`<span class="lbadge ok" title="Done today">${CHECK}</span>`:`<span class="lbadge" title="Today's puzzle">${PULSE}</span>`}</a>`};
-
-// game list on the left: daily status per game, the open game highlighted
-function drawNav(){
-  const dn=GAMES.filter(([id])=>rec(id)).length,L=todayLineup(),tn=L.filter(id=>rec(id)).length,st=squadStats();
-  $('#tiles').innerHTML=GAMES.map(([id,dir,name])=>row(id,name,'Today\'s puzzle waiting',rec(id))).join('');
-  $('#prog').innerHTML=`<span><b>${dn}/4</b> dailies · <b>${tn}/4</b> training done today</span><span class="pips">${ALL().map(id=>`<i class="${rec(id)?'on':''}"></i>`).join('')}</span><span class="vt"><i class="vlt">⚡</i>${dn+tn===8?'All eight done. See you tomorrow!':'Finish all eight today'}</span>`;
-  $('#sqstats').innerHTML=STATS.map(([k,a,n,c])=>`<div class="sqs" title="${n}"><span style="color:${c}">${SANI[k]}${a}</span><b>${fmtS(st[k])}</b><i class="pb"><i style="width:${st[k]}%;background:${c}"></i></i></div>`).join('');
-  $('#train').innerHTML=L.map(id=>{const [,a,n]=SN[G[id].stat];return row(id,G[id].name,`Trains ${n}`,rec(id),' '+G[id].tag)}).join('');
-  if(PRACTICE_ON){$('#devlib').hidden=false;
-    $('#devlist').innerHTML=STATS.map(([k,a,n,c])=>`<div class="devh" style="color:${c}">${a} · ${n}</div>`+POOL[k].map(id=>`<a class="devg${id===cur?' cur':''}" href="#${id}"><span>${G[id].ic}</span><b>${esc(G[id].name)}</b><small>${nextInLineup(id)}</small></a>`).join('')).join('')}
-  if(cur&&!ALL().includes(cur)&&$('#devlib'))$('#devlib').open=true;
-}
-
-
-// Guess the Player's database (4 MB) loads only when that game is first played
-const loaded={};
-const loadScript=src=>loaded[src]||(loaded[src]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{delete loaded[src];no(new Error('could not load '+src))};document.head.appendChild(s)}));
-PulseRunner.homeHref=null;
-PulseRunner.beforeStart=id=>id==='gplayer'?loadScript('guess-the-player/players.js').then(()=>loadScript('guess-the-player/daily.js')):Promise.resolve();
-PulseRunner.onFinish=()=>drawNav();
-PulseRunner.nextGame=id=>{const L=ALL(),i=L.indexOf(id);for(let j=1;j<L.length;j++){const g=L[(i+j)%L.length];if(!rec(g))return g}return null};
-PulseRunner.goTo=id=>{location.hash=id};
-
-function show(id){
-  if(!G[id])id=ALL().find(g=>!rec(g))||GAMES[0][0];
-  if(id===cur)return;
-  if(!PulseRunner.mount(id)){history.replaceState(null,'','#'+cur);return}
-  cur=id;document.title='Pulse Play · '+G[id].name;
-  if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);
-  drawNav();
-}
-addEventListener('hashchange',()=>show(location.hash.slice(1)));
-show(location.hash.slice(1));
-}
+$('#hdate').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
+Hub.init({draw(){
+  $('#tiles').innerHTML=Hub.dailyRows();
+  $('#voltc').innerHTML=Hub.voltCard();
+  $('#ovr').innerHTML=`<b>${Hub.ovr()}</b><small>OVR</small>`;
+  $('#sqstats').innerHTML=Hub.statsHTML();
+  $('#train').innerHTML=Hub.trainRows();
+  $('#setc').innerHTML=Hub.setCard();
+  $('#htot').innerHTML=`<span class="hv">⚡ <b>${Hub.volts()}</b> Volts</span>`;
+  if(PRACTICE_ON){$('#devlib').hidden=false;$('#devlist').innerHTML=Hub.devList();if(Hub.cur&&!Hub.ALL().includes(Hub.cur))$('#devlib').open=true}
+}});
 </script>
 </body>
 </html>

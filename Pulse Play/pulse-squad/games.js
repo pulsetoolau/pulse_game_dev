@@ -440,11 +440,18 @@ const lineup=d=>STATS.map(x=>statGame(x[0],dayNum(d)));
 const todayLineup=()=>lineup(new Date());
 // next date (from today) that a game is in the lineup, as a short label
 function nextInLineup(id){for(let o=0;o<12;o++){const d=new Date();d.setDate(d.getDate()+o);if(lineup(d).includes(id))return o===0?'Today':o===1?'Tomorrow':d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}return 'Later'}
-// stat values: everyone starts at 50 and each finished training game adds GAIN[level] × how well it went (max 99)
+// stat values: everyone starts at 50. Each finished training game adds GAIN[level] × how well it went,
+// and every day all four training games are finished adds SET_BONUS to every stat (max 99)
+const dayKey=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const readDaily=id=>{try{return JSON.parse(localStorage.getItem('pulse-daily-'+id)||'{}')||{}}catch(e){return{}}};
+// date → set of stats trained that day
+function trainDays(){const by={};for(const k in POOL)for(const id of POOL[k]){const S=readDaily(id);for(const d in S)if(S[d])(by[d]=by[d]||new Set()).add(k)}return by}
+const setDays=()=>{const by=trainDays();return Object.keys(by).filter(d=>by[d].size===4)};
+const trainedToday=()=>[...(trainDays()[dayKey()]||[])];
 function squadStats(){const st={fin:50,vis:50,spd:50,tkl:50};
-  for(const k in POOL)for(const id of POOL[k]){let S={};try{S=JSON.parse(localStorage.getItem('pulse-daily-'+id)||'{}')||{}}catch(e){}
-    for(const d in S)if(S[d]&&S[d].gain)st[k]+=S[d].gain}
-  for(const k in st)st[k]=Math.min(99,Math.round(st[k]*100)/100);return st}
+  for(const k in POOL)for(const id of POOL[k]){const S=readDaily(id);for(const d in S)if(S[d]&&S[d].gain)st[k]+=S[d].gain}
+  const sb=setDays().length*SET_BONUS;
+  for(const k in st)st[k]=Math.min(99,Math.round((st[k]+sb)*100)/100);return st}
 const fmtS=v=>String(Math.round(v*100)/100);
 const statTag=k=>{const [sk,sa,,sc]=SN[k];return `<span class="stag" style="--sc:${sc}">${SANI[sk]}${sa}</span>`};
 
@@ -458,5 +465,8 @@ for(const k in POOL)POOL[k].forEach(id=>{const g=G[id],[,sa,sn,sc]=SN[k];
   g.today=()=>todayLineup().includes(id);
   g.notToday=()=>`Not in today's training. Next in the lineup: ${nextInLineup(id)}.`;
   g.onDone=(rec,practice)=>{if(practice)return '';rec.stat=k;rec.gain=Math.round(GAIN[rec.lv]*rec.frac*100)/100;
-    return `<div class="note" style="border-left-color:${sc}">📈 <b>+${fmtS(rec.gain)} ${sa}</b> (${Math.round(rec.frac*100)}% of the ${LVN[rec.lv]} max +${GAIN[rec.lv]}) · ${sn} is now ${fmtS(squadStats()[k]+rec.gain)}</div>`};
+    // finishing the fourth training game of the day earns the set bonus (the record is saved just after this)
+    const full=trainedToday().filter(x=>x!==k).length===3,now=squadStats();
+    return `<div class="note" style="border-left-color:${sc}">📈 <b>+${fmtS(rec.gain)} ${sa}</b> (${Math.round(rec.frac*100)}% of the ${LVN[rec.lv]} max +${GAIN[rec.lv]}) · ${sn} is now ${fmtS(Math.min(99,now[k]+rec.gain+(full?SET_BONUS:0)))}</div>`
+      +(full?`<div class="note bonus-note">🎯 <b>Full training set!</b> All four stats trained today: <b>+${SET_BONUS} to every stat</b>.</div>`:'')};
 });
