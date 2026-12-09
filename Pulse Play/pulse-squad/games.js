@@ -289,8 +289,9 @@ mark:{ic:'🧲',name:'Man Marking',d:'Drag your defender to stay tight to the st
  lv:{easy:'Slow striker, wide marking ring. You are a little quicker than him.',medium:'Quicker striker with sharp turns. You are a little quicker than him.',hard:'Rapid striker, tight ring. You are a little quicker than him.'},
  run(api){const c=cvSetup(api,'<p class="sub" style="text-align:center;margin-top:10px">Hold and drag (or move your mouse). Your defender (blue) chases your finger.</p>'),ctx=c.ctx;
   const sA={easy:.2,medium:.3,hard:.4}[api.lv],rr={easy:.16,medium:.12,hard:.09}[api.lv],turn={easy:1.3,medium:.8,hard:.55}[api.lv];
-  const a={x:c.W/2,y:c.H*.35},d={x:c.W/2,y:c.H*.7},tg={x:c.W/2,y:c.H*.7};let wp={x:c.W/2,y:c.H*.3},wt=0,t=0,inT=0,started=false,over=false;
-  c.msg('Touch the pitch to start');api.top('<b>0%</b> marked');
+  // you start right next to the striker, inside the ring, so 100% marked is reachable
+  const a={x:c.W/2,y:c.H*.4},d={x:c.W/2,y:c.H*(.4+rr*.5)},tg={x:d.x,y:d.y};let wp={x:c.W/2,y:c.H*.3},wt=0,t=0,inT=0,started=false,over=false;
+  c.msg('Touch your defender (blue) to start');api.top('<b>0%</b> marked');
   const setT=e=>{const p=c.pt(e);tg.x=p.x;tg.y=p.y;if(!started){started=true;c.msg('Stay with him!')}};
   c.cv.onpointerdown=e=>{c.cv.setPointerCapture(e.pointerId);setT(e)};c.cv.onpointermove=e=>{if(e.pointerType==='mouse'||e.buttons)setT(e)};
   c.loop(dt=>{const H=c.H;if(started&&!over){t+=dt;wt-=dt;if(wt<=0){wt=turn*(.6+api.r()*.8);wp={x:c.W*(.1+api.r()*.8),y:H*(.1+api.r()*.8)}}
