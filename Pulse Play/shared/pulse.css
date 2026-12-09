@@ -558,3 +558,12 @@ body.hub .wrap.glayout>#v-play,body.hub #gside{grid-row:1}
   #gnav .foot{display:none}
 }
 @media(max-width:560px){#gnav .lrows{grid-template-columns:minmax(0,1fr)}}
+
+/* today's puzzle done: the game's own box lights up instead of a separate note */
+.hero.hdone{border-color:var(--vg)!important;box-shadow:0 0 0 1px var(--vg),0 0 26px -4px rgba(18,201,90,.55)!important;background:linear-gradient(135deg,rgba(18,201,90,.16),rgba(18,201,90,.04)),var(--glass)!important}
+.dtag.dtag-done{background:var(--vg)!important;color:#04230F!important;border-color:transparent!important;font-weight:900}
+.hres{font-size:13px;font-weight:700;color:#E6F9EE;margin-left:4px}
+#gnav .lrow.isdone{border-color:rgba(18,201,90,.55)!important;background:linear-gradient(90deg,rgba(18,201,90,.12),transparent 70%),var(--glass)}
+#gnav .lrow.isdone .lbadge.ok{background:var(--vg)!important;border-color:var(--vg)!important;box-shadow:0 0 12px -2px rgba(18,201,90,.7)!important}
+#gnav .lrow.isdone small{color:#9BE8B8}
+#gnav .lrow.isdone.cur{border-color:var(--vg)!important;box-shadow:0 0 0 1px var(--vg),0 0 18px rgba(18,201,90,.4)}

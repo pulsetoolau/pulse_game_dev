@@ -45,8 +45,9 @@ function intro() {
   const [c1, c2] = TCOL[id];
   const draw = () => {
     body.innerHTML = `<div class="intro">
-      <div class="hero" style="--t1:${c1};--t2:${c2}"><div class="hart">${ART[id]}</div><div class="htx"><div>${DTAG}</div><h2>${esc(g.name)}</h2><p>${esc(g.d)}</p></div></div>
-      ${done ? `<div class="note" style="border-left-color:var(--hit);margin-top:0">✅ <b>Today's puzzle done</b> on ${LVN[done.lv]}: ${esc(done.txt)}. Come back tomorrow for a new one, or practise with a random puzzle.</div>` : ''}
+      <div class="hero${done ? ' hdone' : ''}" style="--t1:${c1};--t2:${c2}"><div class="hart">${ART[id]}</div><div class="htx">
+        ${done ? `<div><span class="dtag dtag-done">✓ Done today</span> <span class="hres"><b class="lv-${done.lv}">${LVN[done.lv]}</b> · ${esc(done.txt)}</span></div>` : `<div>${DTAG}</div>`}
+        <h2>${esc(g.name)}</h2><p>${done ? 'Come back tomorrow for a new puzzle, or practise with a random one below.' : esc(g.d)}</p></div></div>
       <h4 class="lvh">Mode</h4>
       <div class="seg" role="group" aria-label="Mode" style="justify-self:start">
         <button data-m="0" class="${practice ? '' : 'on'}" ${done ? 'disabled style="opacity:.45;cursor:not-allowed"' : ''}>Today's puzzle</button>
