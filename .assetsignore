@@ -1,0 +1,8 @@
+.git
+.claude
+.vscode
+.gitignore
+.assetsignore
+wrangler.jsonc
+Pulse Play/tools
+Pulse Play/README.md

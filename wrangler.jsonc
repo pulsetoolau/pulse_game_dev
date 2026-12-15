@@ -1,0 +1,7 @@
+// Cloudflare config: serves this folder as a static site (Pulse Play + Pulse Wagers).
+// Used when the repo is connected as a Cloudflare Worker; files listed in .assetsignore are not published.
+{
+  "name": "pulse-play",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./" }
+}
