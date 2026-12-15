@@ -56,11 +56,11 @@ bins:{ic:'🥅',name:'Top Bins',d:'Stop the moving aim twice to place your shot.
    requestAnimationFrame(loop)};
   api.top(`Shot <b>1</b>/3 · 0 pts`);requestAnimationFrame(loop)}}
 ,
-pen:{ic:'🦶',name:'Penalty Kick',d:'Beat the keeper from the spot. Tap to stop the line where you want the ball to go, then tap to set the power: more power, higher shot. Too much and it flies over the bar. 5 penalties.',best:'+5 / 10 / 15 pts · 1–6 XP',
+pen:{ic:'🦶',name:'Penalty Kick',d:'Beat the keeper from the spot. Tap to stop the line where you want the ball to go, then tap to set the power: more power, higher shot. Too much and it flies over the bar. 3 penalties.',best:'+5 / 10 / 15 pts · 1–6 XP',
  lv:{easy:'Slow line and power meter. The keeper often guesses wrong.',medium:'Quicker line and meter. The keeper reads you more often.',hard:'Fast line and meter. A sharp keeper who reads most kicks.'},
- run(api){const c=cvSetup(api,'<p class="sub" style="text-align:center;margin-top:10px">Tap to pick your line · tap to set the power (more power = higher) · Space works too · 4 goals out of 5 is full marks</p>'),ctx=c.ctx,W=c.W,H=c.H;
+ run(api){const c=cvSetup(api,'<p class="sub" style="text-align:center;margin-top:10px">Tap to pick your line · tap to set the power (more power = higher) · Space works too · score all 3 for full marks</p>'),ctx=c.ctx,W=c.W,H=c.H;
   const L={easy:{sx:.42,ps:.5,read:.3,del:.22,reach:.27,dive:.6},medium:{sx:.6,ps:.7,read:.45,del:.15,reach:.31,dive:.5},hard:{sx:.85,ps:.95,read:.58,del:.1,reach:.33,dive:.45}}[api.lv];
-  let FLY=.45,t0=0,ax=.5;const N=5,BAR=.82,KIT='#F2C230',gw=Math.min(W*.86,H*1.2),gh=gw/3,gx=(W-gw)/2,gy=Math.max(H*.2,64),gb=gy+gh,kh=gh*.74,pw=Math.max(5,gw*.016),hz=gb-gh*.32,
+  let FLY=.45,t0=0,ax=.5;const N=3,BAR=.82,KIT='#F2C230',gw=Math.min(W*.86,H*1.2),gh=gw/3,gx=(W-gw)/2,gy=Math.max(H*.2,64),gb=gy+gh,kh=gh*.74,pw=Math.max(5,gw*.016),hz=gb-gh*.32,
    sp={x:W/2,y:gb+(H-gb)*.7},R0=Math.max(9,W*.024),R1=Math.max(5,gw*.016),rr=Math.max(10,gw*.032),bt=gy+gh*.1,bb=gb-gh*.08,bl=gx+gw*.04,br=gx+gw*.96;
   const crowd=[];for(let i=0;i<300;i++)crowd.push([api.r()*W,6+api.r()*(hz-32),['#3A4A66','#5B6B8A','#7A2E3B','#2E5B7A','#8A8F99','#4C3A66'][ri(6,api.r)]]);
   let k=0,goals=0,st='x',T=0,ks=null,bias=0;const log=[],res=[];
@@ -92,7 +92,7 @@ pen:{ic:'🦶',name:'Penalty Kick',d:'Beat the keeper from the spot. Tap to stop
   const settle=()=>{ks.done=1;const g=ks.out==='goal',X=(ks.tp.x-gx)/gw,Y=(ks.tp.y-gy)/gh;let m=MSG[ks.out];
    if(g&&Y<.3&&(X<.15||X>.85))m='TOP BINS! ⚽';if(ks.out==='wood'&&Math.abs(ks.tp.y-gy)<=pw)m='Woodwork! Off the bar';if(ks.out==='save'&&ks.q==='weak')m='Saved! Not enough on it 🧤';
    if(g)goals++;res.push(g);log.push([`Penalty ${k+1}: ${m}`,g]);c.msg(m);top();
-   api.after(()=>{k++;if(k>=N)return api.finish({...fracR(api.lv,goals/4,10),txt:`${goals}/${N} penalties scored`,html:rev(log)});ks=null;st='x';t0=T;bias=(api.r()-.5)*gw*.07;c.msg(`Penalty ${k+1}/${N}: tap to pick your line`);top()},1500)};
+   api.after(()=>{k++;if(k>=N)return api.finish({...fracR(api.lv,goals/N,10),txt:`${goals}/${N} penalties scored`,html:rev(log)});ks=null;st='x';t0=T;bias=(api.r()-.5)*gw*.07;c.msg(`Penalty ${k+1}/${N}: tap to pick your line`);top()},1500)};
   const tap=()=>{if(st==='x'){ax=sweep(T-t0);st='p';t0=T;c.msg('Tap to set the power')}else if(st==='p')shoot()};
   c.cv.onpointerdown=e=>{e.preventDefault();tap()};api.key(e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();tap()}});
   const ballPos=()=>{const{tp,t,out,P}=ks;
@@ -143,15 +143,16 @@ pen:{ic:'🦶',name:'Penalty Kick',d:'Beat the keeper from the spot. Tap to stop
   if(PRACTICE_ON)window.__pen={sim:(nx,ny,n=2000,ms=45)=>{const o={goal:0,save:0,wood:0,wide:0,over:0},T0=T,b0=bias,F0=FLY;for(let i=0;i<n;i++){T=Math.random()*1000;bias=(Math.random()-.5)*gw*.07;const gs=()=>Math.sqrt(-2*Math.log(Math.random()||1e-9))*Math.cos(2*Math.PI*Math.random())*ms/1000,tx=Math.acos(1-2*(nx+.08)/1.16)/(2*Math.PI*L.sx),tp0=Math.acos(1-2*(1-ny)*BAR)/(2*Math.PI*L.ps),K=kick(sweep(tx+gs()),meter(tp0+gs()));FLY=K.fly;o[judge(K.tp,plan(K.tp,idle().c,Math.random))]++}T=T0;bias=b0;FLY=F0;for(const x in o)o[x]=Math.round(o[x]/n*100);return o}};
   t0=T;c.msg(`Penalty 1/${N}: tap to pick your line`);top()}}
 ,
-keepy:{ic:'⚽',name:'Keepy-Uppy',d:'First touch: tap the ball to keep it in the air.',best:'+5 / 10 / 15 pts · 1–6 XP',
+keepy:{ic:'⚽',name:'Keepy-Uppy',d:'Keep the ball off the grass. Tap on the ball to kick it back up, any time before it lands. Tap its left side to send it right, its right side to send it left.',best:'+5 / 10 / 15 pts · 1–6 XP',
  lv:{easy:'Big ball, slow drop. Target 10 touches.',medium:'Normal ball. Target 12 touches.',hard:'Small ball, fast drop. Target 15 touches.'},
- run(api){api.el.innerHTML='<div class="cv"><canvas id="kc"></canvas><div class="cvmsg" id="km">Tap the ball to start</div></div>';
+ run(api){api.el.innerHTML='<div class="cv"><canvas id="kc"></canvas><div class="cvmsg" id="km">Tap the ball to start</div></div><p class="sub" style="text-align:center;margin-top:10px">Tap on the ball, not the screen around it · tap the middle to keep it straight</p>';
   const cv=$('#kc'),ctx=cv.getContext('2d');let W=300,H=400;
   const fit=()=>{const b=cv.getBoundingClientRect(),d=devicePixelRatio||1;W=b.width;H=b.height;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)};fit();
   const g={easy:1300,medium:1800,hard:2300}[api.lv],R={easy:36,medium:29,hard:23}[api.lv],hit={easy:2.1,medium:1.7,hard:1.45}[api.lv],target={easy:10,medium:12,hard:15}[api.lv];
-  const b={x:W/2,y:H*.45,vx:0,vy:0,a:0};let started=false,over=false,n=0,lt=performance.now();
+  const b={x:W/2,y:H*.45,vx:0,vy:0,a:0};let started=false,over=false,n=0,lt=performance.now();const fx=[];
   cv.onpointerdown=e=>{if(over)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
-   if(Math.hypot(x-b.x,y-b.y)<R*hit){started=true;n++;b.vy=-Math.sqrt(2*g*H*(.42+Math.random()*.12));b.vx=(b.x-x)/R*260+(Math.random()-.5)*120;$('#km').textContent=`${n} touch${n===1?'':'es'}`;api.top(`<b>${n}</b> / ${target}`)}};
+   const near=(bx,by)=>Math.hypot(x-bx,y-by)<R*hit+14;
+   if(near(b.x,b.y)||near(b.x+b.vx*.06,b.y+b.vy*.06)){fx.push({x:b.x,y:b.y,t:0,ok:1});started=true;n++;b.vy=-Math.sqrt(2*g*H*(.42+Math.random()*.12));b.vx=(b.x-x)/R*260+(Math.random()-.5)*120;$('#km').textContent=`${n} touch${n===1?'':'es'}`;api.top(`<b>${n}</b> / ${target}`)}else{fx.push({x,y,t:0,ok:0});if(started)$('#km').textContent=`Missed! Tap on the ball · ${n} touch${n===1?'':'es'}`}};
   const loop=t=>{if(!api.alive)return;const dt=Math.min(.033,(t-lt)/1000);lt=t;
    if(started&&!over){b.vy+=g*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.vx*dt/R;if(b.x<R){b.x=R;b.vx=Math.abs(b.vx)*.8}if(b.x>W-R){b.x=W-R;b.vx=-Math.abs(b.vx)*.8}if(b.y<R){b.y=R;b.vy=Math.abs(b.vy)*.5}
     if(b.y>H-40-R){b.y=H-40-R;over=true;$('#km').textContent=`Dropped! ${n} touches`;api.after(()=>{const f=n/target;api.finish({...fracR(api.lv,f,10),txt:`${n} touches (target ${target})`})},900)}}
@@ -162,6 +163,9 @@ keepy:{ic:'⚽',name:'Keepy-Uppy',d:'First touch: tap the ball to keep it in the
    const pent=(cx,cy,rr)=>{ctx.beginPath();for(let k=0;k<5;k++){const an=k*1.2566-1.5708;ctx.lineTo(cx+rr*Math.cos(an),cy+rr*Math.sin(an))}ctx.fill()};
    pent(0,0,R*.32);for(let k=0;k<5;k++){const an=k*1.2566-1.5708;pent(Math.cos(an)*R*.82,Math.sin(an)*R*.82,R*.22)}
    ctx.restore();ctx.strokeStyle='rgba(0,0,0,.5)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(b.x,b.y,R,0,7);ctx.stroke();
+   if(!over){ctx.strokeStyle=`rgba(56,216,255,${.25+.2*Math.sin(t/180)})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(b.x,b.y,R*hit,0,7);ctx.stroke()}
+   for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.t+=dt;if(f.t>.4){fx.splice(i,1);continue}const u=f.t/.4;ctx.strokeStyle=f.ok?`rgba(255,210,60,${1-u})`:`rgba(255,90,90,${1-u})`;ctx.lineWidth=3;ctx.beginPath();
+    if(f.ok)ctx.arc(f.x,f.y,R*(1+u*1.2),0,7);else{const s=10+u*6;ctx.moveTo(f.x-s,f.y-s);ctx.lineTo(f.x+s,f.y+s);ctx.moveTo(f.x+s,f.y-s);ctx.lineTo(f.x-s,f.y+s)}ctx.stroke()}
    requestAnimationFrame(loop)};
   api.top(`<b>0</b> / ${target}`);requestAnimationFrame(loop)}},
 freekick:{ic:'🎯',name:'Free Kick',d:'Pull back from the ball for power, move sideways to aim. Beat the wall and time it so the moving keeper is on the wrong side. 3 free kicks.',best:'+5 / 10 / 15 pts · 1–6 XP',
