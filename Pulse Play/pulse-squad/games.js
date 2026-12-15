@@ -758,46 +758,57 @@ tackle:{ic:'💪',name:'Shoulder to Shoulder',d:"You and the striker are chasing
    const my=H-56;ctx.fillStyle='rgba(0,0,0,.55)';ctx.beginPath();ctx.roundRect(W/2-110,my,220,44,6);ctx.fill();ctx.fillStyle='#2A2B30';ctx.fillRect(W/2-96,my+26,192,8);ctx.fillStyle='#22C55E';ctx.fillRect(W/2-96,my+26,192*Math.min(1,f/NEED),8);
    ctx.fillStyle='#fff';ctx.font='800 12px system-ui,sans-serif';ctx.textAlign='left';ctx.fillText('WIN THE BALL',W/2-96,my+16);ctx.textAlign='right';ctx.fillText(st==='go'?Math.max(0,L.time-t).toFixed(1)+' s':'',W/2+96,my+16)});
   api.after(next,500)}},
-mark:{ic:'🧱',name:'Block the Shot',d:"A striker is shaping to shoot from the edge of the box. Drag your defender to get your body between the ball and the goal: the closer you get, the more of the goal you cover, but get too tight and he goes round you. The keeper covers the middle. 3 shots.",best:'+5 / 10 / 15 pts · 1–6 XP',
- lv:{easy:'Slow striker. Shooting lanes shown.',medium:'Quicker, changes direction more. Only the goal is shaded.',hard:'Sharp cuts, quicker shots, nothing shaded.'},
- run(api){const L={easy:{sv:2,turn:[1.1,2],dv:7.5,cone:2,st:[2.6,3.6]},medium:{sv:2.8,turn:[.7,1.5],dv:7,cone:1,st:[2.2,3.3]},hard:{sv:3.6,turn:[.4,1],dv:6.5,cone:0,st:[1.9,3]}}[api.lv],N=3;
-  const c=cvSetup(api,'<p class="sub" style="text-align:center;margin-top:10px">Drag to move your defender (red). Get between the ball and the goal before he shoots.</p>'),ctx=c.ctx,W=c.W,H=c.H;
-  const TOP=Math.round(H*.12),S=Math.min(W/27,(H-TOP)/24),X=x=>W/2+x*S,Y=y=>TOP+(y+.6)*S,stand=crowdStrip(api.r,W,TOP);
-  const rnd=(a,b)=>a+api.r()*(b-a);
-  let T=0,k=0,blocks=0,st='wait',t0=0,ts=0,nt=0,sv=1,st0={x:0,y:19.5},me={x:0,y:14.5},tgt={x:0,y:14.5},shot=null,pops=[];const log=[];
-  const ball=()=>({x:st0.x,y:st0.y-.7});
-  const next=()=>{if(k>=N){api.finish({...fracR(api.lv,blocks/N,10),txt:`${blocks}/${N} shots blocked`,html:rev(log)});return}
-   st='go';t0=T;ts=rnd(...L.st);nt=rnd(...L.turn);st0={x:rnd(-6,6),y:19+api.r()*1.5};sv=(api.r()<.5?-1:1)*L.sv;me={x:0,y:13.5};tgt={...me};shot=null;c.msg(`Shot ${k+1}: get in the way!`);api.top(`Shot <b>${k+1}</b>/${N} · ${blocks} blocked`)};
-  const ang=(b,x,y)=>Math.atan2(x-b.x,b.y-y);
-  // the widest part of the goal neither you nor the keeper covers, seen from the ball
-  const gaps=b=>{const g0=ang(b,-3.66,0),g1=ang(b,3.66,0),kx=Math.max(-1.3,Math.min(1.3,b.x*.22)),bl=[];
-   for(const[x,y,r]of[[me.x,me.y,.5],[kx,.7,1.05]]){const d=Math.hypot(x-b.x,y-b.y),a=ang(b,x,y),h=Math.asin(Math.min(1,r/d));bl.push([a-h,a+h])}
-   bl.sort((p,q)=>p[0]-q[0]);let cur=g0,best=[0,0];for(const[a,z]of bl){if(a>cur&&Math.min(a,g1)-cur>best[1]-best[0])best=[cur,Math.min(a,g1)];cur=Math.max(cur,z);if(cur>=g1)break}
-   if(g1-cur>best[1]-best[0])best=[cur,g1];return{g0,g1,best,kx}};
-  const toPt=e=>{const p=c.pt(e);tgt={x:(p.x-W/2)/S,y:(p.y-TOP)/S-.6}};
-  c.cv.onpointerdown=e=>{e.preventDefault();toPt(e);try{c.cv.setPointerCapture(e.pointerId)}catch(_){}};c.cv.onpointermove=e=>{if(e.buttons||e.pointerType!=='mouse')toPt(e)};
-  const fire=()=>{const b=ball(),d=Math.hypot(me.x-b.x,me.y-b.y);
-   if(d<1.1){shot={t:0,out:'round',from:b,to:{x:b.x+(me.x<b.x?2:-2),y:b.y-3}};st='shot';return}
-   const G=gaps(b),gap=G.best[1]-G.best[0],th=(G.best[0]+G.best[1])/2,gx=b.x+Math.tan(th)*b.y;
-   shot=gap<.0105?{t:0,out:'block',from:b,to:{x:me.x,y:me.y+.3}}:{t:0,out:'goal',from:b,to:{x:gx,y:-.6}};st='shot'};
-  c.loop(dt=>{T+=dt;const t=T-t0;
-   if(st==='go'){if(t>=nt){sv=-sv;nt=t+rnd(...L.turn)}st0.x+=sv*dt;if(st0.x<-8||st0.x>8){st0.x=Math.max(-8,Math.min(8,st0.x));sv=-sv}
-    const b=ball(),ty=Math.max(1.2,Math.min(b.y-.4,tgt.y)),tx=Math.max(-15,Math.min(15,tgt.x)),dx=tx-me.x,dy=ty-me.y,dd=Math.hypot(dx,dy),mv=Math.min(dd,L.dv*dt);if(dd>0){me.x+=dx/dd*mv;me.y+=dy/dd*mv}
-    if(t>=ts)fire()}
-   if(st==='shot'){shot.t+=dt;if(shot.t>=.38){st='done';const ok=shot.out==='block';if(ok)blocks++;const why={block:'Blocked! 🧱',goal:'Goal: he found the gap',round:'Too tight: he went round you'}[shot.out];
-    c.msg(why);log.push([`Shot ${k+1}: ${why}`,ok]);pops.push({x:X(shot.to.x),y:Y(shot.to.y)-16,t:0,txt:ok?'Blocked!':'Goal',bad:!ok});k++;api.after(next,1300)}}
-   // stands, pitch, box and goal
-   stand(ctx,0);stripes(ctx,W,TOP,H,9);ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=2;
-   ctx.beginPath();ctx.moveTo(0,Y(0));ctx.lineTo(W,Y(0));ctx.rect(X(-20.16),Y(0),40.32*S,16.5*S);ctx.rect(X(-9.16),Y(0),18.32*S,5.5*S);ctx.stroke();
-   ctx.beginPath();ctx.arc(X(0),Y(11),9.15*S,Math.asin(5.5/9.15),Math.PI-Math.asin(5.5/9.15));ctx.stroke();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(X(0),Y(11),2.5,0,7);ctx.fill();
-   topGoal(ctx,X(0),Y(0),3.66*S,Math.min(TOP*.6,1.6*S),false);
-   const b=st==='wait'?{x:0,y:18.8}:ball();
-   if(st==='go'&&L.cone){const G=gaps(b);ctx.fillStyle='rgba(255,255,255,.1)';ctx.beginPath();ctx.moveTo(X(b.x),Y(b.y));ctx.lineTo(X(-3.66),Y(0));ctx.lineTo(X(3.66),Y(0));ctx.fill();
-    if(L.cone>1){ctx.fillStyle='rgba(255,201,60,.35)';const[a0,a1]=G.best;if(a1-a0>.0105){ctx.beginPath();ctx.moveTo(X(b.x),Y(b.y));ctx.lineTo(X(b.x+Math.tan(a0)*b.y),Y(0));ctx.lineTo(X(b.x+Math.tan(a1)*b.y),Y(0));ctx.fill()}}}
-   const R=Math.max(10,.75*S),kx=Math.max(-1.3,Math.min(1.3,b.x*.22));topMan(ctx,X(kx),Y(.7),R,'#F2C230','1');topMan(ctx,X(st0.x),Y(st0.y),R,'#2E6BE0','9');topMan(ctx,X(me.x),Y(me.y),R,'#E0353B','5');
-   if(shot){const u=Math.min(1,shot.t/.38),p={x:shot.from.x+(shot.to.x-shot.from.x)*u,y:shot.from.y+(shot.to.y-shot.from.y)*u};ballAt(ctx,X(p.x),Y(p.y),R*.5)}else ballAt(ctx,X(b.x),Y(b.y),R*.5);
+mark:{ic:'🥾',name:'Slide Tackle',d:"A winger is running at your box, knocking the ball ahead with every touch. Time your slide for when the ball is away from his feet and inside your reach. Too early and he skips over you, too late and he's gone, and if the ball is still at his feet you take the man. 3 tackles.",best:'+5 / 10 / 15 pts · 1–6 XP',
+ lv:{easy:'Steady touches. Your reach and the loose ball are shown.',medium:'Quicker, and he keeps it closer. Only your reach is shown.',hard:'Fast, with short touches and changes of pace. Nothing shown.'},
+ run(api){const L={easy:{v:5,tt:[.7,.7],lm:[2.6,2.6],loose:.9,reach:3,show:2},medium:{v:6.2,tt:[.5,.65],lm:[1.9,2.4],loose:1.05,reach:2.7,show:1},hard:{v:7.2,tt:[.35,.7],lm:[1.4,2.3],loose:1.15,reach:2.5,show:0}}[api.lv],N=3;
+  const c=cvSetup(api,'<button class="go" id="slb" style="margin-top:10px">SLIDE IN</button><p class="sub" style="text-align:center;margin-top:8px">Tap the pitch, the button or press Space to go to ground.</p>'),ctx=c.ctx,W=c.W,H=c.H;
+  const TOP=Math.round(H*.1),S=Math.min(W/12,(H-TOP)/19),X=x=>W/2+x*S,Y=y=>TOP+(y+1.5)*S,stand=crowdStrip(api.r,W,TOP),R=Math.max(14,.9*S),rnd=(a,b)=>a+api.r()*(b-a);
+  let T=0,k=0,won=0,st="wait",tt=0,ax=0,ay=0,tc=[],me={x:0,y:15.8},sl=null,bo=null,fall=0,skid=null,pops=[],dust=[],out='',card=0;const log=[];
+  // his touches: each one pushes the ball out to l metres ahead and he runs back onto it
+  const touch=t=>{if(!tc.length)return{q:{l:.35,d:1,v:1},p:0};let s=0;for(const q of tc){if(t<s+q.d)return{q,p:(t-s)/q.d};s+=q.d}return{q:tc[tc.length-1],p:.5}};
+  const lead=(t=tt)=>{const{q,p}=touch(t);return .35+(q.l-.35)*Math.sin(Math.PI*p)};
+  const ball=()=>({x:ax+.3,y:ay+lead()});
+  const next=()=>{if(k>=N){api.finish({...fracR(api.lv,won/N,10),txt:`${won}/${N} clean tackles`,html:rev(log)});return}
+   tc=[];for(let s=0;s<14;s++){const short=api.lv==='hard'&&api.r()<.3;tc.push({d:short?.3:rnd(...L.tt),l:short?.8:rnd(...L.lm),v:api.lv==='hard'?rnd(.8,1.2):1})}
+   st='go';tt=0;ax=rnd(-2.5,2.5);ay=-1.5;me={x:ax*.4+rnd(-.8,.8),y:15.8};sl=null;bo=null;fall=0;skid=null;dust=[];out='';card=0;c.msg(`Tackle ${k+1}: wait for the loose touch`);api.top(`Tackle <b>${k+1}</b>/${N} · ${won} won`)};
+  const done=o=>{out=o;st='done';const ok=o==='won';if(ok)won++;const why={won:'Clean tackle! Ball won 🥾',foul:'Foul! The ball was at his feet, you took the man',early:'Too early: he skipped over you',late:"Too late: he's gone past you"}[o];
+   c.msg(why);log.push([`Tackle ${k+1}: ${why}`,ok]);const b=ball();pops.push({x:X(b.x),y:Y(b.y)-R*1.8,t:0,txt:{won:'Clean!',foul:'FOUL',early:'Skipped',late:'Beaten'}[o],bad:!ok});
+   if(o==='won')bo={x:b.x,y:b.y,vx:(b.x<me.x?-1:1)*rnd(7,10),vy:rnd(-3,1)};if(o==='foul'){fall=.001;card=1}
+   k++;api.after(next,1800)};
+  const tackle=()=>{if(st!=='go')return;const b=ball(),dm=me.y-b.y,o=dm>L.reach?'early':lead()<L.loose?'foul':'won';
+   // aim where the ball (or his feet, for a foul) will be when the slide lands
+   const tf=.2,py=ay+L.v*tf+(o==='foul'?.2:lead(tt+tf)),px=o==='foul'?ax:ax+.3,vx=px-me.x,vy=py-me.y,len=Math.hypot(vx,vy)||1,m=Math.min(L.reach,Math.max(.6,len-.25));
+   sl={t:0,from:{...me},to:{x:me.x+vx/len*m,y:me.y+vy/len*m},o,a:Math.atan2(vy,vx)};skid={...me};st='slide'};
+  c.cv.onpointerdown=e=>{e.preventDefault();tackle()};$('#slb').onclick=tackle;api.key(e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();tackle()}});
+  const legs=(x,y,ph,sc)=>{const f=Math.sin(ph);ctx.fillStyle='#14171F';for(const[s,o]of[[-1,f],[1,-f]]){ctx.beginPath();ctx.ellipse(x+s*R*.38,y+o*R*.95,R*.2,R*.28,0,0,7);ctx.fill()}};
+  c.loop(dt=>{T+=dt;
+   const run=(m=1)=>{const{q}=touch(tt);tt+=dt*m;ay+=L.v*q.v*dt*m};
+   if(st==='go'){run();const b=ball();if(b.y>me.y-.1)done('late')}
+   if(st==='slide'){run();sl.t+=dt;const u=Math.min(1,sl.t/.2),e=1-(1-u)*(1-u);me.x=sl.from.x+(sl.to.x-sl.from.x)*e;me.y=sl.from.y+(sl.to.y-sl.from.y)*e;
+    if(api.r()<.7)dust.push({x:me.x+rnd(-.3,.3),y:me.y+rnd(-.3,.3),t:0});if(u>=1)done(sl.o)}
+   if(st==='done'){if(out==='early'||out==='late')run();else if(out==='won')run(.45);if(fall)fall=Math.min(1,fall+dt*4)}
+   // stands, grass, the edge of your box
+   stand(ctx,0);stripes(ctx,W,TOP,H,9);ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=2;const a5=Math.asin(5.5/9.15);
+   ctx.beginPath();ctx.moveTo(X(-20),Y(17.2));ctx.lineTo(X(20),Y(17.2));ctx.stroke();
+   ctx.beginPath();ctx.arc(X(0),Y(22.7),9.15*S,Math.PI+a5,2*Math.PI-a5);ctx.stroke();
+   // the skid mark your slide leaves in the grass, and the turf it kicks up
+   if(skid){ctx.save();ctx.strokeStyle='rgba(120,92,52,.55)';ctx.lineCap='round';ctx.lineWidth=R*.9;ctx.beginPath();ctx.moveTo(X(skid.x),Y(skid.y));ctx.lineTo(X(me.x),Y(me.y));ctx.stroke();ctx.restore()}
+   dust=dust.filter(d=>(d.t+=dt)<.6);for(const d of dust){ctx.fillStyle=`rgba(150,120,70,${.5*(1-d.t/.6)})`;ctx.beginPath();ctx.arc(X(d.x),Y(d.y-d.t*.8),R*.18*(1+d.t*2),0,7);ctx.fill()}
+   const b=ball();
+   if(st==='go'&&L.show>=1){ctx.save();ctx.fillStyle='rgba(255,255,255,.07)';ctx.strokeStyle='rgba(255,255,255,.35)';ctx.setLineDash([5,5]);ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(X(me.x),Y(me.y));ctx.arc(X(me.x),Y(me.y),L.reach*S,Math.PI*1.08,Math.PI*1.92);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}
+   if(st==='go'&&L.show>=2&&lead()>=L.loose){ctx.save();ctx.strokeStyle='#3DBE6B';ctx.lineWidth=3;ctx.shadowColor='#3DBE6B';ctx.shadowBlur=12;ctx.beginPath();ctx.arc(X(b.x),Y(b.y),R*.75,0,7);ctx.stroke();ctx.restore()}
+   // the winger: running feet, falls on a foul, hurdles your slide if you went too early
+   const ph=tt*14,near=out==='early'&&Math.abs(ay-me.y)<1.6,sc=near?1.22:1;
+   ctx.save();ctx.translate(X(ax),Y(ay));if(fall){ctx.rotate(fall*1.3);ctx.translate(fall*R*.6,fall*R*.4)}ctx.scale(sc,sc);if(!fall)legs(0,0,ph);if(near){ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(R*.5,R*.9,R*1.1,R*.5,0,0,7);ctx.fill()}topMan(ctx,0,0,R,"#2E6BE0","");ctx.restore();
+   // you: standing, or sliding in feet first
+   if(sl){const a=sl.a,ex=Math.min(1,sl.t/.12);ctx.save();ctx.translate(X(me.x),Y(me.y));ctx.rotate(a-Math.PI/2);ctx.lineCap='round';ctx.strokeStyle='#F4F6F8';ctx.lineWidth=R*.42;
+    ctx.beginPath();ctx.moveTo(-R*.25,0);ctx.lineTo(-R*.35,R*1.75*ex);ctx.moveTo(R*.25,0);ctx.lineTo(R*.15,R*1.2*ex);ctx.stroke();ctx.fillStyle='#14171F';ctx.beginPath();ctx.ellipse(-R*.35,R*1.8*ex,R*.24,R*.32,0,0,7);ctx.ellipse(R*.15,R*1.25*ex,R*.22,R*.3,0,0,7);ctx.fill();
+    topMan(ctx,0,0,R,'#E0353B','');ctx.restore()}
+   else{legs(X(me.x),Y(me.y),0);topMan(ctx,X(me.x),Y(me.y),R,'#E0353B','5')}
+   if(bo){bo.x+=bo.vx*dt;bo.y+=bo.vy*dt;bo.vx*=1-dt*1.2;bo.vy*=1-dt*1.2;ballAt(ctx,X(bo.x),Y(bo.y),R*.5)}else if(!fall)ballAt(ctx,X(b.x),Y(b.y),R*.5);else ballAt(ctx,X(ax+.8),Y(ay+1.1),R*.5);
+   if(card){card+=dt;const x=W/2,y=TOP+50+Math.max(0,1-card*4)*-20;ctx.save();ctx.globalAlpha=Math.min(1,card*4);ctx.fillStyle='#FFD400';ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x-12,y,24,34,3);ctx.fill();ctx.stroke();ctx.restore()}
    pops=popText(ctx,pops,dt)});
-  if(PRACTICE_ON)window.__block={me,ball,gaps};
+  if(PRACTICE_ON)window.__slide={lead,L,me:()=>me,ball,tackle};
   api.after(next,500)}},
 jockey:{ic:'🚩',name:'Hold the Line',d:"Your back four against two strikers waiting to run in behind. Watch the midfielder on the ball: step up just before he plays the pass and the runners are caught offside. Too early and they check their runs; too late and they're through. 3 attacks.",best:'+5 / 10 / 15 pts · 1–6 XP',
  lv:{easy:'Long wind-up before the pass. Step up in the last second.',medium:'Shorter wind-up and the odd fake. Step up in the last 0.7 s.',hard:'Quick pass, fakes. Step up in the last 0.5 s.'},
@@ -836,38 +847,52 @@ jockey:{ic:'🚩',name:'Hold the Line',d:"Your back four against two strikers wa
    const ax=W-14,ay=Y(line);ctx.fillStyle='#111';ctx.beginPath();ctx.arc(ax,ay,6,0,7);ctx.fill();ctx.strokeStyle='#ddd';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(ax-(flag?2:10),ay-(flag?22:4));ctx.stroke();ctx.fillStyle=flag?'#FFC93C':'#E0353B';ctx.fillRect(ax-(flag?2:10)-8,ay-(flag?22:4)-6,8,6);
    pops=popText(ctx,pops,dt)});
   api.after(next,500)}},
-header:{ic:'🛡️',name:'Shield It Out',d:"The ball is rolling out for a goal kick and the striker is right behind you. Keep your body between him and the ball until it goes out: drag left and right (or use ← →) to stay in his way. Leave a gap and he'll nick it. 3 balls.",best:'+5 / 10 / 15 pts · 1–6 XP',
- lv:{easy:'He is slow to switch sides.',medium:'Quicker, with the odd dummy.',hard:'Fast, with dummies.'},
- run(api){const L={easy:{wa:80,fk:0,dur:3.4},medium:{wa:115,fk:.35,dur:3.8},hard:{wa:150,fk:.7,dur:4.2}}[api.lv],N=3,D2R=Math.PI/180;
-  const c=cvSetup(api,'<p class="sub" style="text-align:center;margin-top:10px">Drag left and right (or ← / →) to keep yourself between the striker and the ball until it goes out.</p>'),ctx=c.ctx,W=c.W,H=c.H;
-  const BOT=Math.round(H*.12),S=(H-BOT)/13,X=x=>W*.58+x*S,Y=y=>H-BOT-y*S,stand=crowdStrip(api.r,W,BOT);
-  const rnd=(a,b)=>a+api.r()*(b-a);
-  let T=0,k=0,wins=0,st='wait',t0=0,by=8,fy=0,fa=0,ft=0,fa_t=0,nt=0,fake=0,exp=0,tgtA=0,pops=[];const log=[];
-  const next=()=>{if(k>=N){api.finish({...fracR(api.lv,wins/N,10),txt:`${wins}/${N} shielded out`,html:rev(log)});return}
-   st='go';t0=T;by=8;fy=0;tgtA=0;fa=(api.r()<.5?-1:1)*rnd(20,40);fa_t=fa;nt=rnd(.4,.8);fake=0;exp=0;c.msg(`Ball ${k+1}: shield it!`);api.top(`Ball <b>${k+1}</b>/${N} · ${wins} out`)};
-  const end=(ok,why)=>{st='done';if(ok)wins++;log.push([`Ball ${k+1}: ${why}`,ok]);c.msg(why);pops.push({x:X(0),y:Y(by)-30,t:0,txt:ok?'Goal kick!':'Nicked!',bad:!ok});k++;api.after(next,1300)};
-  const aim=e=>{const p=c.pt(e);tgtA=Math.max(-85,Math.min(85,(p.x-X(0))/(W*.36)*85))};
-  c.cv.onpointerdown=e=>{e.preventDefault();aim(e);try{c.cv.setPointerCapture(e.pointerId)}catch(_){}};c.cv.onpointermove=e=>{if(e.buttons||e.pointerType!=='mouse')aim(e)};
-  api.key(e=>{if(e.key==='ArrowLeft'){e.preventDefault();tgtA=Math.max(-85,tgtA-14)}if(e.key==='ArrowRight'){e.preventDefault();tgtA=Math.min(85,tgtA+14)}});
-  c.loop(dt=>{T+=dt;const t=T-t0;
-   if(st==='go'){const u=Math.min(1,t/L.dur);by=8*(1-u*(2-u))+(u>=1?-(t-L.dur)*2:0);
-    fy+=Math.max(-230*dt,Math.min(230*dt,tgtA-fy));
-    // the striker goes for the side you are leaving open, sometimes with a dummy first
-    if(t>=nt){const side=fy>0?-1:1,goal=Math.max(-85,Math.min(85,fy+side*rnd(55,75)));if(api.r()<L.fk){fake=.28;fa_t=fa-side*25;ft=goal}else fa_t=goal;nt=t+rnd(.5,1.1)}
-    if(fake>0){fake-=dt;if(fake<=0)fa_t=ft}
-    fa+=Math.max(-L.wa*dt,Math.min(L.wa*dt,fa_t-fa));
-    if(Math.abs(fa-fy)>40)exp+=dt;else exp=Math.max(0,exp-dt*2);
-    if(exp>.3)end(false,'He got a toe to it');else if(by<=-.3)end(true,'Shielded it out for a goal kick 🛡️')}
-   // stands below, pitch, byline, six-yard box and the goal off to the left
-   stand(ctx,H-BOT,true);stripes(ctx,W,0,H-BOT,8);ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,Y(0));ctx.lineTo(W,Y(0));ctx.stroke();
-   ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(X(-3.3),Y(0));ctx.lineTo(X(-3.3),Y(5.5));ctx.lineTo(X(-22),Y(5.5));ctx.stroke();topGoal(ctx,X(-12.5),Y(0),3.66*S,Math.min(BOT*.7,1.4*S),true);
-   const bx=0,b={x:X(bx),y:Y(Math.max(-1,by))},R1=1.05*S,R2=2.1*S,R=Math.max(7,.48*S);
-   if(st==='go'&&Math.abs(fa-fy)>40){const m=(fa+fy)/2;ctx.fillStyle='rgba(239,68,68,.25)';ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.arc(b.x,b.y,R2*1.2,(fa-90)*D2R-.3,(fa-90)*D2R+.3);ctx.fill()}
-   ctx.strokeStyle='rgba(255,255,255,.15)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(b.x,b.y,R1,Math.PI,0);ctx.stroke();
-   const at=(a,r)=>({x:b.x+Math.sin(a*D2R)*r,y:b.y-Math.cos(a*D2R)*r}),me=at(fy,R1),him=at(fa,R2);
-   topMan(ctx,him.x,him.y,R,'#2E6BE0','9');ballAt(ctx,b.x,b.y,R*.5);topMan(ctx,me.x,me.y,R,'#E0353B','4');
-   if(st==='go'){ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(10,10,120,8);ctx.fillStyle=exp>.15?'#EF4444':'#FFC93C';ctx.fillRect(10,10,120*Math.min(1,exp/.3),8)}
+header:{ic:'🦶',name:'Poke It Away',d:"One on one at the edge of your box. The striker shifts the ball from foot to foot and throws in step-overs. When he pushes the ball out away from his body, poke it away on that side. Go while it's still at his feet, or bite on a step-over, and he's past you. 3 duels.",best:'+5 / 10 / 15 pts · 1–6 XP',
+ lv:{easy:'Slow, and the ball stays out longer. No step-overs. The loose ball glows.',medium:'Quicker, with a few step-overs.',hard:'Quick, the ball is only out for a moment and lots of step-overs.'},
+ run(api){const L={easy:{win:.65,gap:[.8,1.4],feint:0,sp:.85,adv:.5},medium:{win:.45,gap:[.6,1.2],feint:.35,sp:1.15,adv:.6},hard:{win:.32,gap:[.45,1],feint:.55,sp:1.45,adv:.7}}[api.lv],N=3;
+  const c=cvSetup(api,'<div style="display:flex;gap:10px;margin-top:10px"><button class="go" id="pkl" style="flex:1">◀ Poke left</button><button class="go" id="pkr" style="flex:1">Poke right ▶</button></div><p class="sub" style="text-align:center;margin-top:8px">Or tap that side of the pitch, or use the arrow keys.</p>'),ctx=c.ctx,W=c.W,H=c.H;
+  const TOP=Math.round(H*.1),S=Math.min(W/8,(H-TOP)/10.5),X=x=>W/2+x*S,Y=y=>TOP+y*S,stand=crowdStrip(api.r,W,TOP),R=Math.max(18,.72*S),rnd=(a,b)=>a+api.r()*(b-a);
+  let T=0,t=0,k=0,won=0,pushes=0,st="wait",ax=0,ay=0,bx=0,btx=0,act=null,na=0,me={x:0,y:8.4},pk=null,past=null,bo=null,lean=0,pops=[],out='';const log=[];
+  const next=()=>{if(k>=N){api.finish({...fracR(api.lv,won/N,10),txt:`${won}/${N} duels won`,html:rev(log)});return}
+   st='go';t=0;T=rnd(0,6);ay=3;bx=0;btx=0;act=null;pushes=0;na=rnd(.6,1.1);pk=null;past=null;bo=null;lean=0;out='';c.msg(`Duel ${k+1}: wait for him to show you the ball`);api.top(`Duel <b>${k+1}</b>/${N} · ${won} won`)};
+  const done=o=>{out=o;st='done';const ok=o==='won';if(ok)won++;
+   const why={won:'Poked away! Clean as a whistle 🦶',bite:'You bit on the step-over and he went the other way',wrong:'Wrong side: the ball was out on his other foot',early:'Too early: the ball was still at his feet',drive:'Too slow: he drove past you'}[o];
+   c.msg(why);log.push([`Duel ${k+1}: ${why}`,ok]);pops.push({x:X(ax+bx),y:Y(ay)-R*1.6,t:0,txt:ok?'Won it!':'Beaten',bad:!ok});
+   if(ok)bo={x:ax+bx,y:ay+.9,vx:Math.sign(bx)*rnd(5,7),vy:rnd(2,4)};else{const s=pk?-pk.s:(api.r()<.5?-1:1);past={s};act=null}
+   k++;api.after(next,1800)};
+  const poke=s=>{if(st!=='go')return;const ex=Math.abs(bx)>.8,o=ex&&Math.sign(bx)===s?'won':act&&act.k==='step'&&act.s===s?'bite':ex?'wrong':'early';
+   pk={t:0,s,o,to:o==="won"?{x:ax+bx,y:ay+.9}:{x:ax+s*1.1,y:ay+1}};st='poke'};
+  c.cv.onpointerdown=e=>{e.preventDefault();poke(c.pt(e).x<W/2?-1:1)};$('#pkl').onclick=()=>poke(-1);$('#pkr').onclick=()=>poke(1);
+  api.key(e=>{if(e.key==='ArrowLeft'||e.key==='a'){e.preventDefault();poke(-1)}if(e.key==='ArrowRight'||e.key==='d'){e.preventDefault();poke(1)}});
+  const boot=(x,y,r)=>{ctx.fillStyle='#14171F';ctx.beginPath();ctx.ellipse(x,y,r*.85,r,0,0,7);ctx.fill()};
+  const leg=(hx,hy,fx,fy,sock)=>{ctx.strokeStyle=sock;ctx.lineCap='round';ctx.lineWidth=R*.3;ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(fx,fy);ctx.stroke();boot(fx,fy,R*.22)};
+  c.loop(dt=>{T+=dt;
+   if(st==='go'||st==='poke'){t+=dt;ax=Math.sin(T*.9*L.sp)*1.1;if(st==='go')ay+=L.adv*dt;me.x+=(ax*.75-me.x)*Math.min(1,dt*3);
+    // what he does next: shift it, push it out (your chance) or a step-over (a trap)
+    if(!act&&t>=na){const r=pushes||t<2?api.r():L.feint,s=api.r()<.5?-1:1;act=r<L.feint?{k:'step',s,t:0,d:.42/L.sp+.1}:r<L.feint+(1-L.feint)*.62?(pushes++,{k:"push",s,t:0,d:.15+L.win+.18}):{k:'shift',s,t:0,d:.3}}
+    if(act){act.t+=dt;const u=Math.min(1,act.t/act.d);if(act.k==='push')btx=act.t<act.d-.18?act.s*1.15:0;if(act.k==='shift')btx=act.s*.3;
+     lean=act.k==='shift'?0:act.s*.28*Math.sin(Math.PI*u);if(act.t>=act.d){act=null;lean=0;na=t+rnd(...L.gap)}}
+    const v=9*L.sp*dt;bx+=Math.max(-v,Math.min(v,btx-bx));if(st==="go"&&ay>=me.y-2.2)done('drive')}
+   if(st==='poke'){pk.t+=dt;if(pk.t>=.16)done(pk.o)}
+   if(st==='done'){if(past){ax+=(me.x+past.s*1.9-ax)*Math.min(1,dt*5);ay+=6*dt;bx+=(past.s*.5-bx)*Math.min(1,dt*6)}if(pk)pk.t+=dt}
+   // stands, grass, the edge of your box behind you
+   stand(ctx,0);stripes(ctx,W,TOP,H,8);ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=2;const a5=Math.asin(5.5/9.15);
+   ctx.beginPath();ctx.moveTo(0,Y(9.7));ctx.lineTo(W,Y(9.7));ctx.stroke();ctx.beginPath();ctx.arc(X(0),Y(15.2),9.15*S,Math.PI+a5,2*Math.PI-a5);ctx.stroke();
+   const bxw=ax+bx,byw=ay+.9,ex=Math.abs(bx)>.8;
+   if(st==='go'&&api.lv==='easy'&&ex){ctx.save();ctx.strokeStyle='#3DBE6B';ctx.lineWidth=3;ctx.shadowColor='#3DBE6B';ctx.shadowBlur=14;ctx.beginPath();ctx.arc(X(bxw),Y(byw),R*.7,0,7);ctx.stroke();ctx.restore()}
+   // the striker, facing you: legs to the ball, leaning into his feints
+   const cx=ax+lean,hy=Y(ay)+R*.2,BLUE='#F4F6F8';let fl={x:cx-.34,y:ay+.66},fr={x:cx+.34,y:ay+.66};
+   if(Math.abs(bx)>.2){const f=bx<0?fl:fr;f.x=ax+bx*.62;f.y=ay+.72}
+   if(act&&act.k==='step'){const u=Math.min(1,act.t/act.d),f=act.s<0?fl:fr,th=Math.PI*u;f.x=bxw+act.s*.42*-Math.cos(th);f.y=byw-.1-.45*Math.sin(th)}
+   if(bo){bo.x+=bo.vx*dt;bo.y+=bo.vy*dt;bo.vx*=1-dt;bo.vy*=1-dt}
+   ballAt(ctx,X(bo?bo.x:bxw),Y(bo?bo.y:byw),R*.42);
+   leg(X(cx-.18),hy,X(fl.x),Y(fl.y),BLUE);leg(X(cx+.18),hy,X(fr.x),Y(fr.y),BLUE);topMan(ctx,X(cx),Y(ay),R,'#2E6BE0','');
+   // you, facing up the pitch: the poke foot shoots out to the side you picked
+   const mx=me.x+(pk?pk.s*.3*Math.min(1,pk.t/.1):0),my=me.y,mhy=Y(my)-R*.2,ext=pk?Math.min(1,pk.t/.12):0;
+   for(const s of[-1,1]){const pf=pk&&pk.s===s,tx=pf?me.x+(pk.to.x-me.x)*ext+s*.1*(1-ext):mx+s*.32,ty=pf?my-.62+(pk.to.y-my+.62)*ext:my-.66;leg(X(mx+s*.18),mhy,X(tx),Y(ty),'#F4F6F8')}
+   topMan(ctx,X(mx),Y(my),R,'#E0353B','4');
    pops=popText(ctx,pops,dt)});
+  if(PRACTICE_ON)window.__poke={poke,state:()=>({bx,act,st})};
   api.after(next,500)}},
 intercept:{ic:'🦵',name:'Clear Your Lines',d:"A cross is coming into your box. When the ball reaches your defender, swipe to clear it: away from goal and away from the strikers waiting for the second ball. A longer swipe clears it further. 3 crosses.",best:'+5 / 10 / 15 pts · 1–6 XP',
  lv:{easy:'Slow crosses, 3 strikers, plenty of time.',medium:'Quicker crosses, 4 strikers.',hard:'Whipped crosses, 5 strikers, a short window.'},
