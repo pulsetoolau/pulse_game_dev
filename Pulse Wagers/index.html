@@ -3,22 +3,72 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Nunito:wght@600;700;800;900&family=Archivo+Black&display=swap" rel="stylesheet">
 <title>Pulse Wagers</title>
-<link rel="stylesheet" href="../Pulse%20Play/shared/pulse.css">
 <link rel="stylesheet" href="../Pulse%20Play/shared/sport.css">
 <link rel="stylesheet" href="wagers.css">
 </head>
-<!-- Pulse Wagers: same look as Pulse Play. Left: fixtures · middle: the game and the wager panel · right: your Pulse Points and wager slip -->
+<!-- Pulse Wagers: put PULSE Points on the line against a friend or a random player.
+     Left: profile, perks and locker Â· middle: new wager and the game Â· right: challenges, my wagers, take a break -->
 <body data-section="wagers">
 <div class="top"><div class="bar"></div></div>
 <script src="../Pulse%20Play/shared/topnav.js"></script>
-<div class="wlay">
-  <aside class="zone zone-wag" id="wlist" aria-label="Fixtures"></aside>
-  <main id="wmain" aria-label="Game"></main>
-  <aside id="wslip" aria-label="Your wagers"></aside>
+
+<div class="wrap">
+  <div class="eyebrow" id="eyb">Pulse MemberPro</div>
+  <h1>Your Wagers, <span class="hn" id="hname">Player</span></h1>
+  <p class="sub">Put your PULSE Points on the line against a friend or a random player. Roll the dice, flip a coin, go head to head in a quiz duel or play a full game of chess.</p>
+
+  <div class="layout">
+    <aside class="side">
+      <div id="ppanel"></div>
+      <div class="panel" id="perks"></div>
+      <div class="panel">
+        <h3>Your locker</h3>
+        <p class="sub" style="margin:0 0 8px;font-size:13px">Cosmetics you can stake against friends. Achievement and rank-up items can never be wagered.</p>
+        <div class="inv" id="inv"></div>
+      </div>
+    </aside>
+
+    <main class="mainc">
+      <div class="panel" id="builder"></div>
+      <div class="panel" id="ptest" style="margin-top:16px">
+        <h3>Playtest controls</h3>
+        <p class="sub" style="margin:0">For testing only. These won't be in the live app.</p>
+        <div class="ptrow"><span class="lb">Account</span><div class="seg" id="seg"><button data-m="1">Member</button><button data-m="0">Free</button></div></div>
+        <div class="ptrow"><span class="lb">Rank</span><select class="rsel" id="rsel" aria-label="Rank for testing"></select></div>
+        <div class="ptrow"><span class="lb">Volts</span><div class="seg" id="vseg"><button data-v="0">Can't be wagered</button><button data-v="1">Can be wagered</button></div><span class="sub" style="margin:0;font-size:12.5px">Off by default: Volts are bought with real money. Needs legal sign-off.</span></div>
+        <div class="ptrow"><span class="lb">Time</span><button class="btn" id="hour">Skip 1 hour</button><button class="btn" id="newDay">Start a new day</button></div>
+        <div class="ptrow"><span class="lb">Wallet</span><button class="btn" id="add100">+100 points</button><button class="btn" id="incoming">Send me a friend challenge</button><button class="btn" id="wipe">Reset everything</button></div>
+        <div class="ptrow"><span class="lb">Break</span><button class="btn" id="endBreak">End break early</button></div>
+      </div>
+    </main>
+
+    <div class="slipcol">
+      <div class="panel" id="inbox"></div>
+      <div class="panel" id="mine">
+        <h3>My wagers</h3>
+        <div class="mode" id="wtabs" style="margin-bottom:10px"><button data-w="open" class="on">Open</button><button data-w="done">Settled</button></div>
+        <div class="wl" id="wl"></div>
+      </div>
+      <div class="panel">
+        <h3>Play it safe</h3>
+        <p class="sub" style="margin:0 0 10px;font-size:13.5px">Need a pause? Wagers locks for 24 hours. Open wagers still settle.</p>
+        <button class="btn" id="takeBreak" style="width:100%">Take a 24-hour break</button>
+      </div>
+    </div>
+  </div>
+  <p class="foot">Sample players and questions for testing. Opponents are simulated in this play-test. Wagers is for players 18 and over. PULSE Points can't be bought, have no cash value and can't be exchanged for money or prizes.</p>
 </div>
-<script src="fixtures.js"></script>
+
+<div class="modal" id="age" hidden><div class="mbox">
+  <div style="font-size:40px">🔞</div><h2>Are you 18 or over?</h2>
+  <p>Wagers lets you stake PULSE Points against other players, so it's only for players aged 18 and over.</p>
+  <button class="go" id="ageYes">Yes, I'm 18 or over</button><button class="go alt" id="ageNo">No</button>
+  <p id="ageMsg" style="display:none;color:#FFB4B4">Wagers isn't available to you. You can still play Pulse Play's daily mini-games.</p>
+</div></div>
+<div class="toast" id="toast" hidden></div>
+
 <script src="wagers.js"></script>
 </body>
 </html>

@@ -55,7 +55,7 @@ const PulseNav = (() => {
         ${item('dash', I.home, 'Dashboard', MAIN_SITE ? { href: MAIN_SITE } : { title: 'On the main PulseSport site' })}
         ${item('analysis', I.chart, 'Analysis', MAIN_SITE ? { href: MAIN_SITE + '#analysis' } : { title: 'On the main PulseSport site' })}
         ${item('play', I.pad, 'PLAY', { href: PLAY, caps: 1, menu: [['Daily mini-games', PLAY, 'Four puzzles, new every day'], ['Pulse Player training', PLAY + '#train', 'Build your player\'s stats']] })}
-        ${item('wagers', I.coins, 'Wagers', { href: WAGERS, menu: [['Matches', WAGERS, 'Pick a side with Pulse Points'], ['My wagers', WAGERS + '#mine', 'Open and settled wagers']] })}
+        ${item('wagers', I.coins, 'Wagers', { href: WAGERS, menu: [['New wager', WAGERS, 'Dice, coin flip, quiz duel or chess'], ['My wagers', WAGERS + '#mine', 'Open and settled wagers']] })}
         ${item('squads', I.squad, 'Squads', { soon: 1, title: 'Coming soon' })}
       </nav>
       <div class="pn-right">
