@@ -22,6 +22,16 @@ function cvSetup(api,extra=''){api.el.innerHTML=`<div class="cv"><canvas id="gc"
   o.loop=f=>{let lt=performance.now();const L=t=>{if(!api.alive)return;const dt=Math.min(.05,(t-lt)/1000);lt=t;f(dt,t);requestAnimationFrame(L)};requestAnimationFrame(L)};return o}
 function grass(ctx,W,H){for(let k=0;k<10;k++){ctx.fillStyle=k%2?'#237A3F':'#1F6B37';ctx.fillRect(0,k*H/10,W,H/10+1)}}
 function ballAt(ctx,x,y,r){ctx.fillStyle='#F4F6F8';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.strokeStyle='#111';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#111';ctx.beginPath();ctx.arc(x,y,r*.38,0,7);ctx.fill()}
+// A defender standing in a wall, seen from behind the ball: head at top, feet at feet, w wide.
+function wallMan(ctx,x,top,feet,w){const h=feet-top,r=w*.2;ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,feet,w*.45,w*.1,0,0,7);ctx.fill();
+ ctx.lineCap='round';ctx.strokeStyle='#E0353B';ctx.lineWidth=w*.17;ctx.beginPath();ctx.moveTo(x-w*.13,top+h*.66);ctx.lineTo(x-w*.15,feet-w*.06);ctx.moveTo(x+w*.13,top+h*.66);ctx.lineTo(x+w*.15,feet-w*.06);ctx.stroke();
+ ctx.fillStyle='#0D0F14';for(const d of[-1,1]){ctx.beginPath();ctx.ellipse(x+d*w*.16,feet-w*.03,w*.12,w*.07,0,0,7);ctx.fill()}
+ ctx.fillStyle='#F4F6F8';ctx.beginPath();ctx.roundRect(x-w*.3,top+h*.52,w*.6,h*.16,w*.05);ctx.fill();
+ ctx.fillStyle='#E0353B';ctx.beginPath();ctx.roundRect(x-w*.36,top+r*2.1,w*.72,h*.55-r*2.1+2,w*.12);ctx.fill();ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(x-w*.33,top+h*.36,w*.66,w*.16);
+ ctx.fillStyle='#C68B5E';ctx.beginPath();ctx.arc(x,top+r,r,0,7);ctx.fill();ctx.fillStyle='#2A1C14';ctx.beginPath();ctx.arc(x,top+r*.9,r*1.02,Math.PI*1.05,Math.PI*1.95);ctx.fill()}
+// A player seen from above: shoulders in the kit colour, head, optional shirt number underneath.
+function topMan(ctx,x,y,r,kit,num){ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x+2,y+3,r*1.1,r*.8,0,0,7);ctx.fill();ctx.fillStyle=kit;ctx.beginPath();ctx.ellipse(x,y,r*1.15,r*.72,0,0,7);ctx.fill();ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=1.5;ctx.stroke();
+ ctx.fillStyle='#2A1C14';ctx.beginPath();ctx.arc(x,y,r*.48,0,7);ctx.fill();if(num){ctx.fillStyle='#fff';ctx.font=`900 ${Math.round(r*.85)}px system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(num,x,y+r*1.35)}}
 // Shared penalty-box view: crowd, pitch, goal with net, and a goalkeeper (pose q: centre c, lean phi, dive e).
 function goalView(c,r){const ctx=c.ctx,W=c.W,H=c.H,KIT='#F2C230',gw=Math.min(W*.86,H*1.2),gh=gw/3,gx=(W-gw)/2,gy=Math.max(H*.2,64),gb=gy+gh,kh=gh*.74,pw=Math.max(5,gw*.016),hz=gb-gh*.32,
    sp={x:W/2,y:gb+(H-gb)*.7},R0=Math.max(9,W*.024),R1=Math.max(5,gw*.016),rr=Math.max(10,gw*.032),bt=gy+gh*.1,bb=gb-gh*.08,bl=gx+gw*.04,br=gx+gw*.96;
@@ -175,7 +185,7 @@ keepy:{ic:'⚽',name:'Keepy-Uppy',d:'Keep the ball off the grass. Tap on the bal
  lv:{easy:'Big ball, slow drop. Target 10 touches.',medium:'Normal ball. Target 12 touches.',hard:'Small ball, fast drop. Target 15 touches.'},
  run(api){api.el.innerHTML='<div class="cv"><canvas id="kc"></canvas><div class="cvmsg" id="km">Tap the ball to start</div></div><p class="sub" style="text-align:center;margin-top:10px">Tap on the ball, not the screen around it · tap the middle to keep it straight</p>';
   const cv=$('#kc'),ctx=cv.getContext('2d');let W=300,H=400;
-  const fit=()=>{const b=cv.getBoundingClientRect(),d=devicePixelRatio||1;W=b.width;H=b.height;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)};fit();
+  const fit=()=>{const b=cv.getBoundingClientRect(),d=devicePixelRatio||1;W=b.width;H=b.height;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)};fit();const V=goalView({ctx,W,H},api.r);
   const g={easy:1300,medium:1800,hard:2300}[api.lv],R={easy:36,medium:29,hard:23}[api.lv],hit={easy:2.1,medium:1.7,hard:1.45}[api.lv],target={easy:10,medium:12,hard:15}[api.lv];
   const b={x:W/2,y:H*.45,vx:0,vy:0,a:0};let started=false,over=false,n=0,lt=performance.now();const fx=[];
   cv.onpointerdown=e=>{if(over)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
@@ -184,8 +194,7 @@ keepy:{ic:'⚽',name:'Keepy-Uppy',d:'Keep the ball off the grass. Tap on the bal
   const loop=t=>{if(!api.alive)return;const dt=Math.min(.033,(t-lt)/1000);lt=t;
    if(started&&!over){b.vy+=g*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.vx*dt/R;if(b.x<R){b.x=R;b.vx=Math.abs(b.vx)*.8}if(b.x>W-R){b.x=W-R;b.vx=-Math.abs(b.vx)*.8}if(b.y<R){b.y=R;b.vy=Math.abs(b.vy)*.5}
     if(b.y>H-40-R){b.y=H-40-R;over=true;$('#km').textContent=`Dropped! ${n} touches`;api.after(()=>{const f=n/target;api.finish({...fracR(api.lv,f,10),txt:`${n} touches (target ${target})`})},900)}}
-   const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#16233A');sky.addColorStop(1,'#0E1522');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
-   for(let k=0;k<8;k++){ctx.fillStyle=k%2?'#237A3F':'#1F6B37';ctx.fillRect(k*W/8,H-40,W/8+1,40)}
+   V.scene();V.net();V.posts();
    const s=1-(H-40-b.y)/H;ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(b.x,H-34,R*(.4+.6*s),R*.22*(.4+.6*s),0,0,7);ctx.fill();
    ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.a);ctx.fillStyle='#F4F6F8';ctx.beginPath();ctx.arc(0,0,R,0,7);ctx.fill();ctx.fillStyle='#111';
    const pent=(cx,cy,rr)=>{ctx.beginPath();for(let k=0;k<5;k++){const an=k*1.2566-1.5708;ctx.lineTo(cx+rr*Math.cos(an),cy+rr*Math.sin(an))}ctx.fill()};
@@ -198,9 +207,9 @@ keepy:{ic:'⚽',name:'Keepy-Uppy',d:'Keep the ball off the grass. Tap on the bal
   api.top(`<b>0</b> / ${target}`);requestAnimationFrame(loop)}},
 freekick:{ic:'🎯',name:'Free Kick',d:'Pull back from the ball for power, move sideways to aim. Beat the wall and time it so the moving keeper is on the wrong side. 3 free kicks.',best:'+5 / 10 / 15 pts · 1–6 XP',
  lv:{easy:'2-man wall, slow keeper. Your landing spot is shown.',medium:'3-man wall, quicker keeper. No landing guide.',hard:'4-man wall, fast keeper with a big reach. No guide.'},
- run(api){const c=cvSetup(api,'<p class="sub" style="text-align:center;margin-top:10px">Drag down and away from the ball, then let go. Longer pull = more power and height.</p>'),ctx=c.ctx;
+ run(api){const c=cvSetup(api,'<p class="sub" style="text-align:center;margin-top:10px">Drag down and away from the ball, then let go. Longer pull = more power and height.</p>'),ctx=c.ctx,V=goalView(c,api.r);
   const nW={easy:2,medium:3,hard:4}[api.lv],kw={easy:.17,medium:.2,hard:.25}[api.lv],guide=api.lv==='easy';let k=0,goals=0,drag=null,fly=null,wallX=.5,keepX=.5,ph=0;const KS={easy:1.3,medium:2,hard:2.8}[api.lv];const log=[];
-  const GL=()=>{const w=c.W*.8,h=w*.36;return{x:(c.W-w)/2,y:c.H*.12,w,h}},B=()=>({x:c.W/2,y:c.H*.84});
+  const GL=()=>({x:V.gx,y:V.gy,w:V.gw,h:V.gh}),B=()=>V.sp;
   const aim=d=>{const p=Math.min(1.2,Math.hypot(d.x,Math.max(0,d.y))/(c.H*.42));return{fx:.5-d.x/(c.W*.5)*.95,h:p}};
   const wallHalf=()=>nW*.06;
   const judge=(fx,h)=>{if(h>1)return['Over the bar!',0];if(fx<0||fx>1)return['Wide of the post!',0];
@@ -210,15 +219,13 @@ freekick:{ic:'🎯',name:'Free Kick',d:'Pull back from the ball for power, move 
   c.cv.onpointerdown=e=>{if(fly)return;const p=c.pt(e);drag={sx:p.x,sy:p.y,x:0,y:0};c.cv.setPointerCapture(e.pointerId)};
   c.cv.onpointermove=e=>{if(!drag)return;const p=c.pt(e);drag.x=p.x-drag.sx;drag.y=p.y-drag.sy};
   c.cv.onpointerup=()=>{if(!drag||fly)return;const d=drag;drag=null;if(Math.hypot(d.x,d.y)<18)return;const a=aim(d);fly={s:performance.now(),...a}};
-  c.loop((dt,now)=>{const g=GL(),b=B();if(!fly||!fly.done)keepX=.5+.34*Math.sin(now/1000*KS+ph);grass(ctx,c.W,c.H);
-   ctx.fillStyle='rgba(255,255,255,.07)';for(let x=g.x;x<g.x+g.w;x+=10)ctx.fillRect(x,g.y,1,g.h);for(let y=g.y;y<g.y+g.h;y+=10)ctx.fillRect(g.x,y,g.w,1);
-   const kx=g.x+keepX*g.w;ctx.fillStyle='#FF4FD8';ctx.fillRect(kx-kw*g.w/2,g.y+g.h*.2,kw*g.w,g.h*.8);ctx.beginPath();ctx.arc(kx,g.y+g.h*.14,g.h*.09,0,7);ctx.fill();
-   ctx.strokeStyle='#EDEFF2';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(g.x,g.y+g.h);ctx.lineTo(g.x,g.y);ctx.lineTo(g.x+g.w,g.y);ctx.lineTo(g.x+g.w,g.y+g.h);ctx.stroke();
-   const wl=g.x+(wallX-wallHalf())*g.w,ww=wallHalf()*2*g.w;for(let i=0;i<nW;i++){const x=wl+ww*(i+.5)/nW;ctx.fillStyle='#E0353B';ctx.fillRect(x-ww/nW*.4,g.y+g.h*.55,ww/nW*.8,g.h*.45+8);ctx.fillStyle='#F6C9A0';ctx.beginPath();ctx.arc(x,g.y+g.h*.5,ww/nW*.28,0,7);ctx.fill()}
+  c.loop((dt,now)=>{const g=GL(),b=B();if(!fly||!fly.done)keepX=.5+.34*Math.sin(now/1000*KS+ph);V.scene();V.net();
+   V.posts();V.keeper({c:{x:g.x+keepX*g.w,y:V.gb-V.kh/2},phi:0,e:0});
+   const wl=g.x+(wallX-wallHalf())*g.w,ww=wallHalf()*2*g.w;const wt=V.gb-{easy:.45,medium:.48,hard:.52}[api.lv]*g.h,wf=V.gb+(V.sp.y-V.gb)*.32;for(let i=0;i<nW;i++)wallMan(ctx,wl+ww*(i+.5)/nW,wt,wf,ww/nW*.92);
    if(drag&&!fly){const a=aim(drag),tx=g.x+a.fx*g.w,ty=g.y+g.h-a.h*g.h;ctx.strokeStyle='#38D8FF';ctx.lineWidth=3;ctx.setLineDash([8,6]);ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x+(tx-b.x)*.35,b.y+(ty-b.y)*.35);ctx.stroke();ctx.setLineDash([]);
     ctx.fillStyle='#2E3036';ctx.fillRect(c.W-26,c.H*.55,12,c.H*.3);ctx.fillStyle=a.h>1?'#FF6B6B':'#C6F24E';const ph=Math.min(1,a.h/1.2)*c.H*.3;ctx.fillRect(c.W-26,c.H*.85-ph,12,ph);
     if(guide){ctx.strokeStyle='#FFC93C';ctx.lineWidth=2;ctx.beginPath();ctx.arc(tx,ty,9,0,7);ctx.stroke()}}
-   let bx=b.x,by=b.y,br=12;if(fly){const f=Math.min(1,(now-fly.s)/550),tx=g.x+fly.fx*g.w,ty=g.y+g.h-fly.h*g.h;bx=b.x+(tx-b.x)*f+Math.sin(f*Math.PI)*(fly.fx-.5)*-40;by=b.y+(ty-b.y)*f;br=12-5*f;
+   let bx=b.x,by=b.y,br=V.R0;if(fly){const f=Math.min(1,(now-fly.s)/550),tx=g.x+fly.fx*g.w,ty=g.y+g.h-fly.h*g.h;bx=b.x+(tx-b.x)*f+Math.sin(f*Math.PI)*(fly.fx-.5)*-40;by=b.y+(ty-b.y)*f;br=V.R0+(V.R1-V.R0)*f;
     if(f>=1&&!fly.done){fly.done=1;const [m,gl]=judge(fly.fx,fly.h);goals+=gl;log.push([`Free kick ${k+1}: ${m}`,gl>0]);c.msg(m);k++;api.top(`Kick <b>${Math.min(k+1,3)}</b>/3 · ${goals} goals`);
      api.after(()=>{if(k>=3)return api.finish({...fracR(api.lv,goals/3,10),txt:`${goals}/3 free kicks scored`,html:rev(log)});setup()},1300)}}
    ballAt(ctx,bx,by,br)});
@@ -231,6 +238,10 @@ weighted:{ic:'🎱',name:'Weighted Ball',d:'Pull back to set the power, then add
    <p class="sub" id="whelp" style="text-align:center;margin-top:10px">1. Drag back from the ball and let go to set direction and power. 2. Set the curve. 3. Kick. Hit the inner ring for full marks.</p>`),ctx=c.ctx;
   const nD={easy:0,medium:1,hard:2}[api.lv],SHOW={easy:1,medium:.5,hard:0}[api.lv],WMAX=2.4,STEP=1/120;
   let k=0,score=0,drag=null,b,t,defs=[],phase='aim',shot=null,done=false;const log=[];
+  const band=Math.round(c.H*.08),crowd=[];for(let i=0;i<170;i++)crowd.push([api.r()*c.W,3+api.r()*(band-16),['#3A4A66','#5B6B8A','#7A2E3B','#2E5B7A','#8A8F99','#4C3A66'][ri(6,api.r)]]);
+  const pitch=()=>{const W=c.W,H=c.H;ctx.fillStyle='#0E1626';ctx.fillRect(0,0,W,band);for(const[x,y,col]of crowd){ctx.fillStyle=col;ctx.fillRect(x,y,3,3)}ctx.fillStyle='#0F2C63';ctx.fillRect(0,band-10,W,10);ctx.fillStyle='rgba(56,216,255,.5)';for(let x=10;x<W;x+=96)ctx.fillRect(x,band-7,60,4);
+   for(let i=0;i<10;i++){const y=band+(H-band)*i/10;ctx.fillStyle=i%2?'#23803F':'#1D7036';ctx.fillRect(0,y,W,(H-band)/10+1)}
+   const y0=band+2,bh=H*.24,ar=H*.09;ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,y0);ctx.lineTo(W,y0);ctx.rect(W*.18,y0,W*.64,bh);ctx.rect(W*.36,y0,W*.28,H*.09);ctx.moveTo(W*.5+ar,y0+bh);ctx.arc(W*.5,y0+bh,ar,0,Math.PI);ctx.stroke()};
   const A=()=>c.H*1.1,VMAX=()=>Math.sqrt(2*A()*c.H*1.05);
   // one physics step: rolling friction, curve turns the ball's direction at a steady rate, the side walls bounce
   const step=(s,dt)=>{const sp=Math.hypot(s.vx,s.vy),ns=Math.max(0,sp-A()*dt);if(ns<=0){s.vx=s.vy=0;return false}
@@ -260,9 +271,9 @@ weighted:{ic:'🎱',name:'Weighted Ball',d:'Pull back to set the power, then add
   api.key(e=>{if(phase!=='curve')return;const r=$('#wcr');if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();r.value=+r.value+(e.key==='ArrowLeft'?-5:5);cvTxt()}if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#wgo').click()}});
   const bar=pw=>{ctx.fillStyle='#2E3036';ctx.fillRect(14,c.H*.55,12,c.H*.3);ctx.fillStyle='#C6F24E';ctx.fillRect(14,c.H*.85-pw*c.H*.3,12,pw*c.H*.3)};
   const path=pts=>{if(!SHOW||!pts||pts.length<2)return;const n=Math.max(2,Math.round(pts.length*SHOW));ctx.strokeStyle='#FFC93C';ctx.lineWidth=2;ctx.setLineDash([6,6]);ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);for(let i=1;i<n;i++)ctx.lineTo(pts[i].x,pts[i].y);ctx.stroke();ctx.setLineDash([])};
-  c.loop(dt=>{grass(ctx,c.W,c.H);const R=c.H;
+  c.loop(dt=>{pitch();const R=c.H;
    [[.17,'rgba(198,242,78,.12)'],[.1,'rgba(198,242,78,.2)'],[.05,'rgba(198,242,78,.35)']].forEach(([r,col])=>{ctx.fillStyle=col;ctx.beginPath();ctx.arc(t.x,t.y,R*r,0,7);ctx.fill()});
-   dotP(ctx,t.x,t.y,13,'#38D8FF','9');defs.forEach(d=>dotP(ctx,d.x,d.y,13,'#E0353B',''));
+   topMan(ctx,t.x,t.y,13,'#2E7BD6','9');defs.forEach(d=>topMan(ctx,d.x,d.y,13,'#E0353B',''));
    if(drag){const L=Math.hypot(drag.x,drag.y);if(L>4){const pw=Math.min(1,L/(c.H*.45));ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x+drag.x*.6,b.y+drag.y*.6);ctx.stroke();
      path(simulate(launch(Math.atan2(-drag.y,-drag.x),pw,0),true).pts);bar(pw)}}
    if(phase==='curve'&&shot){path(simulate(launch(shot.ang,shot.pw,+$('#wcr').value/100),true).pts);bar(shot.pw);
