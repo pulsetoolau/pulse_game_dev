@@ -147,22 +147,26 @@ pen:{ic:'🦶',name:'Penalty Kick',d:'Beat the keeper from the spot. Tap to stop
    if(u<L.read)g={x:tp.x+(r()-.5)*gw*.08,y:tp.y+(r()-.5)*gh*.2};
    else if(u<L.read+.12)g={x:c0.x+(r()-.5)*gw*.1,y:gb-kh*(.6+r()*.4)};
    else{const s=tp.x<W/2?1:-1;g={x:W/2+s*gw*(.15+r()*.3),y:gb-r()*gh*.9}}
-   const vx=g.x-c0.x,vy=g.y-c0.y,d=Math.hypot(vx,vy)||1,ux=vx/d,uy=vy/d,m=Math.min(Math.max(0,d-kh*.55),L.reach*gw);
+   return toPlan(g,c0)};
+  // Cucchiaio (secret: triple-tap when setting the power): a slow chip; the keeper has to commit early, so he usually dives out of the way.
+  const chipPlan=(c0,r)=>{if(r()<{easy:.12,medium:.18,hard:.25}[api.lv])return toPlan({x:c0.x,y:gb-kh*.75},c0);const s=r()<.5?-1:1;return toPlan({x:W/2+s*gw*(.18+r()*.25),y:gb-r()*gh*.8},c0)};
+  const toPlan=(g,c0)=>{const vx=g.x-c0.x,vy=g.y-c0.y,d=Math.hypot(vx,vy)||1,ux=vx/d,uy=vy/d,m=Math.min(Math.max(0,d-kh*.55),L.reach*gw);
    const phi=Math.max(-1.45,Math.min(1.45,Math.atan2(ux,-uy)));return{c0,cd:{x:c0.x+ux*m,y:Math.max(c0.y-kh*.12,Math.min(c0.y+uy*m,gb-rr*1.1))},phi:Math.abs(ux)<.25?phi*.4:phi}};
   const judge=(tp,P)=>{const X=tp.x-gx,Y=tp.y-gy,hw=pw/2+R1*.5;
    if(((Math.abs(X)<=hw||Math.abs(X-gw)<=hw)&&Y>=-hw&&Y<=gh)||(Math.abs(Y)<=hw&&X>=-hw&&X<=gw+hw))return'wood';
    if(X<0||X>gw)return'wide';if(Y<0)return'over';
    return dseg(tp,seg(pose(P,FLY)))<=rr+R1?'save':'goal'};
-  const shoot=()=>{const p=meter(T-t0),K=kick(ax,p);FLY=K.fly;const P=plan(K.tp,idle().c,api.r);ks={tp:K.tp,P,out:judge(K.tp,P),t:0,p,q:K.q};st='fly';c.msg('')};
+  const shoot=(p,chip)=>{const K=chip?{tp:{x:gx+ax*gw,y:gy+gh*.42},fly:1.15,q:'chip'}:kick(ax,p);FLY=K.fly;const P=chip?chipPlan(idle().c,api.r):plan(K.tp,idle().c,api.r);ks={tp:K.tp,P,out:judge(K.tp,P),t:0,p,q:K.q,chip};st='fly';c.msg(chip?'Cucchiaio! 🥄':'')};
   const MSG={goal:'GOAL! ⚽',save:'Saved! 🧤',wood:'Woodwork! Off the post',wide:'Wide!',over:'Over the bar!'};
   const settle=()=>{ks.done=1;const g=ks.out==='goal',X=(ks.tp.x-gx)/gw,Y=(ks.tp.y-gy)/gh;let m=MSG[ks.out];
    if(g&&Y<.3&&(X<.15||X>.85))m='TOP BINS! ⚽';if(ks.out==='wood'&&Math.abs(ks.tp.y-gy)<=pw)m='Woodwork! Off the bar';if(ks.out==='save'&&ks.q==='weak')m='Saved! Not enough on it 🧤';
-   if(g)goals++;res.push(g);log.push([`Penalty ${k+1}: ${m}`,g]);c.msg(m);top();
+   if(ks.chip)m=g?'CUCCHIAIO! What a chip! 🥄⚽':ks.out==='save'?'Saved! The keeper stayed up for the chip 🧤':m;if(g)goals++;res.push(g);log.push([`Penalty ${k+1}: ${m}`,g]);c.msg(m);top();
    api.after(()=>{k++;if(k>=N)return api.finish({...fracR(api.lv,goals/N,10),txt:`${goals}/${N} penalties scored`,html:rev(log)});ks=null;st='x';t0=T;bias=(api.r()-.5)*gw*.07;c.msg(`Penalty ${k+1}/${N}: tap to pick your line`);top()},1500)};
-  const tap=()=>{if(st==='x'){ax=sweep(T-t0);st='p';t0=T;c.msg('Tap to set the power')}else if(st==='p')shoot()};
+  let tn=0,tp0=0;
+  const tap=()=>{if(st==='x'){ax=sweep(T-t0);st='p';t0=T;c.msg('Tap to set the power')}else if(st==='p'){tp0=meter(T-t0);tn=1;st='p2';api.after(()=>{if(st==='p2')shoot(tp0,false)},320)}else if(st==='p2'){if(++tn>=3)shoot(tp0,true)}};
   c.cv.onpointerdown=e=>{e.preventDefault();tap()};api.key(e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();tap()}});
   const ballPos=()=>{const{tp,t,out,P}=ks;
-   if(t<=FLY){const s=t/FLY;return{x:sp.x+(tp.x-sp.x)*s,y:sp.y+(tp.y-sp.y)*s-Math.sin(Math.PI*s)*H*.03,r:R0+(R1-R0)*Math.pow(s,.7)}}
+   if(t<=FLY){const s=t/FLY;return{x:sp.x+(tp.x-sp.x)*s,y:sp.y+(tp.y-sp.y)*s-Math.sin(Math.PI*s)*H*(ks.chip?.2:.03),r:R0+(R1-R0)*Math.pow(s,.7)}}
    const u=Math.min(1,(t-FLY)/.7);
    if(out==='goal'){const v={x:W/2+(tp.x-W/2)*.9,y:bt+(tp.y-gy)*((bb-bt)/gh)},e=Math.min(1,u*3),f=Math.max(0,Math.min(1,(u-.33)/.5)),y=tp.y+(v.y-tp.y)*e;return{x:tp.x+(v.x-tp.x)*e,y:y+(bb-R1-y)*f*f,r:R1*.85}}
    if(out==='wide'||out==='over')return{x:tp.x+(tp.x-sp.x)*u*.3,y:tp.y+(tp.y-sp.y)*u*.3,r:R1*(1-u*.4)};
@@ -174,11 +178,11 @@ pen:{ic:'🦶',name:'Penalty Kick',d:'Beat the keeper from the spot. Tap to stop
    posts();keeper(q);
    if(!behind&&!(ks&&ks.t>FLY+.7&&(ks.out==='wide'||ks.out==='over'))){ctx.fillStyle='rgba(0,0,0,.3)';if(!ks||ks.t<FLY){const s=ks?ks.t/FLY:0;ctx.beginPath();ctx.ellipse(b.x,sp.y+(gb-sp.y)*s+b.r*.8,b.r*.9,b.r*.3,0,0,7);ctx.fill()}ballAt(ctx,b.x,b.y,b.r)}
    if(ks&&ks.t<.35){const u=ks.t/.35;ctx.strokeStyle=`rgba(255,210,60,${1-u})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(sp.x,sp.y,R0*(1.3+u*2.5),0,7);for(let i=0;i<8;i++){const a=i*Math.PI/4;ctx.moveTo(sp.x+Math.cos(a)*R0*(1.6+u*2),sp.y+Math.sin(a)*R0*(1.6+u*2));ctx.lineTo(sp.x+Math.cos(a)*R0*(2.4+u*3),sp.y+Math.sin(a)*R0*(2.4+u*3))}ctx.stroke()}
-   if(st==='p')bar(meter(T-t0));else if(ks&&ks.t<1.2)bar(ks.p);
-   if(st==='x'||st==='p'){const a=st==='x'?sweep(T-t0):ax,x=gx+a*gw;ctx.strokeStyle=st==='x'?'rgba(56,216,255,.9)':'#38D8FF';ctx.lineWidth=st==='x'?3:4;ctx.setLineDash(st==='x'?[8,6]:[]);ctx.beginPath();ctx.moveTo(x,gy-gh*.18);ctx.lineTo(x,gb);ctx.stroke();ctx.setLineDash([]);
+   if(st==='p')bar(meter(T-t0));else if(st==='p2')bar(tp0);else if(ks&&ks.t<1.2&&!ks.chip)bar(ks.p);
+   if(st==='x'||st==='p'||st==='p2'){const a=st==='x'?sweep(T-t0):ax,x=gx+a*gw;ctx.strokeStyle=st==='x'?'rgba(56,216,255,.9)':'#38D8FF';ctx.lineWidth=st==='x'?3:4;ctx.setLineDash(st==='x'?[8,6]:[]);ctx.beginPath();ctx.moveTo(x,gy-gh*.18);ctx.lineTo(x,gb);ctx.stroke();ctx.setLineDash([]);
     ctx.fillStyle='#38D8FF';ctx.beginPath();ctx.moveTo(x-8,gy-gh*.18-10);ctx.lineTo(x+8,gy-gh*.18-10);ctx.lineTo(x,gy-gh*.18);ctx.fill()}
    for(let i=0;i<N;i++){const x=W/2+(i-(N-1)/2)*22,y=H-16;ctx.beginPath();ctx.arc(x,y,7,0,7);if(i<res.length){ctx.fillStyle=res[i]?'#3DBE6B':'#E0353B';ctx.fill()}else{ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2;ctx.stroke()}}});
-  if(PRACTICE_ON)window.__pen={sim:(nx,ny,n=2000,ms=45)=>{const o={goal:0,save:0,wood:0,wide:0,over:0},T0=T,b0=bias,F0=FLY;for(let i=0;i<n;i++){T=Math.random()*1000;bias=(Math.random()-.5)*gw*.07;const gs=()=>Math.sqrt(-2*Math.log(Math.random()||1e-9))*Math.cos(2*Math.PI*Math.random())*ms/1000,tx=Math.acos(1-2*(nx+.08)/1.16)/(2*Math.PI*L.sx),tp0=Math.acos(1-2*(1-ny)*BAR)/(2*Math.PI*L.ps),K=kick(sweep(tx+gs()),meter(tp0+gs()));FLY=K.fly;o[judge(K.tp,plan(K.tp,idle().c,Math.random))]++}T=T0;bias=b0;FLY=F0;for(const x in o)o[x]=Math.round(o[x]/n*100);return o}};
+  if(PRACTICE_ON)window.__pen={sim:(nx,ny,n=2000,ms=45)=>{const o={goal:0,save:0,wood:0,wide:0,over:0},T0=T,b0=bias,F0=FLY;for(let i=0;i<n;i++){T=Math.random()*1000;bias=(Math.random()-.5)*gw*.07;const gs=()=>Math.sqrt(-2*Math.log(Math.random()||1e-9))*Math.cos(2*Math.PI*Math.random())*ms/1000,tx=Math.acos(1-2*(nx+.08)/1.16)/(2*Math.PI*L.sx),tp0=Math.acos(1-2*(1-ny)*BAR)/(2*Math.PI*L.ps),K=kick(sweep(tx+gs()),meter(tp0+gs()));FLY=K.fly;o[judge(K.tp,plan(K.tp,idle().c,Math.random))]++}T=T0;bias=b0;FLY=F0;for(const x in o)o[x]=Math.round(o[x]/n*100);return o},chip:(a,n=3000)=>{const o={goal:0,save:0,wood:0,wide:0,over:0},F0=FLY;FLY=1.15;for(let i=0;i<n;i++){const tp={x:gx+a*gw,y:gy+gh*.42};o[judge(tp,chipPlan(idle().c,Math.random))]++}FLY=F0;for(const x in o)o[x]=Math.round(o[x]/n*100);return o}};
   t0=T;c.msg(`Penalty 1/${N}: tap to pick your line`);top()}}
 ,
 keepy:{ic:'🦆',name:'Duck Shot',d:'Ducks glide across on three rails. Pull back on the ball like a slingshot, aim and let go. Front row 1 point, middle 2, back row 3, golden duck 5. Score as many points as you can in 15 seconds.',best:'+5 / 10 / 15 pts · 1–6 XP',
@@ -234,21 +238,25 @@ keepy:{ic:'🦆',name:'Duck Shot',d:'Ducks glide across on three rails. Pull bac
    for(const p of pops){p.t+=dt;ctx.globalAlpha=Math.max(0,1-p.t/.8);ctx.fillStyle=p.gold?'#FFC93C':'#fff';ctx.font='900 20px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.txt,p.x,p.y-p.t*40);ctx.globalAlpha=1}pops=pops.filter(p=>p.t<.8);
    const f=Math.max(0,Math.min(1,left/TIME));ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(0,0,W,5);ctx.fillStyle=f>.33?'#38D8FF':'#FF4040';ctx.fillRect(0,0,W*f,5);top()});
   c.msg('Pull back on the ball and let go');top()}},
-freekick:{ic:'🎯',name:'Free Kick',d:'Bend it over the wall. Aim, put spin on the ball (curl it, dip it or lift it), then hold Shoot and let go to set the power. More power means higher and faster. Too little hits the wall, too much flies over. 3 free kicks.',best:'+5 / 10 / 15 pts · 1–6 XP',
+freekick:{ic:'🎯',name:'Free Kick',d:'Bend it over the wall. Aim, put spin on the ball (curl it, dip it or lift it), then hold Shoot and let go to set the power. More power means higher and faster: about half power from 18 m, nearly full from 24 m. Too little hits the wall, too much flies over. Spin is strongest at the edges of the ball; hit it dead centre for a knuckleball that wobbles. 3 free kicks.',best:'+5 / 10 / 15 pts · 1–6 XP',
  lv:{easy:'18 m out, 3-man wall that stays down, slow keeper. Your flight path is shown.',medium:'21 m out, 4-man wall that jumps, sharper keeper. The start of the flight path is shown.',hard:'24 m out, 5-man wall that jumps high, quick keeper. No flight path.'},
  run(api){const c=cvSetup(api,`<div class="fkc"><div class="fkpad"><span class="fkt">Dip</span><span class="fkb">Lift</span><span class="fkl">◀</span><span class="fkr">▶</span><div class="fkball" id="fkball"><i id="fkdot"></i></div></div><div class="fkr2"><div class="fkspin" id="fkspin">No spin</div><button class="go" id="fkgo">Hold to shoot</button></div></div><p class="sub" style="text-align:center;margin-top:10px">Drag on the pitch (or ← →) to aim · drag the red dot on the ball: sideways curls it, up makes it dip, down lifts it · hold Shoot and let go for power (Space: press to start, press again to shoot)</p>`),ctx=c.ctx,W=c.W,H=c.H;
-  const LV={easy:{D:18,n:3,hw:1.8,del:.45,vk:3.2,path:1},medium:{D:21,n:4,hw:1.95,del:.26,vk:4.2,path:.4},hard:{D:24,n:5,hw:2.08,del:.2,vk:4.8,path:0}}[api.lv];
+  const LV={easy:{D:18,n:3,hw:1.8,del:.45,vk:3.2,path:1,pk:1.1},medium:{D:21,n:4,hw:1.95,del:.26,vk:4.2,path:.4,pk:.86},hard:{D:24,n:5,hw:2.08,del:.2,vk:4.8,path:0,pk:.72}}[api.lv];
   const D=LV.D,WZ=9.15,BR=.11,G=9.81,KD=.011,KC=.3,KS=.1,PW=1/240,N=3,CH=2,BACK=12;
   let k=0,goals=0,st='aim',bx=0,ax=0,cu=0,dp=0,hold=null,T=0,shot=null,wl=0,wr=0,men=[],kx0=0,side=1,cam,fwd,rgt,F=1,HY=0,V=null,sg=1;const log=[],res=[];
   const top=()=>api.top(`Free kick <b>${Math.min(k+1,N)}</b>/${N} · ${goals} scored`);
   const proj=(x,y,z)=>{const dx=x-cam.x,dz=z-cam.z,zc=Math.max(.5,dx*fwd.x+dz*fwd.z),xc=dx*rgt.x+dz*rgt.z;return{x:W/2+F*xc/zc,y:HY-F*(y-CH)/zc,s:F/zc}};
   // Ball flight: gravity, air drag, curl (sideways Magnus) and dip/lift (vertical Magnus). Power sets launch angle and speed.
-  const launch=p=>({th:(5+23*p)*Math.PI/180,v:18+12*p});
+  // pk scales the meter to the distance: about half power from 18 m, nearly full from 24 m
+  const launch=p=>{const e=p*LV.pk;return{th:(5+23*e)*Math.PI/180,v:18+12*e}};
+  // spin barely matters near the centre of the ball and is strongest at the edge; dead centre is a knuckleball
+  const eff=(v,m)=>Math.sign(v)*Math.pow(Math.abs(v),1.7)*m,isKnuckle=()=>Math.abs(cu)<.12&&Math.abs(dp)<.12;
   const react=(tw,un)=>un?tw+LV.del:.1+LV.del*.5;
   const saveCheck=(x,y,t,tw,un)=>{const tr=react(tw,un),trav=Math.min(2.3,LV.vk*Math.max(0,t-tr));return Math.hypot(x-kx0,y-1)-trav<=.9};
-  const sim=(ax,cu,dp,p,keep)=>{const L=launch(p),hx=ax-bx,hl=Math.hypot(hx,D);let x=bx,y=BR,z=0,vx=L.v*Math.cos(L.th)*hx/hl,vz=L.v*Math.cos(L.th)*D/hl,vy=L.v*Math.sin(L.th),t=0,tw=-1,un=false,out=null,cx=0,cy=0;const pts=keep?[{x,y,z,t}]:null;
+  const sim=(ax,cu,dp,p,keep,kn)=>{const L=launch(p),ce=eff(cu,1.4),de=eff(dp,1.7),hx=ax-bx,hl=Math.hypot(hx,D);let x=bx,y=BR,z=0,vx=L.v*Math.cos(L.th)*hx/hl,vz=L.v*Math.cos(L.th)*D/hl,vy=L.v*Math.sin(L.th),t=0,tw=-1,un=false,out=null,cx=0,cy=0;const pts=keep?[{x,y,z,t}]:null;
    for(let i=0;i<3000;i++){const s=Math.hypot(vx,vy,vz),vh=Math.hypot(vx,vz)||1,pz=z;
-    vx+=(-KD*s*vx+cu*KC*s*vz/vh)*PW;vy+=(-G-KD*s*vy-dp*KS*s)*PW;vz+=(-KD*s*vz-cu*KC*s*vx/vh)*PW;x+=vx*PW;y+=vy*PW;z+=vz*PW;t+=PW;
+    const kx=kn?kn.a*Math.sin(kn.w1*t+kn.p1):0,ky=kn?kn.a*.8*Math.sin(kn.w2*t+kn.p2):0;
+    vx+=(-KD*s*vx+ce*KC*s*vz/vh+kx)*PW;vy+=(-G-KD*s*vy-de*KS*s+ky)*PW;vz+=(-KD*s*vz-ce*KC*s*vx/vh)*PW;x+=vx*PW;y+=vy*PW;z+=vz*PW;t+=PW;
     if(y<BR){y=BR;vy=Math.abs(vy)*.45;vx*=.85;vz*=.85}
     if(keep&&i%3===0)pts.push({x,y,z,t});
     if(pz<WZ&&z>=WZ){tw=t;un=x>wl-.3&&x<wr+.3&&y>LV.hw-.2;if(x>wl-BR&&x<wr+BR&&y<LV.hw+BR){out='wall';cx=x;cy=y;break}}
@@ -259,7 +267,7 @@ freekick:{ic:'🎯',name:'Free Kick',d:'Bend it over the wall. Aim, put spin on 
   const solvable=()=>{for(let a=-3.4;a<=3.4;a+=.4)for(const q of[-1,-.5,0,.5,1])for(const d of[-.4,0,.4,.8])for(let p=.3;p<=1;p+=.04)if(sim(a,q,d,p).out==='goal')return true;return false};
   const setup=()=>{for(let tries=0;tries<25;tries++){bx=(api.r()-.5)*8;side=Math.abs(bx)<.6?(api.r()<.5?-1:1):Math.sign(bx);
     const xe=bx+(side*3.91-bx)*WZ/D;men=[];for(let i=0;i<LV.n;i++)men.push(xe-side*(.25+i*.5));wl=Math.min(...men)-.25;wr=Math.max(...men)+.25;
-    const inner=side>0?wl:wr,xin=bx+(inner-bx)*D/WZ;kx0=Math.max(-2.5,Math.min(2.5,(xin-side*3.66)/2+side*.4));if(solvable())break}
+    const inner=side>0?wl:wr,xin=bx+(inner-bx)*D/WZ;kx0=Math.max(-1.8,Math.min(1.8,(xin-side*3.66)*.25+side*.2));if(solvable())break}
    const u={x:bx,z:-D},ul=Math.hypot(u.x,u.z);cam={x:bx+u.x/ul*BACK,y:CH,z:u.z/ul*BACK};const fl=Math.hypot(-cam.x,D-cam.z);fwd={x:-cam.x/fl,z:(D-cam.z)/fl};rgt={x:fwd.z,z:-fwd.x};
    F=Math.min(.62*W,.9*H)*fl/7.32;HY=0;const zb=proj(bx,BR,0);HY=.85*H-(zb.y-HY);sg=F/fl;
    const L=proj(-3.66,2.44,D),R=proj(3.66,2.44,D);V=goalView(c,api.r,{gx:L.x,gy:(L.y+R.y)/2,gw:R.x-L.x,sp:proj(bx,0,0),noSpot:1,noLines:1});
@@ -267,7 +275,7 @@ freekick:{ic:'🎯',name:'Free Kick',d:'Bend it over the wall. Aim, put spin on 
    st='aim';shot=null;hold=null;ui();c.msg(`Free kick ${k+1}/${N}: aim, set the spin, then hold Shoot`);top()};
   const ui=()=>{const b=$('#fkgo');if(b){b.disabled=st!=='aim'&&st!=='hold';b.textContent=st==='hold'?'Let go to shoot':'Hold to shoot'}};
   const power=()=>hold?Math.min(1,(T-hold)/1.1):0;
-  const fire=()=>{if(st!=='hold')return;const p=power();const s=sim(ax,cu,dp,p,true);shot={...s,p,t0:T,done:false};st='fly';hold=null;ui();c.msg('')};
+  const fire=()=>{if(st!=='hold')return;const p=power(),kn=isKnuckle()?{a:5+api.r()*2.5,w1:8+api.r()*6,w2:9+api.r()*6,p1:api.r()*6.28,p2:api.r()*6.28}:null;const s=sim(ax,cu,dp,p,true,kn);shot={...s,p,t0:T,done:false};st='fly';hold=null;ui();c.msg(kn?'Knuckleball!':'')};
   const startHold=()=>{if(st!=='aim')return;st='hold';hold=T;ui()};
   const MSG={goal:'GOAL! ⚽',save:'Saved by the keeper 🧤',wall:'Hits the wall!',wood:'Off the woodwork!',wide:'Wide!',over:'Over the bar!',short:'Not enough on it!'};
   const settle=()=>{shot.done=true;const g=shot.out==='goal';let m=MSG[shot.out];if(g&&shot.cy>1.7&&Math.abs(shot.cx)>2.6)m='TOP BINS! What a free kick! ⚽';else if(g&&Math.abs(shot.cx)>2.9)m='Into the corner! ⚽';
@@ -278,7 +286,7 @@ freekick:{ic:'🎯',name:'Free Kick',d:'Bend it over the wall. Aim, put spin on 
   gb.onpointerdown=e=>{e.preventDefault();try{gb.setPointerCapture(e.pointerId)}catch(_){}startHold()};gb.onpointerup=gb.onpointercancel=()=>fire();
   const spinAt=e=>{const r=pad.getBoundingClientRect(),rad=r.width/2;let dx=(e.clientX-r.left-rad)/rad,dy=(e.clientY-r.top-rad)/rad;const l=Math.hypot(dx,dy);if(l>.8){dx*=.8/l;dy*=.8/l}
    cu=Math.round(dx/.8*20)/20;dp=Math.round(-dy/.8*20)/20;dot.style.left=(50+dx*50)+'%';dot.style.top=(50+dy*50)+'%';
-   const parts=[];if(cu)parts.push(`Curl ${Math.round(Math.abs(cu)*100)}% ${cu<0?'left':'right'}`);if(dp)parts.push(`${dp>0?'Dip':'Lift'} ${Math.round(Math.abs(dp)*100)}%`);$('#fkspin').textContent=parts.join(' · ')||'No spin'};
+   const parts=[];if(cu)parts.push(`Curl ${Math.round(Math.abs(cu)*100)}% ${cu<0?'left':'right'}`);if(dp)parts.push(`${dp>0?'Dip':'Lift'} ${Math.round(Math.abs(dp)*100)}%`);$('#fkspin').textContent=isKnuckle()?'Knuckleball: no spin, it wobbles':parts.join(' · ')};
   let padOn=false;pad.onpointerdown=e=>{if(st==='fly')return;e.preventDefault();padOn=true;try{pad.setPointerCapture(e.pointerId)}catch(_){}spinAt(e)};pad.onpointermove=e=>{if(padOn)spinAt(e)};pad.onpointerup=pad.onpointercancel=()=>{padOn=false};
   let aimOn=false;const aimAt=e=>{const p=c.pt(e);ax=Math.max(-6,Math.min(6,(p.x-W/2)/sg))};
   c.cv.onpointerdown=e=>{if(st!=='aim')return;e.preventDefault();aimOn=true;try{c.cv.setPointerCapture(e.pointerId)}catch(_){}aimAt(e)};c.cv.onpointermove=e=>{if(aimOn)aimAt(e)};c.cv.onpointerup=c.cv.onpointercancel=()=>{aimOn=false};
