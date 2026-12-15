@@ -26,7 +26,7 @@ function dotP(ctx,x,y,r,col,n){ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ct
 Object.assign(G,{
 bins:{ic:'🥅',name:'Top Bins',d:'Stop the moving aim twice to place your shot. Top corners score big. 3 shots.',best:'+5 / 10 / 15 pts · 1–6 XP',
  lv:{easy:'Slow aim.',medium:'Normal aim.',hard:'Fast aim.'},
- run(api){api.el.innerHTML='<div class="cv"><canvas id="tc"></canvas><div class="cvmsg" id="tm">Tap to lock the aim left–right</div></div><p class="sub" style="text-align:center;margin-top:10px">Top corner: 3 pts · on target: 1 pt · the keeper covers the middle</p>';
+ run(api){api.el.innerHTML='<div class="cv"><canvas id="tc"></canvas><div class="cvmsg" id="tm">Tap to lock the aim left–right</div></div><p class="sub" style="text-align:center;margin-top:10px">Top corner: 3 pts · on target: 1 pt · post or bar: 0 · the keeper covers the middle</p>';
   const cv=$('#tc'),ctx=cv.getContext('2d');let W=300,H=400;const fit=()=>{const b=cv.getBoundingClientRect(),d=devicePixelRatio||1;W=b.width;H=b.height;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)};fit();
   const sp={easy:.55,medium:.9,hard:1.4}[api.lv];let shot=0,pts=0,phase='x',ax=.5,ay=.5,t0=performance.now(),fly=null,last='';const log=[];
   const goal=()=>{const gw=W*.8,gh=gw*.4;return{x:(W-gw)/2,y:H*.22,w:gw,h:gh}};
@@ -35,7 +35,9 @@ bins:{ic:'🥅',name:'Top Bins',d:'Stop the moving aim twice to place your shot.
    else if(phase==='y'){ay=-.12+1.12*(.5-.5*Math.cos(t*sp*Math.PI*2));phase='fly';fly={s:performance.now()}}};
   cv.onpointerdown=tap;api.key(e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();tap()}});
   const judge=()=>{const inX=ax>=0&&ax<=1,inY=ay>=0&&ay<=1;let g=0,m='Wide!';
-   if(inX&&inY){const corner=ay<.32&&(ax<.2||ax>.8),keeper=ax>.34&&ax<.66&&ay>.22;if(keeper)m='Saved by the keeper!';else if(corner){g=3;m='TOP BINS! +3'}else{g=1;m='Goal! +1'}}else if(inX&&ay<0)m='Over the bar!';
+   const G1=goal(),X=ax*G1.w,Y=ay*G1.h,R=3,post=(Math.abs(X)<=R||Math.abs(X-G1.w)<=R)&&Y>=-R&&Y<=G1.h,bar=Math.abs(Y)<=R&&X>=-R&&X<=G1.w+R;
+   if(post||bar)m='Woodwork!';
+   else if(inX&&inY){const corner=ay<.32&&(ax<.2||ax>.8),keeper=ax>.34&&ax<.66&&ay>.22;if(keeper)m='Saved by the keeper!';else if(corner){g=3;m='TOP BINS! +3'}else{g=1;m='Goal! +1'}}else if(inX&&ay<0)m='Over the bar!';
    pts+=g;shot++;log.push([`Shot ${shot}: ${m}`,g>0]);last=m;$('#tm').textContent=m;api.top(`Shot <b>${Math.min(shot+1,3)}</b>/3 · ${pts} pts`);
    api.after(()=>{if(shot>=3)return api.finish({...fracR(api.lv,pts/9,10),txt:`${pts}/9 pts from 3 shots`,html:`<div class="rev">${log.map(([q,o])=>`<div class="${o?'':'x'}">${o?'✓':'✗'} ${esc(q)}</div>`).join('')}</div>`});fly=null;phase='x';t0=performance.now();$('#tm').textContent='Tap to lock the aim left–right'},1200)};
   const loop=now=>{if(!api.alive)return;const G0=goal(),t=(now-t0)/1000;
