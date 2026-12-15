@@ -185,58 +185,66 @@ pen:{ic:'🦶',name:'Penalty Kick',d:'Beat the keeper from the spot. Tap to stop
   if(PRACTICE_ON)window.__pen={sim:(nx,ny,n=2000,ms=45)=>{const o={goal:0,save:0,wood:0,wide:0,over:0},T0=T,b0=bias,F0=FLY;for(let i=0;i<n;i++){T=Math.random()*1000;bias=(Math.random()-.5)*gw*.07;const gs=()=>Math.sqrt(-2*Math.log(Math.random()||1e-9))*Math.cos(2*Math.PI*Math.random())*ms/1000,tx=Math.acos(1-2*(nx+.08)/1.16)/(2*Math.PI*L.sx),tp0=Math.acos(1-2*(1-ny)*BAR)/(2*Math.PI*L.ps),K=kick(sweep(tx+gs()),meter(tp0+gs()));FLY=K.fly;o[judge(K.tp,plan(K.tp,idle().c,Math.random))]++}T=T0;bias=b0;FLY=F0;for(const x in o)o[x]=Math.round(o[x]/n*100);return o},chip:(a,n=3000)=>{const o={goal:0,save:0,wood:0,wide:0,over:0},F0=FLY;FLY=1.15;for(let i=0;i<n;i++){const tp={x:gx+a*gw,y:gy+gh*.42};o[judge(tp,chipPlan(idle().c,Math.random))]++}FLY=F0;for(const x in o)o[x]=Math.round(o[x]/n*100);return o}};
   t0=T;c.msg(`Penalty 1/${N}: tap to pick your line`);top()}}
 ,
-keepy:{ic:'🦆',name:'Duck Shot',d:'Ducks glide across on three rails. Pull back on the ball like a slingshot, aim and let go. Front row 1 point, middle 2, back row 3, golden duck 5. Score as many points as you can in 15 seconds.',best:'+5 / 10 / 15 pts · 1–6 XP',
- lv:{easy:'Big, slow ducks and a long aim guide. Target 12 points.',medium:'Quicker ducks, short aim guide. Target 16 points.',hard:'Small, fast ducks, no aim guide. Target 20 points.'},
- run(api){const c=cvSetup(api,'<p class="sub" style="text-align:center;margin-top:10px">Drag back from the ball and let go · front row 1 · middle 2 · back row 3 · golden duck 5 · the clock starts on your first shot</p>'),ctx=c.ctx,W=c.W,H=c.H;
-  const L={easy:{sp:[.09,.12,.15],sz:1.15,tgt:12,guide:9},medium:{sp:[.13,.18,.23],sz:.95,tgt:16,guide:4},hard:{sp:[.18,.25,.32],sz:.8,tgt:20,guide:0}}[api.lv];
-  const TIME=15,G=2.2*H,VM=2.05*H,PULL=Math.min(H*.17,92),home={x:W/2,y:H*.79},BR=Math.max(8,H*.02),base=Math.min(W,H*1.25)/13,GY=H*.64;
-  const ROWS=[{y:H*.17,pts:3,s:.62},{y:H*.32,pts:2,s:.8},{y:H*.47,pts:1,s:1}];
+keepy:{ic:'⚽',name:'Foosball Strike',d:'Three table-football players slide along their rods. Pull back on the ball like a slingshot, aim and let go to knock them down. You have 3 shots for 3 players.',best:'+5 / 10 / 15 pts · 1–6 XP',
+ lv:{easy:'Big players sliding slowly, long aim guide.',medium:'Quicker, smaller players who sometimes change direction, short aim guide.',hard:'Small, fast players who turn without warning and change speed, no aim guide.'},
+ run(api){const c=cvSetup(api,'<p class="sub" style="text-align:center;margin-top:10px">Drag back from the ball and let go · 3 shots · knock down all 3 players for full marks</p>'),ctx=c.ctx,W=c.W,H=c.H;
+  const L={easy:{sp:[.16,.2,.24],sz:1.3,guide:9,turn:0,jit:0},medium:{sp:[.26,.32,.38],sz:1.1,guide:4,turn:[1.2,2.6],jit:.15},hard:{sp:[.36,.44,.52],sz:.92,guide:0,turn:[.45,1.3],jit:.35}}[api.lv];
+  const N=3,G=2.2*H,VM=2.05*H,PULL=Math.min(H*.17,92),home={x:W/2,y:H*.79},BR=Math.max(8,H*.02),base=Math.min(W,H*1.25)/10,GY=H*.64;
+  const ROWS=[{y:H*.2,s:.66,kit:'#E0353B'},{y:H*.36,s:.82,kit:'#2E6BE0'},{y:H*.53,s:1,kit:'#E0353B'}];
   const crowd=[];for(let i=0;i<280;i++)crowd.push([api.r()*W,4+api.r()*(GY-30),['#3A4A66','#5B6B8A','#7A2E3B','#2E5B7A','#8A8F99','#4C3A66'][ri(6,api.r)]]);
-  const ducks=[];ROWS.forEach((r,i)=>{const sz=base*r.s*L.sz;let x=W+sz;while(x>-W*.25){ducks.push({row:i,x,y:r.y,sz,hit:0,fall:0,gold:false});x-=sz*(2.4+api.r()*2.2)}});
-  let balls=[],pops=[],drag=null,t0=null,T=0,pts=0,hits=0,shots=0,over=false,last=-1,lastTop='';
-  const top=()=>{const left=t0===null?TIME:Math.max(0,TIME-(T-t0)),s=`<b>${pts}</b> pts · ${left.toFixed(1)} s`;if(s!==lastTop){lastTop=s;api.top(s)}};
+  const rnd=(a,b)=>a+api.r()*(b-a);
+  const men=ROWS.map((r,i)=>{const sz=base*r.s*L.sz;return{row:i,sz,x:rnd(sz,W-sz),y:r.y,v:(i%2?-1:1)*L.sp[i]*W,m:1,hit:0,fall:0,nt:L.turn?rnd(...L.turn):1e9,kit:r.kit,num:[9,7,10][i]}});
+  let balls=[],pops=[],drag=null,T=0,hits=0,shots=0,over=false,lastTop='';
+  const top=()=>{const s=`Shot <b>${Math.min(N,shots+(balls.length?0:1))}</b>/${N} · <b>${hits}</b> down`;if(s!==lastTop){lastTop=s;api.top(s)}};
+  const ready=()=>!over&&!balls.length&&shots<N;
   const pull=()=>{if(!drag)return{x:0,y:0};let dx=drag.x-drag.sx,dy=drag.y-drag.sy;const l=Math.hypot(dx,dy);if(l>PULL){dx*=PULL/l;dy*=PULL/l}return{x:dx,y:dy}};
-  c.cv.onpointerdown=e=>{if(over)return;e.preventDefault();const p=c.pt(e);drag={sx:p.x,sy:p.y,x:p.x,y:p.y};try{c.cv.setPointerCapture(e.pointerId)}catch(_){}};
+  c.cv.onpointerdown=e=>{if(!ready())return;e.preventDefault();const p=c.pt(e);drag={sx:p.x,sy:p.y,x:p.x,y:p.y};try{c.cv.setPointerCapture(e.pointerId)}catch(_){}};
   c.cv.onpointermove=e=>{if(!drag)return;const p=c.pt(e);drag.x=p.x;drag.y=p.y};
-  c.cv.onpointerup=c.cv.onpointercancel=()=>{if(!drag||over){drag=null;return}const q=pull();drag=null;const l=Math.hypot(q.x,q.y);if(l<12)return;
-   if(t0===null)t0=T;shots++;balls.push({x:home.x+q.x,y:home.y+q.y,vx:-q.x/PULL*VM,vy:-q.y/PULL*VM});last=T;c.msg('')};
-  const hitDuck=(b,o)=>{const s=o.sz;return Math.hypot(b.x-o.x,b.y-(o.y+s*.12))<s*.55+BR||Math.hypot(b.x-(o.x+s*.38),b.y-(o.y-s*.22))<s*.26+BR};
-  const duck=o=>{const s=o.sz;ctx.save();ctx.translate(o.x,o.y);if(o.fall){ctx.translate(0,s*.75);ctx.scale(1,Math.max(.04,1-o.fall));ctx.translate(0,-s*.75)}
-   const col=o.gold?'#FFC93C':'#F5D547',dk=o.gold?'#E0A21B':'#D9B52E';ctx.fillStyle='#6B4A2B';ctx.fillRect(-s*.06,s*.38,s*.12,s*.4);
-   ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(0,s*.12,s*.55,s*.32,0,0,7);ctx.fill();ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=1.5;ctx.stroke();
-   ctx.fillStyle=dk;ctx.beginPath();ctx.ellipse(-s*.1,s*.08,s*.28,s*.14,-.3,0,7);ctx.fill();
-   ctx.fillStyle=col;ctx.beginPath();ctx.arc(s*.38,-s*.22,s*.24,0,7);ctx.fill();ctx.stroke();
-   ctx.fillStyle='#FF8A1F';ctx.beginPath();ctx.moveTo(s*.58,-s*.27);ctx.lineTo(s*.84,-s*.19);ctx.lineTo(s*.58,-s*.12);ctx.fill();
-   ctx.fillStyle='#111';ctx.beginPath();ctx.arc(s*.45,-s*.28,Math.max(1.5,s*.045),0,7);ctx.fill();
-   ctx.strokeStyle='#E0353B';ctx.lineWidth=Math.max(1.5,s*.06);ctx.beginPath();ctx.arc(0,s*.13,s*.15,0,7);ctx.stroke();
-   if(o.gold){ctx.fillStyle='#fff';ctx.font=`900 ${Math.round(s*.26)}px system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('5',0,s*.14)}
+  c.cv.onpointerup=c.cv.onpointercancel=()=>{if(!drag||!ready()){drag=null;return}const q=pull();drag=null;if(Math.hypot(q.x,q.y)<12)return;
+   shots++;balls.push({x:home.x+q.x,y:home.y+q.y,vx:-q.x/PULL*VM,vy:-q.y/PULL*VM});c.msg('')};
+  // hit box: head, and the body from shoulders to boots
+  const hitMan=(b,o)=>{const s=o.sz;return Math.hypot(b.x-o.x,b.y-(o.y-s*.62))<s*.2+BR||(Math.abs(b.x-o.x)<s*.27+BR&&b.y>o.y-s*.45-BR&&b.y<o.y+s*.85+BR)};
+  const man=o=>{const s=o.sz;ctx.save();ctx.translate(o.x,o.y);if(o.fall)ctx.scale(1,Math.max(.05,1-o.fall*.95));
+   const st='rgba(0,0,0,.35)';ctx.lineWidth=Math.max(1,s*.03);ctx.strokeStyle=st;
+   ctx.fillStyle='#F1F1F1';ctx.beginPath();ctx.roundRect(-s*.2,s*.6,s*.4,s*.16,s*.05);ctx.fill();ctx.stroke();
+   ctx.fillStyle='#14171F';ctx.beginPath();ctx.roundRect(-s*.18,s*.28,s*.36,s*.36,s*.04);ctx.fill();ctx.stroke();
+   ctx.fillStyle='#F7F7F7';ctx.beginPath();ctx.roundRect(-s*.22,s*.12,s*.44,s*.2,s*.05);ctx.fill();ctx.stroke();
+   ctx.fillStyle=o.kit;ctx.beginPath();ctx.roundRect(-s*.26,-s*.44,s*.52,s*.6,s*.12);ctx.fill();ctx.stroke();
+   ctx.fillStyle='#fff';ctx.font=`900 ${Math.round(s*.26)}px system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(o.num),0,-s*.12);
+   ctx.fillStyle='#E9B48A';ctx.beginPath();ctx.arc(0,-s*.62,s*.19,0,7);ctx.fill();ctx.stroke();
+   ctx.fillStyle='#3A2516';ctx.beginPath();ctx.arc(0,-s*.66,s*.19,Math.PI*1.05,Math.PI*1.95);ctx.fill();
    ctx.restore()};
-  c.loop(dt=>{T+=dt;const left=t0===null?TIME:TIME-(T-t0);
-   if(!over&&left<=0){over=true;drag=null;c.msg(`Time! ${pts} points`);api.after(()=>api.finish({...fracR(api.lv,pts/L.tgt,10),txt:`${pts} points in 15 seconds (target ${L.tgt}) · ${hits}/${shots} shots hit`}),1100)}
-   // ducks move left to right and loop round with a fresh gap
-   for(const o of ducks){o.x+=L.sp[o.row]*W*dt;if(o.hit)o.fall=Math.min(1,o.fall+dt*4);
-    if(o.x>W+o.sz){const mn=Math.min(...ducks.filter(d=>d.row===o.row&&d!==o).map(d=>d.x));o.x=Math.min(-o.sz,mn-o.sz*(2.4+api.r()*2.2));o.hit=0;o.fall=0;o.gold=o.row===0&&api.r()<.14}}
-   for(const b of balls){b.vy+=G*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;if(over)continue;
-    for(const o of ducks)if(!o.hit&&hitDuck(b,o)){o.hit=1;b.dead=1;const g=o.gold?5:ROWS[o.row].pts;pts+=g;hits++;pops.push({x:o.x,y:o.y-o.sz*.5,t:0,txt:`+${g}`,gold:o.gold});break}
-    if(b.y>H+30||b.x<-40||b.x>W+40)b.dead=1}
-   balls=balls.filter(b=>!b.dead);
+  const rod=(r,i)=>{const s=base*r.s*L.sz,th=Math.max(5,s*.11),y=r.y-th/2;const g=ctx.createLinearGradient(0,y,0,y+th);g.addColorStop(0,'#F2F4F8');g.addColorStop(.5,'#9AA3B2');g.addColorStop(1,'#596274');ctx.fillStyle=g;ctx.fillRect(0,y,W,th);
+   ctx.fillStyle='#14171F';ctx.beginPath();ctx.roundRect(-6,y-4,24,th+8,6);ctx.fill();ctx.beginPath();ctx.roundRect(W-18,y-4,24,th+8,6);ctx.fill()};
+  const done=()=>{over=true;drag=null;c.msg(hits===N?'All three down! 🎯':`${hits} of ${N} down`);api.after(()=>api.finish({...fracR(api.lv,hits/N,10),txt:`${hits}/${N} players knocked down with ${shots} shot${shots===1?'':'s'}`}),1100)};
+  c.loop(dt=>{T+=dt;
+   // players slide on their rods, bouncing off the ends; on Medium/Hard they also turn (and change speed) without warning
+   for(const o of men){if(o.hit){o.fall=Math.min(1,o.fall+dt*5);continue}
+    if(T>=o.nt){o.v=-o.v;o.m=1+(api.r()*2-1)*L.jit;o.nt=T+rnd(...L.turn)}
+    o.x+=o.v*o.m*dt;const lo=o.sz*.6,hi=W-o.sz*.6;if(o.x<lo){o.x=lo;o.v=Math.abs(o.v)}else if(o.x>hi){o.x=hi;o.v=-Math.abs(o.v)}}
+   for(const b of balls){b.vy+=G*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;
+    for(const o of men)if(!o.hit&&hitMan(b,o)){o.hit=1;b.dead=1;hits++;pops.push({x:o.x,y:o.y-o.sz,t:0,txt:'Down!'});break}
+    if(b.y>H+30||b.x<-40||b.x>W+40){b.dead=1;if(!b.hitAny)pops.push({x:Math.max(40,Math.min(W-40,b.x)),y:H*.6,t:0,txt:'Miss',miss:1})}}
+   const was=balls.length;balls=balls.filter(b=>!b.dead);
+   if(!over&&was&&!balls.length){if(hits===N||shots>=N)done();else c.msg(`Shot ${shots+1} of ${N}`)}
    // background: stands, ad boards, grass
    const sky=ctx.createLinearGradient(0,0,0,GY);sky.addColorStop(0,'#0A0F1A');sky.addColorStop(1,'#17253D');ctx.fillStyle=sky;ctx.fillRect(0,0,W,GY);
    for(const[x,y,col]of crowd){ctx.fillStyle=col;ctx.fillRect(x,y,3,3)}
    ctx.fillStyle='#0F2C63';ctx.fillRect(0,GY-22,W,22);ctx.fillStyle='rgba(56,216,255,.5)';for(let x=10;x<W;x+=96)ctx.fillRect(x,GY-15,60,8);
    for(let i=0;i<8;i++){const a=GY+(H-GY)*Math.pow(i/8,1.4),b2=GY+(H-GY)*Math.pow((i+1)/8,1.4);ctx.fillStyle=i%2?'#23803F':'#1D7036';ctx.fillRect(0,a,W,b2-a+1)}
-   // rails with their points
-   ROWS.forEach((r,i)=>{const s=base*r.s*L.sz,y=r.y+s*.74;for(const o of ducks)if(o.row===i)duck(o);ctx.fillStyle='#8B5A2B';ctx.fillRect(0,y,W,Math.max(6,s*.2));ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(0,y+Math.max(6,s*.2)-2,W,2);
-    ctx.fillStyle='#0B0F18';ctx.beginPath();ctx.roundRect(6,y-2,26,Math.max(6,s*.2)+4,6);ctx.fill();ctx.fillStyle='#FFC93C';ctx.font='900 12px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(r.pts),19,y+Math.max(6,s*.2)/2)});
+   // rods and players, back to front
+   ROWS.forEach((r,i)=>{const o=men[i];if(!o.hit||o.fall<1)man(o);rod(r,i);if(o.hit&&o.fall>=1){ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(o.x,r.y,o.sz*.3,o.sz*.08,0,0,7);ctx.fill()}});
    // slingshot
    const q=pull(),bp={x:home.x+q.x,y:home.y+q.y},pl={x:home.x-26,y:home.y-14},pr={x:home.x+26,y:home.y-14};
    ctx.strokeStyle='#6B4A2B';ctx.lineCap='round';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(home.x,H+4);ctx.lineTo(home.x,home.y+22);ctx.lineTo(pl.x,pl.y);ctx.moveTo(home.x,home.y+22);ctx.lineTo(pr.x,pr.y);ctx.stroke();
-   const canShoot=!over;if(drag){ctx.strokeStyle='#7A2E3B';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(pl.x,pl.y);ctx.lineTo(bp.x,bp.y);ctx.lineTo(pr.x,pr.y);ctx.stroke()}
-   else{ctx.strokeStyle='#7A2E3B';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(pl.x,pl.y);ctx.lineTo(home.x,home.y+BR*.6);ctx.lineTo(pr.x,pr.y);ctx.stroke()}
+   ctx.strokeStyle='#7A2E3B';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(pl.x,pl.y);if(drag)ctx.lineTo(bp.x,bp.y);else ctx.lineTo(home.x,home.y+BR*.6);ctx.lineTo(pr.x,pr.y);ctx.stroke();
    if(drag&&L.guide&&Math.hypot(q.x,q.y)>=12){let x=bp.x,y=bp.y,vx=-q.x/PULL*VM,vy=-q.y/PULL*VM;ctx.fillStyle='rgba(255,255,255,.75)';for(let i=0;i<L.guide;i++){for(let k=0;k<4;k++){vy+=G*.012;x+=vx*.012;y+=vy*.012}ctx.beginPath();ctx.arc(x,y,3.2-i*.15,0,7);ctx.fill()}}
-   for(const b of balls)ballAt(ctx,b.x,b.y,BR);if(canShoot)ballAt(ctx,bp.x,bp.y,BR);
-   for(const p of pops){p.t+=dt;ctx.globalAlpha=Math.max(0,1-p.t/.8);ctx.fillStyle=p.gold?'#FFC93C':'#fff';ctx.font='900 20px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.txt,p.x,p.y-p.t*40);ctx.globalAlpha=1}pops=pops.filter(p=>p.t<.8);
-   const f=Math.max(0,Math.min(1,left/TIME));ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(0,0,W,5);ctx.fillStyle=f>.33?'#38D8FF':'#FF4040';ctx.fillRect(0,0,W*f,5);top()});
+   for(const b of balls)ballAt(ctx,b.x,b.y,BR);if(ready())ballAt(ctx,bp.x,bp.y,BR);
+   // shots left
+   for(let i=0;i<N;i++){const x=W-22-i*20,y=H-18;ctx.globalAlpha=i<N-shots?1:.25;ballAt(ctx,x,y,6);ctx.globalAlpha=1}
+   for(const p of pops){p.t+=dt;ctx.globalAlpha=Math.max(0,1-p.t/.9);ctx.fillStyle=p.miss?'#FF8080':'#FFC93C';ctx.font='900 20px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.txt,p.x,p.y-p.t*40);ctx.globalAlpha=1}pops=pops.filter(p=>p.t<.9);
+   top()});
+  if(PRACTICE_ON)window.__foos={men,home,PULL,VM,G,BR,hitMan};
   c.msg('Pull back on the ball and let go');top()}},
 freekick:{ic:'🎯',name:'Free Kick',d:'Bend it over the wall. Aim, put spin on the ball (curl it, dip it or lift it), then hold Shoot and let go to set the power. More power means higher and faster: about half power from 18 m, nearly full from 24 m. Too little hits the wall, too much flies over. Spin is strongest at the edges of the ball; hit it dead centre for a knuckleball that wobbles. 3 free kicks.',best:'+5 / 10 / 15 pts · 1–6 XP',
  lv:{easy:'18 m out, 3-man wall that stays down, slow keeper. Your flight path is shown.',medium:'21 m out, 4-man wall that jumps, sharper keeper. The start of the flight path is shown.',hard:'24 m out, 5-man wall that jumps high, quick keeper. No flight path.'},
