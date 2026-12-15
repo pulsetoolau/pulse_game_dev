@@ -98,3 +98,8 @@ body.squad-game .go:not(.react):hover{background:#6D28D9!important}
 .dc,.lgc,.hchip,.hintb,.chipg{border-radius:5px!important}
 .cv,.cv canvas{border-radius:8px!important}
 .res .rw b{color:#fff!important}
+
+/* overall rating: just the number, in purple */
+.ovr{background:none!important;border:0!important;padding:0 2px!important}
+.ovr b{color:#A78BFA!important;font-size:30px!important;font-weight:900!important;letter-spacing:-1px}
+.ovr small{display:none!important}

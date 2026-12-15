@@ -4,7 +4,7 @@
      home    true if the page has a home view (shown when no game is picked); Hub.cur is then null
    Bonuses:
      Daily mini-games: finish all four on the same day for VOLT_REWARD Volt(s).
-     Pulse Squad training: finish all four of the day's training games for +SET_BONUS to every stat (pulse-squad/games.js). */
+     Pulse Player training: finish all four of the day's training games for +SET_BONUS to every stat (pulse-squad/games.js). */
 const Hub = (() => {
 const DAILY = [['gplayer', 'Guess the Player'], ['gclub', 'Guess the Team'], ['gt', 'Guess the National Team'], ['quiz', 'Pick the Answer']];
 const DAILY_IDS = DAILY.map(d => d[0]);

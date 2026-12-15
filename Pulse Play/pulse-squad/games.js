@@ -1,4 +1,4 @@
-/* Pulse Squad training games: 20 skill games, 5 for each of the 4 player stats (FIN, VIS, SPD, TKL).
+/* Pulse Player training games: 20 skill games, 5 for each of the 4 player stats (FIN, VIS, SPD, TKL).
    Game code taken from the Pulse Play artifact. Each day one game per stat is in the lineup: 4 training games a day,
    each with one go per day. Every stat's 5 games run in a shuffled 5-day cycle, never the same game two days running. */
 // true/false statements for Blitz
@@ -470,31 +470,90 @@ memory:{ic:'🧠',name:'Corner Memory',d:'Watch the corner flags light up, then 
   bs.forEach((b,k)=>b.onclick=()=>{if(!input)return;flash(k,180);if(k!==seq[pos]){$('#mm').textContent='Wrong corner!';return end(len-start)}
    pos++;if(pos===len){if(len===target){$('#mm').textContent='Perfect memory!';return end(3)}len++;input=false;$('#mm').textContent='Nice!';api.after(play,700)}});
   play()}},
-blitz:{ic:'⚡',name:'Blitz',d:'Rapid-fire true or false against the clock.',best:'+5 / 10 / 15 pts · 1–6 XP',
- lv:{easy:'45 seconds. No time lost for wrong answers.',medium:'30 seconds. −3 s per wrong answer.',hard:'20 seconds. −4 s per wrong answer.'},
- run(api){const [secs,pen]={easy:[45,0],medium:[30,3],hard:[20,4]}[api.lv],Q=(()=>{const T=shuf(TF.filter(q=>q[1]),api.r),F=shuf(TF.filter(q=>!q[1]),api.r),o=[];while(T.length&&F.length)o.push((api.r()<.5?F:T).pop());return o.concat(T,F)})();   // about half true, half falselet t=secs*1000,last=Date.now(),i=0,streak=0,over=false;const ans=[];
-  api.el.innerHTML=`<div class="clock" id="bc">${secs}</div><div class="qcard" id="bq" style="min-height:110px;display:grid;place-items:center"></div><div class="msg" id="bm"></div><div class="tf"><button class="t" data-a="1">TRUE</button><button class="f" data-a="0">FALSE</button></div><p class="sub" style="text-align:center;margin-top:12px">Keyboard: T / F or ← / →</p>`;
-  const show=()=>{$('#bq').textContent=Q[i%Q.length][0];api.top(`<b>${ans.filter(a=>a.ok).length}</b> correct`)};
-  const answer=v=>{if(over)return;const q=Q[i%Q.length],ok=q[1]===v;ans.push({q,ok});
-   if(ok){streak++;$('#bm').textContent=streak>=5?`🔥 ${streak} in a row`:''}else{streak=0;t-=pen*1000;$('#bm').textContent=pen?`−${pen} s`:'Wrong';const b=$('#bq');b.classList.remove('flash');void b.offsetWidth;b.classList.add('flash')}
-   i++;show()};
-  api.el.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>answer(+b.dataset.a));
-  api.key(e=>{const k=e.key.toLowerCase();if(k==='t'||k==='arrowleft')answer(1);if(k==='f'||k==='arrowright')answer(0)});
-  const tm=api.every(()=>{const n=Date.now();t-=n-last;last=n;const c=$('#bc');if(c){c.textContent=Math.max(0,Math.ceil(t/1000));c.classList.toggle('low',t<10000)}
-   if(t<=0&&!over){over=true;clearInterval(tm);const c=ans.filter(a=>a.ok).length,m=1,r=lvR(api.lv,c>=10?3:c>=6?2:1,Math.min(10,c),c>=10);
-    api.finish({f:Math.min(1,c/10),xp:r.xp*m,pts:r.pts*m,txt:`${c} correct${m>1?' · weekend 2×':''}`,html:`<div class="rev">${ans.map(a=>`<div class="${a.ok?'':'x'}">${a.ok?'✓':'✗'} ${esc(a.q[0])} <b>${a.q[1]?'True':'False'}</b>${a.q[2]?` · ${esc(a.q[2])}`:''}</div>`).join('')}</div>`})}},100);
-  show()}},
-shot:{ic:'🧤',name:'Spot the Shot',d:'A ball flashes in part of the goal. Tap that spot before it flies in. 3 shots.',best:'+5 / 10 / 15 pts · 1–6 XP',
- lv:{easy:'Ball shows for 0.95 s.',medium:'Ball shows for 0.65 s.',hard:'Ball shows for 0.42 s.'},
- run(api){const show={easy:950,medium:650,hard:420}[api.lv];let k=0,saves=0,zone=-1,open=false;const log=[];
-  api.el.innerHTML=`<div class="msg" id="sm" style="font-size:16px">Get ready…</div><div class="goal" id="gz">${[0,1,2,3,4,5].map(z=>`<button data-z="${z}" aria-label="Zone ${z+1}"></button>`).join('')}</div><div class="grass"></div><p class="sub" style="text-align:center;margin-top:12px">A ball flashes in one part of the goal. Tap that spot to save it.</p>`;
-  const bs=[...api.el.querySelectorAll('[data-z]')];
-  const next=()=>{if(k>=3){api.finish({...fracR(api.lv,saves/3,10),txt:`${saves}/3 saves`});return}
-   bs.forEach(b=>b.className='');api.top(`Shot <b>${k+1}</b>/3 · ${saves} saved`);$('#sm').textContent=`Shot ${k+1}…`;
-   api.after(()=>{zone=ri(6,api.r);open=true;bs[zone].classList.add('ball');api.after(()=>bs[zone]&&bs[zone].classList.remove('ball'),show);
-    api.after(()=>{if(open){open=false;bs[zone].classList.add('ms');$('#sm').textContent='Goal! Too slow.';k++;api.after(next,800)}},show+300)},700+api.r()*1100)};
-  bs.forEach((b,z)=>b.onclick=()=>{if(!open)return;open=false;bs[zone].classList.remove('ball');if(z===zone){saves++;b.classList.add('sv');$('#sm').textContent='Saved! 🧤'}else{b.classList.add('ms');bs[zone].classList.add('sv');$('#sm').textContent='Wrong way!'}k++;api.after(next,800)});
-  next()}},
+blitz:{ic:'💨',name:'Dribble Dash',d:'Run at the defence with the ball. Tap the left or right side to switch lanes and skip past each defender. Every defender you beat counts; get tackled and that one counts against you.',best:'+5 / 10 / 15 pts · 1–6 XP',
+ lv:{easy:'10 defenders, one at a time, steady pace.',medium:'12 defenders, quicker, sometimes two side by side.',hard:'14 defenders, fast, often two side by side, and some step across late.'},
+ run(api){const L={easy:{n:10,v:.5,gap:.46,dbl:0,step:0},medium:{n:12,v:.68,gap:.38,dbl:.3,step:0},hard:{n:14,v:.85,gap:.33,dbl:.55,step:.3}}[api.lv];
+  const c=cvSetup(api,'<p class="sub" style="text-align:center;margin-top:10px">Tap the left or right side (or ← / →) to switch lanes · your first move starts the run</p>'),ctx=c.ctx,W=c.W,H=c.H;
+  const LX=[W*.22,W*.5,W*.78],R=Math.max(12,Math.min(W,H)*.055),PY=H*.8;
+  // the defence: each row has one or two defenders and always a free lane
+  const rows=[];for(let i=0;i<L.n;i++){const free=ri(3,api.r),two=api.r()<L.dbl,lanes=[0,1,2].filter(l=>l!==free);if(!two)lanes.splice(ri(2,api.r),1);
+   rows.push({y:-H*(.15+i*L.gap),men:lanes.map(l=>({l,x:LX[l],to:l})),free,done:0,hit:0,step:!two&&api.r()<L.step})}
+  let lane=1,px=LX[1],started=false,over=false,beaten=0,tackled=0,T=0,scroll=0,flash=0,pops=[];
+  const top=()=>api.top(`<b>${beaten}</b> beaten · ${tackled} tackled · ${L.n-beaten-tackled} to go`);
+  const move=d=>{if(over)return;if(!started){started=true;c.msg('')}lane=Math.max(0,Math.min(2,lane+d))};
+  c.cv.onpointerdown=e=>{e.preventDefault();const p=c.pt(e);move(p.x<W/2?-1:1)};
+  api.key(e=>{if(e.repeat)return;if(e.key==='ArrowLeft'||e.key==='a'){e.preventDefault();move(-1)}if(e.key==='ArrowRight'||e.key==='d'){e.preventDefault();move(1)}});
+  c.loop(dt=>{T+=dt;const v=started&&!over?L.v*H:0;scroll+=v*dt;px+=(LX[lane]-px)*Math.min(1,dt*16);flash=Math.max(0,flash-dt);
+   for(const r of rows){r.y+=v*dt;
+    // a late step across into the next lane
+    if(r.step&&!r.stepped&&r.y>H*.42){r.stepped=1;const m=r.men[0],opts=[m.l-1,m.l+1].filter(l=>l>=0&&l<=2);m.to=opts[ri(opts.length,api.r)];r.free=[0,1,2].find(l=>l!==m.to)}
+    for(const m of r.men)m.x+=(LX[m.to]-m.x)*Math.min(1,dt*5);
+    if(!r.done&&!over){if(!r.hit&&r.men.some(m=>Math.abs(m.x-px)<R*1.7&&Math.abs(r.y-PY)<R*1.5)){r.hit=1;r.done=1;tackled++;flash=.35;pops.push({x:px,y:PY-R*2,t:0,txt:'Tackled!',bad:1});top()}
+     else if(r.y>PY+R*1.6){r.done=1;beaten++;pops.push({x:px,y:PY-R*2,t:0,txt:'Skipped past!'});top()}}}
+   if(!over&&rows.every(r=>r.done)){over=true;c.msg(tackled?`${beaten} of ${L.n} beaten`:'Through the whole defence! 💨');api.after(()=>api.finish({...fracR(api.lv,beaten/L.n,10),txt:`${beaten}/${L.n} defenders beaten · tackled ${tackled} time${tackled===1?'':'s'}`}),1100)}
+   // pitch scrolling towards you
+   const sh=H/8;for(let k=-1;k<9;k++){const y=k*sh+(scroll%(2*sh))-sh;ctx.fillStyle=(k%2+2)%2?'#23803F':'#1D7036';ctx.fillRect(0,y,W,sh+1)}
+   ctx.strokeStyle='rgba(255,255,255,.12)';ctx.setLineDash([10,12]);ctx.lineWidth=2;ctx.lineDashOffset=-scroll;for(const x of[W*.36,W*.64]){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}ctx.setLineDash([]);
+   ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(6,0);ctx.lineTo(6,H);ctx.moveTo(W-6,0);ctx.lineTo(W-6,H);ctx.stroke();
+   // defenders, then you with the ball at your feet
+   for(const r of rows)if(r.y>-R*3&&r.y<H+R*3)for(const m of r.men)topMan(ctx,m.x,r.y,R,'#2E6BE0','');
+   const bob=started&&!over?Math.sin(T*16)*R*.12:0;topMan(ctx,px,PY,R,flash>0?'#FF8A8A':'#E0353B','');ballAt(ctx,px+bob,PY-R*1.55,R*.48);
+   if(flash>0){ctx.fillStyle=`rgba(255,60,60,${flash*.5})`;ctx.fillRect(0,0,W,H)}
+   for(const p of pops){p.t+=dt;ctx.globalAlpha=Math.max(0,1-p.t/.8);ctx.fillStyle=p.bad?'#FF8080':'#FFC93C';ctx.font='900 18px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.txt,p.x,p.y-p.t*40);ctx.globalAlpha=1}pops=pops.filter(p=>p.t<.8);
+   // progress strip
+   const f=(beaten+tackled)/L.n;ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(0,0,W,5);ctx.fillStyle='#38D8FF';ctx.fillRect(0,0,W*f,5)});
+  c.msg('Tap left or right to start the run');top()}},
+shot:{ic:'🧤',name:'Spot the Shot',d:"You're the keeper. The striker runs up and shoots: read where the ball is going and tap that part of the goal to save it. 3 shots.",best:'+5 / 10 / 15 pts · 1–6 XP',
+ lv:{easy:'The ball takes 0.95 s to reach you.',medium:'The ball takes 0.65 s to reach you.',hard:'The ball takes 0.42 s to reach you.'},
+ run(api){const FLY={easy:.95,medium:.65,hard:.42}[api.lv],N=3;
+  const c=cvSetup(api,'<p class="sub" style="text-align:center;margin-top:10px">Keeper\'s view. Tap the part of the goal the ball is heading for: left, middle or right, high or low.</p>'),ctx=c.ctx,W=c.W,H=c.H;
+  const HZ=H*.4,F=W*.9,CH=1.7,P=(x,y,z)=>({x:W/2+x*F/z,y:HZ+(CH-y)*F/z,k:F/z});
+  const crowd=[];for(let i=0;i<320;i++)crowd.push([api.r()*W,api.r()*(HZ-16),['#3A4A66','#5B6B8A','#7A2E3B','#2E5B7A','#8A8F99','#4C3A66'][ri(6,api.r)]]);
+  const zc=z=>({x:W*(z%3*2+1)/6,y:z<3?H*.27:H*.7});      // zones 0-2 high (left to right), 3-5 low
+  let T=0,k=0,saves=0,st='wait',t0=0,runT=1,zone=0,pick=-1,start=null,gl={x:W/2,y:H*.86},msgT='';const log=[];
+  const sx0=-1.6,sz0=15;   // striker's run-up starts here and ends at the ball on the spot
+  const next=()=>{if(k>=N){api.finish({...fracR(api.lv,saves/N,10),txt:`${saves}/${N} saves`,html:rev(log)});return}
+   st='run';t0=T;runT=.7+api.r()*1.1;zone=ri(6,api.r);pick=-1;api.top(`Shot <b>${k+1}</b>/${N} · ${saves} saved`);c.msg(`Shot ${k+1}…`)};
+  const ballP=u=>{const sp=P(0,.11,11),e=zc(zone),z=11-9.8*u,per=(1/z-1/11)/(1/1.2-1/11),m=.45*u+.55*per;return{x:sp.x+(e.x-sp.x)*m,y:sp.y+(e.y-sp.y)*m,r:Math.min(W*.09,Math.max(4,.11*F/z*1.5))}};
+  const resolve=()=>{const ok=pick===zone;if(ok)saves++;st='done';t0=T;c.msg(ok?'Saved! 🧤':pick<0?'Goal! Too slow.':'Goal! Wrong way.');
+   const nm=['top left','top middle','top right','bottom left','bottom middle','bottom right'];log.push([`Shot ${k+1}: ${nm[zone]}${ok?' · saved':pick<0?' · too slow':` · you went ${nm[pick]}`}`,ok]);k++;api.after(next,1100)};
+  c.cv.onpointerdown=e=>{e.preventDefault();if(st!=='fly'||pick>=0)return;const p=c.pt(e);pick=Math.min(2,Math.max(0,Math.floor(p.x/(W/3))))+(p.y<H*.5?0:3);resolve()};
+  const striker=(x,z,ph,kick)=>{const b=P(x,0,z),h=1.8*b.k,w=h*.27,sw=kick?0:Math.sin(ph)*.6,hip=b.y-h*.47;
+   ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(b.x,b.y,w,w*.25,0,0,7);ctx.fill();
+   const leg=(o,a,lift)=>{ctx.strokeStyle='#E9B48A';ctx.lineWidth=w*.3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(b.x+o,hip);ctx.lineTo(b.x+o+a*w*.3,b.y-h*.05-lift);ctx.stroke();ctx.fillStyle='#F2F2F2';ctx.fillRect(b.x+o+a*w*.3-w*.16,b.y-h*.2-lift,w*.32,h*.12);ctx.fillStyle='#14171F';ctx.beginPath();ctx.ellipse(b.x+o+a*w*.3,b.y-h*.04-lift,w*.22,w*.13,0,0,7);ctx.fill()};
+   leg(-w*.25,sw,kick?0:Math.max(0,sw)*h*.08);leg(w*.25,-sw,kick?h*.2:Math.max(0,-sw)*h*.08);
+   ctx.fillStyle='#F2F2F2';ctx.beginPath();ctx.roundRect(b.x-w*.55,hip-h*.06,w*1.1,h*.15,w*.1);ctx.fill();
+   ctx.strokeStyle='#2E6BE0';ctx.lineWidth=w*.3;for(const o of[-1,1]){ctx.beginPath();ctx.moveTo(b.x+o*w*.55,hip-h*.3);ctx.lineTo(b.x+o*w*.8,hip-h*.12+o*sw*h*.04);ctx.stroke()}
+   ctx.fillStyle='#2E6BE0';ctx.beginPath();ctx.roundRect(b.x-w*.55,hip-h*.36,w*1.1,h*.34,w*.18);ctx.fill();
+   ctx.fillStyle='#E9B48A';ctx.beginPath();ctx.arc(b.x,hip-h*.45,w*.38,0,7);ctx.fill();ctx.fillStyle='#3A2516';ctx.beginPath();ctx.arc(b.x,hip-h*.5,w*.38,Math.PI*1.08,Math.PI*1.92);ctx.fill()};
+  const glove=(x,y,s,flip)=>{ctx.save();ctx.translate(x,y);ctx.scale(flip?-1:1,1);ctx.fillStyle='#F5D547';ctx.strokeStyle='rgba(0,0,0,.4)';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(-s*.45,-s*.6,s*.9,s*1.1,s*.3);ctx.fill();ctx.stroke();
+   ctx.fillStyle='#14171F';ctx.fillRect(-s*.45,s*.3,s*.9,s*.25);ctx.fillStyle='#F5D547';ctx.beginPath();ctx.ellipse(-s*.5,-s*.05,s*.16,s*.3,.5,0,7);ctx.fill();ctx.stroke();ctx.restore()};
+  c.loop(dt=>{T+=dt;const u=st==='fly'?(T-t0)/FLY:0;
+   if(st==='fly'&&pick<0&&T-t0>FLY+.3)resolve();
+   // stands, boards and pitch
+   const sky=ctx.createLinearGradient(0,0,0,HZ);sky.addColorStop(0,'#0A0F1A');sky.addColorStop(1,'#17253D');ctx.fillStyle=sky;ctx.fillRect(0,0,W,HZ);
+   for(const[x,y,col]of crowd){ctx.fillStyle=col;ctx.fillRect(x,y,3,3)}
+   ctx.fillStyle='#0F2C63';ctx.fillRect(0,HZ-16,W,16);ctx.fillStyle='rgba(56,216,255,.5)';for(let x=8;x<W;x+=84)ctx.fillRect(x,HZ-11,54,6);
+   for(let i=0;i<9;i++){const a=HZ+(H-HZ)*Math.pow(i/9,1.6),b=HZ+(H-HZ)*Math.pow((i+1)/9,1.6);ctx.fillStyle=i%2?'#23803F':'#1D7036';ctx.fillRect(0,a,W,b-a+1)}
+   // box markings: 18-yard box, 6-yard box and the spot
+   ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=2;const ln=(pts)=>{ctx.beginPath();pts.forEach(([x,z],i)=>{const p=P(x,0,z);i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)});ctx.stroke()};
+   ln([[-20.2,1],[-20.2,16.5],[20.2,16.5],[20.2,1]]);ln([[-9.2,1],[-9.2,5.5],[9.2,5.5],[9.2,1]]);
+   const spot=P(0,0,11);ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(spot.x,spot.y,4,1.6,0,0,7);ctx.fill();
+   // striker: runs up to the ball, then strikes it
+   const rr=st==='run'?Math.min(1,(T-t0)/runT):1,sxp=sx0+(-.55-sx0)*rr,szp=sz0+(11.4-sz0)*rr;striker(sxp,szp,T*14,st!=='run'&&st!=='wait');
+   if(st==='run'&&rr>=1){st='fly';t0=T;c.msg('')}
+   // goal frame from inside: posts at the edges, bar along the top, and the six zones
+   ctx.setLineDash([6,6]);ctx.strokeStyle='rgba(255,255,255,.18)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(W/3,10);ctx.lineTo(W/3,H);ctx.moveTo(W*2/3,10);ctx.lineTo(W*2/3,H);ctx.moveTo(0,H*.5);ctx.lineTo(W,H*.5);ctx.stroke();ctx.setLineDash([]);
+   ctx.fillStyle='#EDEFF2';ctx.fillRect(0,0,W,9);ctx.fillRect(0,0,9,H);ctx.fillRect(W-9,0,9,H);ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(9,9,W-18,3);
+   if(st==='done'){const e=zc(zone),q=zc(pick<0?zone:pick);ctx.fillStyle=pick===zone?'rgba(61,190,107,.25)':'rgba(255,90,90,.22)';ctx.fillRect(e.x-W/6,e.y<H*.5?9:H*.5,W/3,e.y<H*.5?H*.5-9:H*.5)}
+   // ball: on the spot, then flying at you (it grows as it comes)
+   let b=null;if(st==='wait'||st==='run')b={x:spot.x,y:spot.y-.11*spot.k*1.5,r:Math.max(4,.11*spot.k*1.5)};else if(st==='fly')b=ballP(Math.min(1,u));else if(st==='done')b=pick===zone?null:ballP(1);
+   // gloves: wait low in the middle, then dive to the zone you tap
+   const tg=pick>=0?zc(pick):{x:W/2,y:H*.86};gl.x+=(tg.x-gl.x)*Math.min(1,dt*18);gl.y+=(tg.y-gl.y)*Math.min(1,dt*18);
+   if(b&&st!=='done')ballAt(ctx,b.x,b.y,b.r);
+   const gs=Math.min(W,H)*.09;glove(gl.x-gs*.6,gl.y,gs,false);glove(gl.x+gs*.6,gl.y,gs,true);
+   if(st==='done'&&pick===zone)ballAt(ctx,gl.x,gl.y-gs*.2,gs*.7);if(b&&st==='done')ballAt(ctx,b.x,b.y,b.r)});
+  api.after(next,500)}},
 react:{ic:'⏱️',name:'Off the Mark',d:"Wait for the whistle, then tap as fast as you can. Tap early and it's a false start. 3 starts.",best:'+5 / 10 / 15 pts · 1–6 XP',
  lv:{easy:'React in under 500 ms.',medium:'React in under 350 ms.',hard:'React in under 200 ms.'},
  run(api){const lim={easy:500,medium:350,hard:200}[api.lv];let k=0,score=0,state='idle',t0=0,tok=0;const log=[];
@@ -508,22 +567,68 @@ react:{ic:'⏱️',name:'Off the Mark',d:"Wait for the whistle, then tap as fast
   rb.onpointerdown=e=>{e.preventDefault();tap()};api.key(e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();tap()}});
   api.after(round,400)}}
 ,
-sprint:{ic:'👟',name:'Tap Sprint',d:'Tap as fast as you can for 5 seconds. Hit the target to win the race.',best:'+5 / 10 / 15 pts · 1–6 XP',
- lv:{easy:'Target: 25 taps in 5 seconds.',medium:'Target: 32 taps in 5 seconds.',hard:'Target: 40 taps in 5 seconds.'},
- run(api){const target={easy:25,medium:32,hard:40}[api.lv];let n=0,t0=0,over=false;
-  api.el.innerHTML=`<div class="track"><span class="flag">🏁</span><span class="runner" id="sr">🏃</span></div><div class="clock" id="sc">5.0</div><div class="msg" id="sm">Clock starts on your first tap</div><button class="tapbtn" id="tb2">TAP!<small id="sn">0 / ${target}</small></button>`;
-  const upd=()=>{$('#sn').textContent=`${n} / ${target}`;$('#sr').style.left=`calc(${Math.min(1,n/target)*88}% )`;api.top(`<b>${n}</b> / ${target} taps`)};
-  const tap=()=>{if(over)return;if(!t0){t0=performance.now();$('#sm').textContent='Go go go!';const tm=api.every(()=>{const left=Math.max(0,5000-(performance.now()-t0));$('#sc').textContent=(left/1000).toFixed(1);
-    if(left<=0&&!over){over=true;clearInterval(tm);$('#sm').textContent=n>=target?'You won the race! 🏆':`${target-n} taps short`;api.after(()=>api.finish({...fracR(api.lv,n/target,10),txt:`${n} taps (target ${target})`}),900)}},50)}n++;upd()};
-  $('#tb2').onpointerdown=e=>{e.preventDefault();tap()};api.key(e=>{if(e.key===' '&&!e.repeat){e.preventDefault();tap()}});upd()}}
+sprint:{ic:'👟',name:'Tap Sprint',d:'A loose ball, and a defender racing you for it. Tap as fast as you can: every tap drives your player closer. Get there first, within 5 seconds.',best:'+5 / 10 / 15 pts · 1–6 XP',
+ lv:{easy:'25 taps to reach the ball in 5 seconds.',medium:'32 taps to reach the ball in 5 seconds.',hard:'40 taps to reach the ball in 5 seconds.'},
+ run(api){const target={easy:25,medium:32,hard:40}[api.lv],TIME=5,D=30,CB=5.6,CH=2.6;
+  const c=cvSetup(api,`<button class="tapbtn" id="tb2" style="margin-top:12px">TAP!<small id="sn">0 / ${target}</small></button><p class="sub" style="text-align:center;margin-top:8px">Tap the button or press Space · the clock starts on your first tap</p>`),ctx=c.ctx,W=c.W,H=c.H;
+  const HZ=H*.36,F=W*.95;   // horizon and focal length
+  const crowd=[];for(let i=0;i<300;i++)crowd.push([api.r()*W,api.r()*(HZ-14),['#3A4A66','#5B6B8A','#7A2E3B','#2E5B7A','#8A8F99','#4C3A66'][ri(6,api.r)]]);
+  let n=0,s=0,t0=0,T=0,over=false,stride=0,lastTap=-9;
+  const P=(x,y,z)=>({x:W/2+x*F/z,y:HZ+(CH-y)*F/z,k:F/z});      // world (x right, y up, z ahead of the camera) to screen
+  const left=()=>t0?Math.max(0,TIME-(T-t0)):TIME;
+  const rivalS=()=>t0?Math.min(D,(T-t0)/TIME*D):0;
+  const finish=(won)=>{over=true;c.msg(won?`First to the ball in ${(T-t0).toFixed(2)} s! 🏆`:n>=target?'Just beaten to it!':`${target-n} taps short. The defender got there first`);
+   api.after(()=>api.finish({...fracR(api.lv,Math.min(1,n/target),10),txt:`${n} taps (target ${target})${won?` · reached the ball in ${(T-t0).toFixed(2)} s`:''}`}),1100)};
+  const tap=()=>{if(over)return;if(!t0){t0=T;c.msg('')}n++;lastTap=T;$('#sn').textContent=`${n} / ${target}`;api.top(`<b>${n}</b> / ${target} taps`);if(n>=target)finish(true)};
+  // a player seen from behind (us) or from the side-back (the defender): legs swing with the stride
+  const runner=(x,z,kit,num,ph,back)=>{const b=P(x,0,z),k=b.k,h=1.8*k,w=h*.27,sw=Math.sin(ph)*.5;
+   ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(b.x,b.y,w*.9,w*.22,0,0,7);ctx.fill();
+   const hip=b.y-h*.47,leg=(o,a)=>{ctx.strokeStyle='#E9B48A';ctx.lineWidth=w*.28;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(b.x+o,hip);const kx=b.x+o,ky=hip+h*.22+a*h*.04;ctx.lineTo(kx,ky);ctx.lineTo(kx+o*.2,b.y-h*.04-Math.max(0,a)*h*.1);ctx.stroke();
+    ctx.fillStyle='#14171F';ctx.beginPath();ctx.ellipse(kx+o*.2,b.y-h*.03-Math.max(0,a)*h*.1,w*.2,w*.12,0,0,7);ctx.fill();ctx.fillStyle='#F2F2F2';ctx.fillRect(kx-w*.15+o*.2,ky+h*.02,w*.3,h*.1)};
+   leg(-w*.25,sw);leg(w*.25,-sw);
+   ctx.fillStyle='#14171F';ctx.beginPath();ctx.roundRect(b.x-w*.55,hip-h*.06,w*1.1,h*.15,w*.1);ctx.fill();
+   const arm=(o,a)=>{ctx.strokeStyle=kit;ctx.lineWidth=w*.3;ctx.beginPath();ctx.moveTo(b.x+o,hip-h*.3);ctx.lineTo(b.x+o*1.25,hip-h*.17-a*h*.06);ctx.stroke();ctx.strokeStyle='#E9B48A';ctx.lineWidth=w*.24;ctx.beginPath();ctx.moveTo(b.x+o*1.25,hip-h*.17-a*h*.06);ctx.lineTo(b.x+o*1.2,hip-h*.06-a*h*.12);ctx.stroke()};
+   arm(-w*.55,-sw);arm(w*.55,sw);
+   ctx.fillStyle=kit;ctx.beginPath();ctx.roundRect(b.x-w*.55,hip-h*.36,w*1.1,h*.34,w*.18);ctx.fill();
+   if(back){ctx.fillStyle='#fff';ctx.font=`900 ${Math.round(h*.16)}px system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(num),b.x,hip-h*.2)}
+   ctx.fillStyle='#E9B48A';ctx.beginPath();ctx.arc(b.x,hip-h*.45,w*.38,0,7);ctx.fill();ctx.fillStyle='#3A2516';ctx.beginPath();ctx.arc(b.x,hip-h*.47,w*.38,back?0:Math.PI,back?7:Math.PI*2);ctx.fill()};
+  c.loop(dt=>{T+=dt;
+   if(t0&&!over&&left()<=0)finish(false);
+   const goal=n/target*D;s+=(goal-s)*Math.min(1,dt*12);stride+=dt*(T-lastTap<.35?14:2);
+   // stands and pitch
+   const sky=ctx.createLinearGradient(0,0,0,HZ);sky.addColorStop(0,'#0A0F1A');sky.addColorStop(1,'#17253D');ctx.fillStyle=sky;ctx.fillRect(0,0,W,HZ);
+   for(const[x,y,col]of crowd){ctx.fillStyle=col;ctx.fillRect(x,y,3,3)}
+   ctx.fillStyle='#0F2C63';ctx.fillRect(0,HZ-14,W,14);ctx.fillStyle='rgba(56,216,255,.5)';for(let x=8;x<W;x+=80)ctx.fillRect(x,HZ-10,50,6);
+   ctx.fillStyle='#1D7036';ctx.fillRect(0,HZ,W,H-HZ);
+   const z0=CB*.5;for(let k=Math.floor((s-CB)/3)-1;k<Math.ceil((s+200)/3);k++){if(k%2)continue;const za=Math.max(z0,k*3-s+CB),zb=k*3+3-s+CB;if(zb<=za)continue;const ya=P(0,0,za).y,yb=P(0,0,zb).y;ctx.fillStyle='#23803F';ctx.fillRect(0,yb,W,ya-yb+1)}
+   // touchline-style lane markings either side, running to the ball
+   ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2;for(const x of[-4.2,4.2]){const a=P(x,0,z0),b=P(x,0,300);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}
+   // distance marks every 5 m
+   for(let m=5;m<D;m+=5){const z=m-s+CB;if(z<z0)continue;const a=P(-4.2,0,z),b=P(4.2,0,z);ctx.strokeStyle='rgba(255,255,255,.18)';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}
+   // ball, then the rival and our player, far to near
+   const zb=D-s+CB+.6,bp=P(0,.11,zb);
+   const rz=rivalS()-s+CB,rx=2.6-Math.min(1,rivalS()/D)*2.1;
+   const draws=[[zb,()=>{ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(bp.x,P(0,0,zb).y,Math.max(3,.14*bp.k),Math.max(1,.04*bp.k),0,0,7);ctx.fill();ballAt(ctx,bp.x,bp.y,Math.max(4,.11*bp.k*2.2))}],
+    [CB,()=>runner(-.55,CB,'#E0353B',9,stride,true)]];
+   if(rz>z0*1.2)draws.push([rz,()=>runner(rx,rz,'#2E6BE0',4,stride*.9+(t0?T*13:0),true)]);
+   draws.sort((a,b)=>b[0]-a[0]).forEach(d=>d[1]());
+   // clock and distance
+   ctx.fillStyle='rgba(0,0,0,.5)';ctx.beginPath();ctx.roundRect(W/2-58,10,116,46,6);ctx.fill();
+   ctx.fillStyle=left()<1.5&&t0?'#FF6B6B':'#fff';ctx.font='900 24px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(left().toFixed(1),W/2,28);
+   ctx.fillStyle='#C9D3DD';ctx.font='700 11px system-ui,sans-serif';ctx.fillText(`${Math.max(0,D-s).toFixed(0)} m to the ball`,W/2,47);
+   // race bar: you (red) and the defender (blue) heading for the ball
+   const bx=W*.12,bw=W*.76,by=H-14;ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.roundRect(bx-10,by-9,bw+20,18,9);ctx.fill();ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(bx,by-1,bw,2);
+   ballAt(ctx,bx+bw,by,5);for(const[v,col]of[[rivalS(),'#2E6BE0'],[s,'#E0353B']]){ctx.fillStyle=col;ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(bx+bw*Math.min(1,v/D),by,5.5,0,7);ctx.fill();ctx.stroke()}});
+  $('#tb2').onpointerdown=e=>{e.preventDefault();tap()};api.key(e=>{if(e.key===' '&&!e.repeat){e.preventDefault();tap()}});
+  c.msg('Tap to start sprinting');api.top(`<b>0</b> / ${target} taps`)}}
 ,
-cones:{ic:'🟠',name:'Cone Drill',d:'Tap each cone as it lights up, as many as you can in 10 seconds.',best:'+5 / 10 / 15 pts · 1–6 XP',
+cones:{ic:'🟠',name:'Cone Drill',d:'Tap each cone as it lights up. Reach the target inside 10 seconds.',best:'+5 / 10 / 15 pts · 1–6 XP',
  lv:{easy:'Target: 12 cones.',medium:'Target: 16 cones.',hard:'Target: 20 cones. A wrong tap costs a cone.'},
- run(api){const target={easy:12,medium:16,hard:20}[api.lv];let hits=0,lit=-1,t0=0,over=false;
+ run(api){const target={easy:12,medium:16,hard:20}[api.lv];let hits=0,lit=-1,t0=0,over=false,tm=0;
   api.el.innerHTML=`<div class="clock" id="cc">10.0</div><div class="msg" id="cmg">Tap the lit cone to start</div><div class="cones">${[...Array(9)].map((_,k)=>`<button data-c="${k}" aria-label="Cone ${k+1}">▲</button>`).join('')}</div>`;
   const bs=[...api.el.querySelectorAll('[data-c]')];const light=()=>{let n;do n=ri(9,api.r);while(n===lit);lit=n;bs.forEach((b,k)=>b.classList.toggle('lit',k===lit))};
-  const end=()=>{over=true;bs.forEach(b=>b.classList.remove('lit'));$('#cmg').textContent=hits>=target?'Lightning feet! ⚡':`${target-hits} short of the target`;api.after(()=>api.finish({...fracR(api.lv,hits/target,10),txt:`${hits} cones (target ${target})`}),900)};
-  bs.forEach((b,k)=>b.onpointerdown=e=>{e.preventDefault();if(over)return;if(k===lit){if(!t0){t0=performance.now();$('#cmg').textContent='Keep going!';const tm=api.every(()=>{const left=Math.max(0,1e4-(performance.now()-t0));$('#cc').textContent=(left/1000).toFixed(1);if(left<=0&&!over){clearInterval(tm);end()}},50)}hits++;light()}
+  const end=()=>{over=true;clearInterval(tm);bs.forEach(b=>b.classList.remove('lit'));$('#cmg').textContent=hits>=target?`Target reached in ${((performance.now()-t0)/1000).toFixed(1)} s! ⚡`:`${target-hits} short of the target`;api.after(()=>api.finish({...fracR(api.lv,hits/target,10),txt:`${hits} cones (target ${target})`}),900)};
+  bs.forEach((b,k)=>b.onpointerdown=e=>{e.preventDefault();if(over)return;if(k===lit){if(!t0){t0=performance.now();$('#cmg').textContent='Keep going!';tm=api.every(()=>{const left=Math.max(0,1e4-(performance.now()-t0));$('#cc').textContent=(left/1000).toFixed(1);if(left<=0&&!over)end()},50)}hits++;if(hits>=target){api.top(`<b>${hits}</b> / ${target} cones`);$('#cc').textContent=(Math.max(0,1e4-(performance.now()-t0))/1000).toFixed(1);return end()}light()}
    else if(t0&&api.lv==='hard'){hits=Math.max(0,hits-1);b.classList.add('miss');setTimeout(()=>b.classList.remove('miss'),200)}api.top(`<b>${hits}</b> / ${target} cones`)});
   light();api.top(`<b>0</b> / ${target} cones`)}}
 ,
