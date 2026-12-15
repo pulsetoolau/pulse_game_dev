@@ -68,9 +68,9 @@ pen:{ic:'🦶',name:'Penalty Kick',d:'Beat the keeper from the spot. Tap to stop
   const sweep=t=>-.08+1.16*(.5-.5*Math.cos(t*L.sx*Math.PI*2)),meter=t=>.5-.5*Math.cos(t*L.ps*Math.PI*2);
   // Line sets where across the goal; power sets the height (BAR = level with the crossbar) and the pace: soft shots are slow.
   const kick=(a,p)=>({tp:{x:gx+a*gw,y:Math.min(gb-R1*1.1,gb-p/BAR*gh)},fly:.62-.2*p,q:p<.3?'weak':'clean'});
-  const bar=p=>{const bx=sp.x+R0*3.4,bh=Math.min(120,(H-gb)*.62),by=sp.y+R0-bh,bw=14,yb=by+bh*(1-BAR);ctx.fillStyle='rgba(0,0,0,.55)';ctx.beginPath();ctx.roundRect(bx-5,by-5,bw+10,bh+10,8);ctx.fill();
-   ctx.fillStyle='rgba(224,53,59,.35)';ctx.fillRect(bx,by,bw,yb-by);const g=ctx.createLinearGradient(0,by+bh,0,by);g.addColorStop(0,'#2E7BD6');g.addColorStop(.75,'#38D8FF');g.addColorStop(.82,'#FFD23C');g.addColorStop(1,'#FF4040');ctx.fillStyle=g;ctx.fillRect(bx,by+bh*(1-p),bw,bh*p);
-   ctx.fillStyle='#F4F6F8';ctx.fillRect(bx-5,yb-1.5,bw+10,3);ctx.font='800 10px system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText('BAR',bx+bw+8,yb);
+  const bar=p=>{const bx=sp.x+R0*3.4,bh=Math.min(120,(H-gb)*.62),by=sp.y+R0-bh,bw=14;ctx.fillStyle='rgba(0,0,0,.55)';ctx.beginPath();ctx.roundRect(bx-5,by-5,bw+10,bh+10,8);ctx.fill();
+   const g=ctx.createLinearGradient(0,by+bh,0,by);g.addColorStop(0,'#2E7BD6');g.addColorStop(.5,'#38D8FF');g.addColorStop(1,'#FF4040');ctx.fillStyle=g;ctx.fillRect(bx,by+bh*(1-p),bw,bh*p);
+   
    ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(bx-10,by+bh*(1-p)-6);ctx.lineTo(bx-2,by+bh*(1-p));ctx.lineTo(bx-10,by+bh*(1-p)+6);ctx.fill();ctx.fillRect(bx,by+bh*(1-p)-1.5,bw,3)};
   const idle=()=>({c:{x:W/2+bias+Math.sin(T*1.7)*gw*.03,y:gb-kh/2-Math.abs(Math.sin(T*3.4))*kh*.03},phi:0,e:0});
   const pose=(P,tau)=>{const p=Math.max(0,Math.min(1,(tau-L.del)/L.dive)),e=1-Math.pow(1-p,2.2);return{c:{x:P.c0.x+(P.cd.x-P.c0.x)*e,y:P.c0.y+(P.cd.y-P.c0.y)*e},phi:P.phi*e,e}};
