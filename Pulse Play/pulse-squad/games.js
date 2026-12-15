@@ -56,16 +56,22 @@ bins:{ic:'🥅',name:'Top Bins',d:'Stop the moving aim twice to place your shot.
    requestAnimationFrame(loop)};
   api.top(`Shot <b>1</b>/3 · 0 pts`);requestAnimationFrame(loop)}}
 ,
-pen:{ic:'🦶',name:'Penalty Kick',d:'Beat the keeper from the spot. Hold on the goal to aim and let go to shoot. Go for the corners, but the closer to the post, the bigger the risk. 5 penalties.',best:'+5 / 10 / 15 pts · 1–6 XP',
- lv:{easy:'Steady aim. The keeper often guesses wrong and gets down late.',medium:'Shakier aim. The keeper reads your side more often.',hard:'Shaky aim. A sharp keeper who reads most kicks and gets down fast.'},
- run(api){const c=cvSetup(api,'<p class="sub" style="text-align:center;margin-top:10px">Hold on the goal to aim · let go to shoot · watch the keeper shift his weight · 4 goals out of 5 is full marks</p>'),ctx=c.ctx,W=c.W,H=c.H;
-  const L={easy:{wob:.022,read:.3,del:.22,reach:.27,dive:.6},medium:{wob:.04,read:.45,del:.15,reach:.31,dive:.5},hard:{wob:.055,read:.58,del:.1,reach:.33,dive:.45}}[api.lv];
-  const N=5,FLY=.55,KIT='#F2C230',gw=Math.min(W*.86,H*1.2),gh=gw/3,gx=(W-gw)/2,gy=Math.max(H*.2,64),gb=gy+gh,kh=gh*.74,pw=Math.max(5,gw*.016),hz=gb-gh*.32,
+pen:{ic:'🦶',name:'Penalty Kick',d:'Beat the keeper from the spot. Tap to stop the line where you want the ball to go, then tap to set the power: more power, higher shot. Too much and it flies over the bar. 5 penalties.',best:'+5 / 10 / 15 pts · 1–6 XP',
+ lv:{easy:'Slow line and power meter. The keeper often guesses wrong.',medium:'Quicker line and meter. The keeper reads you more often.',hard:'Fast line and meter. A sharp keeper who reads most kicks.'},
+ run(api){const c=cvSetup(api,'<p class="sub" style="text-align:center;margin-top:10px">Tap to pick your line · tap to set the power (more power = higher) · Space works too · 4 goals out of 5 is full marks</p>'),ctx=c.ctx,W=c.W,H=c.H;
+  const L={easy:{sx:.42,ps:.5,read:.3,del:.22,reach:.27,dive:.6},medium:{sx:.6,ps:.7,read:.45,del:.15,reach:.31,dive:.5},hard:{sx:.85,ps:.95,read:.58,del:.1,reach:.33,dive:.45}}[api.lv];
+  let FLY=.45,t0=0,ax=.5;const N=5,BAR=.82,KIT='#F2C230',gw=Math.min(W*.86,H*1.2),gh=gw/3,gx=(W-gw)/2,gy=Math.max(H*.2,64),gb=gy+gh,kh=gh*.74,pw=Math.max(5,gw*.016),hz=gb-gh*.32,
    sp={x:W/2,y:gb+(H-gb)*.7},R0=Math.max(9,W*.024),R1=Math.max(5,gw*.016),rr=Math.max(10,gw*.032),bt=gy+gh*.1,bb=gb-gh*.08,bl=gx+gw*.04,br=gx+gw*.96;
   const crowd=[];for(let i=0;i<300;i++)crowd.push([api.r()*W,6+api.r()*(hz-32),['#3A4A66','#5B6B8A','#7A2E3B','#2E5B7A','#8A8F99','#4C3A66'][ri(6,api.r)]]);
-  let k=0,goals=0,st='ready',aim=null,off=0,T=0,ks=null,bias=0;const log=[],res=[];
+  let k=0,goals=0,st='x',T=0,ks=null,bias=0;const log=[],res=[];
   const top=()=>api.top(`Penalty <b>${Math.min(k+1,N)}</b>/${N} · ${goals} scored`);
-  const wob=()=>{const a=gw*L.wob;return{x:a*(Math.sin(T*2.3)+.5*Math.sin(T*5.3+1))/1.5,y:a*(Math.cos(T*1.9+.5)+.5*Math.sin(T*4.4))/1.5}};
+  const sweep=t=>-.08+1.16*(.5-.5*Math.cos(t*L.sx*Math.PI*2)),meter=t=>.5-.5*Math.cos(t*L.ps*Math.PI*2);
+  // Line sets where across the goal; power sets the height (BAR = level with the crossbar) and the pace: soft shots are slow.
+  const kick=(a,p)=>({tp:{x:gx+a*gw,y:Math.min(gb-R1*1.1,gb-p/BAR*gh)},fly:.62-.2*p,q:p<.3?'weak':'clean'});
+  const bar=p=>{const bx=sp.x+R0*3.4,bh=Math.min(120,(H-gb)*.62),by=sp.y+R0-bh,bw=14,yb=by+bh*(1-BAR);ctx.fillStyle='rgba(0,0,0,.55)';ctx.beginPath();ctx.roundRect(bx-5,by-5,bw+10,bh+10,8);ctx.fill();
+   ctx.fillStyle='rgba(224,53,59,.35)';ctx.fillRect(bx,by,bw,yb-by);const g=ctx.createLinearGradient(0,by+bh,0,by);g.addColorStop(0,'#2E7BD6');g.addColorStop(.75,'#38D8FF');g.addColorStop(.82,'#FFD23C');g.addColorStop(1,'#FF4040');ctx.fillStyle=g;ctx.fillRect(bx,by+bh*(1-p),bw,bh*p);
+   ctx.fillStyle='#F4F6F8';ctx.fillRect(bx-5,yb-1.5,bw+10,3);ctx.font='800 10px system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText('BAR',bx+bw+8,yb);
+   ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(bx-10,by+bh*(1-p)-6);ctx.lineTo(bx-2,by+bh*(1-p));ctx.lineTo(bx-10,by+bh*(1-p)+6);ctx.fill();ctx.fillRect(bx,by+bh*(1-p)-1.5,bw,3)};
   const idle=()=>({c:{x:W/2+bias+Math.sin(T*1.7)*gw*.03,y:gb-kh/2-Math.abs(Math.sin(T*3.4))*kh*.03},phi:0,e:0});
   const pose=(P,tau)=>{const p=Math.max(0,Math.min(1,(tau-L.del)/L.dive)),e=1-Math.pow(1-p,2.2);return{c:{x:P.c0.x+(P.cd.x-P.c0.x)*e,y:P.c0.y+(P.cd.y-P.c0.y)*e},phi:P.phi*e,e}};
   const seg=q=>{const dx=Math.sin(q.phi),dy=-Math.cos(q.phi);return[{x:q.c.x-dx*kh*.5,y:q.c.y-dy*kh*.5},{x:q.c.x+dx*kh*(.5+.2*q.e),y:q.c.y+dy*kh*(.5+.2*q.e)}]};
@@ -81,15 +87,14 @@ pen:{ic:'🦶',name:'Penalty Kick',d:'Beat the keeper from the spot. Hold on the
    if(((Math.abs(X)<=hw||Math.abs(X-gw)<=hw)&&Y>=-hw&&Y<=gh)||(Math.abs(Y)<=hw&&X>=-hw&&X<=gw+hw))return'wood';
    if(X<0||X>gw)return'wide';if(Y<0)return'over';
    return dseg(tp,seg(pose(P,FLY)))<=rr+R1?'save':'goal'};
-  const shoot=()=>{const w=wob(),tp={x:aim.x+w.x,y:aim.y-off+w.y},P=plan(tp,idle().c,api.r);ks={tp,P,out:judge(tp,P),t:0};st='fly';c.msg('')};
+  const shoot=()=>{const p=meter(T-t0),K=kick(ax,p);FLY=K.fly;const P=plan(K.tp,idle().c,api.r);ks={tp:K.tp,P,out:judge(K.tp,P),t:0,p,q:K.q};st='fly';c.msg('')};
   const MSG={goal:'GOAL! ⚽',save:'Saved! 🧤',wood:'Woodwork! Off the post',wide:'Wide!',over:'Over the bar!'};
   const settle=()=>{ks.done=1;const g=ks.out==='goal',X=(ks.tp.x-gx)/gw,Y=(ks.tp.y-gy)/gh;let m=MSG[ks.out];
-   if(g&&Y<.3&&(X<.15||X>.85))m='TOP BINS! ⚽';if(ks.out==='wood'&&Math.abs(ks.tp.y-gy)<=pw)m='Woodwork! Off the bar';
+   if(g&&Y<.3&&(X<.15||X>.85))m='TOP BINS! ⚽';if(ks.out==='wood'&&Math.abs(ks.tp.y-gy)<=pw)m='Woodwork! Off the bar';if(ks.out==='save'&&ks.q==='weak')m='Saved! Not enough on it 🧤';
    if(g)goals++;res.push(g);log.push([`Penalty ${k+1}: ${m}`,g]);c.msg(m);top();
-   api.after(()=>{k++;if(k>=N)return api.finish({...fracR(api.lv,goals/4,10),txt:`${goals}/${N} penalties scored`,html:rev(log)});ks=null;st='ready';bias=(api.r()-.5)*gw*.07;c.msg(`Penalty ${k+1}/${N}: hold on the goal to aim`);top()},1500)};
-  c.cv.onpointerdown=e=>{if(st!=='ready')return;e.preventDefault();try{c.cv.setPointerCapture(e.pointerId)}catch(_){}off=e.pointerType==='touch'?Math.min(60,H*.1):0;aim=c.pt(e);st='aim';c.msg('Let go to shoot')};
-  c.cv.onpointermove=e=>{if(st==='aim'||(st==='ready'&&e.pointerType==='mouse')){aim=c.pt(e);if(st==='ready')off=0}};
-  c.cv.onpointerup=c.cv.onpointercancel=()=>{if(st==='aim')shoot()};
+   api.after(()=>{k++;if(k>=N)return api.finish({...fracR(api.lv,goals/4,10),txt:`${goals}/${N} penalties scored`,html:rev(log)});ks=null;st='x';t0=T;bias=(api.r()-.5)*gw*.07;c.msg(`Penalty ${k+1}/${N}: tap to pick your line`);top()},1500)};
+  const tap=()=>{if(st==='x'){ax=sweep(T-t0);st='p';t0=T;c.msg('Tap to set the power')}else if(st==='p')shoot()};
+  c.cv.onpointerdown=e=>{e.preventDefault();tap()};api.key(e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();tap()}});
   const ballPos=()=>{const{tp,t,out,P}=ks;
    if(t<=FLY){const s=t/FLY;return{x:sp.x+(tp.x-sp.x)*s,y:sp.y+(tp.y-sp.y)*s-Math.sin(Math.PI*s)*H*.03,r:R0+(R1-R0)*Math.pow(s,.7)}}
    const u=Math.min(1,(t-FLY)/.7);
@@ -131,10 +136,12 @@ pen:{ic:'🦶',name:'Penalty Kick',d:'Beat the keeper from the spot. Hold on the
    posts();keeper(q);
    if(!behind&&!(ks&&ks.t>FLY+.7&&(ks.out==='wide'||ks.out==='over'))){ctx.fillStyle='rgba(0,0,0,.3)';if(!ks||ks.t<FLY){const s=ks?ks.t/FLY:0;ctx.beginPath();ctx.ellipse(b.x,sp.y+(gb-sp.y)*s+b.r*.8,b.r*.9,b.r*.3,0,0,7);ctx.fill()}ballAt(ctx,b.x,b.y,b.r)}
    if(ks&&ks.t<.35){const u=ks.t/.35;ctx.strokeStyle=`rgba(255,210,60,${1-u})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(sp.x,sp.y,R0*(1.3+u*2.5),0,7);for(let i=0;i<8;i++){const a=i*Math.PI/4;ctx.moveTo(sp.x+Math.cos(a)*R0*(1.6+u*2),sp.y+Math.sin(a)*R0*(1.6+u*2));ctx.lineTo(sp.x+Math.cos(a)*R0*(2.4+u*3),sp.y+Math.sin(a)*R0*(2.4+u*3))}ctx.stroke()}
-   if(aim&&(st==='aim'||st==='ready')){const w=st==='aim'?wob():{x:0,y:0};const x=aim.x+w.x,y=aim.y-off+w.y;if(st==='aim'){ctx.setLineDash([4,6]);ctx.strokeStyle='rgba(56,216,255,.35)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(sp.x,sp.y);ctx.lineTo(x,y);ctx.stroke();ctx.setLineDash([])}ret(x,y,st==='aim'?1:.45)}
+   if(st==='p')bar(meter(T-t0));else if(ks&&ks.t<1.2)bar(ks.p);
+   if(st==='x'||st==='p'){const a=st==='x'?sweep(T-t0):ax,x=gx+a*gw;ctx.strokeStyle=st==='x'?'rgba(56,216,255,.9)':'#38D8FF';ctx.lineWidth=st==='x'?3:4;ctx.setLineDash(st==='x'?[8,6]:[]);ctx.beginPath();ctx.moveTo(x,gy-gh*.18);ctx.lineTo(x,gb);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='#38D8FF';ctx.beginPath();ctx.moveTo(x-8,gy-gh*.18-10);ctx.lineTo(x+8,gy-gh*.18-10);ctx.lineTo(x,gy-gh*.18);ctx.fill()}
    for(let i=0;i<N;i++){const x=W/2+(i-(N-1)/2)*22,y=H-16;ctx.beginPath();ctx.arc(x,y,7,0,7);if(i<res.length){ctx.fillStyle=res[i]?'#3DBE6B':'#E0353B';ctx.fill()}else{ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2;ctx.stroke()}}});
-  if(PRACTICE_ON)window.__pen={sim:(nx,ny,n=2000)=>{const o={goal:0,save:0,wood:0,wide:0,over:0},T0=T,b0=bias;for(let i=0;i<n;i++){T=Math.random()*1000;bias=(Math.random()-.5)*gw*.07;const w=wob(),tp={x:gx+nx*gw+w.x,y:gy+ny*gh+w.y};o[judge(tp,plan(tp,idle().c,Math.random))]++}T=T0;bias=b0;for(const x in o)o[x]=Math.round(o[x]/n*100);return o}};
-  c.msg(`Penalty 1/${N}: hold on the goal to aim`);top()}}
+  if(PRACTICE_ON)window.__pen={sim:(nx,ny,n=2000,ms=45)=>{const o={goal:0,save:0,wood:0,wide:0,over:0},T0=T,b0=bias,F0=FLY;for(let i=0;i<n;i++){T=Math.random()*1000;bias=(Math.random()-.5)*gw*.07;const gs=()=>Math.sqrt(-2*Math.log(Math.random()||1e-9))*Math.cos(2*Math.PI*Math.random())*ms/1000,tx=Math.acos(1-2*(nx+.08)/1.16)/(2*Math.PI*L.sx),tp0=Math.acos(1-2*(1-ny)*BAR)/(2*Math.PI*L.ps),K=kick(sweep(tx+gs()),meter(tp0+gs()));FLY=K.fly;o[judge(K.tp,plan(K.tp,idle().c,Math.random))]++}T=T0;bias=b0;FLY=F0;for(const x in o)o[x]=Math.round(o[x]/n*100);return o}};
+  t0=T;c.msg(`Penalty 1/${N}: tap to pick your line`);top()}}
 ,
 keepy:{ic:'⚽',name:'Keepy-Uppy',d:'First touch: tap the ball to keep it in the air.',best:'+5 / 10 / 15 pts · 1–6 XP',
  lv:{easy:'Big ball, slow drop. Target 10 touches.',medium:'Normal ball. Target 12 touches.',hard:'Small ball, fast drop. Target 15 touches.'},
