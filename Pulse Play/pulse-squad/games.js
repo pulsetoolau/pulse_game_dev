@@ -352,7 +352,8 @@ jockey:{ic:'↔️',name:'Jockey',d:"The winger throws dummies before he bursts 
   const round=()=>{const my=++tok,f=ri(maxF+1,api.r);let t=600;phase='wait';$('#jm').textContent=`Duel ${k+1}: stay on your toes…`;api.top(`Duel <b>${k+1}</b>/3 · ${won} won`);show(-1);
    for(let j=0;j<f;j++){const s=ri(2,api.r);api.after(()=>{if(my!==tok)return;phase='feint';show(s,fCol)},t);t+=fMs;api.after(()=>{if(my!==tok)return;phase='wait';show(-1)},t);t+=300+api.r()*300}
    const s=ri(2,api.r);api.after(()=>{if(my!==tok)return;phase='go';side=s;show(s,'#FF4040')},t);api.after(()=>{if(my!==tok||phase!=='go')return;end('Burned for pace! 💨',0)},t+win)};
-  const act=s=>{if(phase==='feint')return end('Sold the dummy! 🤦',0);if(phase==='wait')return end('Dived in too early!',0);if(phase==='go')end(s===side?'Stayed with him. Ball won! 🛡️':'Wrong way!',s===side?1:0)};
+  const flash=s=>{const b=api.el.querySelector(`[data-s="${s}"]`);if(!b)return;b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('hit'),350)};
+  const act=s=>{flash(s);if(phase==='feint')return end('Sold the dummy! 🤦',0);if(phase==='wait')return end('Dived in too early!',0);if(phase==='go')end(s===side?'Stayed with him. Ball won! 🛡️':'Wrong way!',s===side?1:0)};
   api.el.querySelectorAll('[data-s]').forEach(b=>b.onpointerdown=e=>{e.preventDefault();act(+b.dataset.s)});api.key(e=>{if(e.key==='ArrowLeft')act(0);if(e.key==='ArrowRight')act(1)});
   api.after(round,500)}}
 ,
