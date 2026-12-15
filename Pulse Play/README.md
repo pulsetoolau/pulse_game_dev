@@ -38,6 +38,8 @@ The same games and bonuses in three layouts that keep the daily mini-games and t
 
 They share `shared/hub.js` and `shared/hub.css`. Once one is chosen, the other two pages can be deleted.
 
+Every page loads `shared/sport.css` last. It gives the site the PulseSport look (the main website): near-black background with a faint network of lines (`shared/net.svg`), flat charcoal panels, small corners, grey tabs and spaced-out uppercase labels. Remove that one link to go back to the old look.
+
 ### Question and club databases
 
 - `pick-the-answer/questions.js`: about 1,480 multiple-choice questions. Easy is for anyone who watches football, Medium for fans with decent knowledge, Hard for die-hard fans. Only settled facts: no records that are likely to be broken, and nothing that depends on a result still to come.

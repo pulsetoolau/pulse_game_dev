@@ -1,0 +1,100 @@
+/* PulseSport look: matches the main website (pulse sport dashboard / analysis pages).
+   Near-black page with a faint network of lines, flat charcoal panels, thin grey borders,
+   small 6-8px corners, spaced-out uppercase section labels, grey filled tabs, heavy white titles.
+   Loaded last on every page, so it wins over pulse.css and hub.css. */
+:root{--bg:#111113;--card:#1C1D20;--card2:#17181B;--line:#2C2D31;--line2:#3A3B40;--txt:#F4F4F5;--mut:#A1A1AA;
+ --glass:#1F2023;--glass2:#26272B;--gline:#2E2F34;--gline2:#4A4B51;
+ --acc:#3B82F6;--acc2:#93C5FD;--accglow:rgba(59,130,246,0);--sel:#2E3448;--selb:#5A6788}
+html,body{font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif!important}
+html{background:#111113!important}body{background:transparent!important}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url(net.svg) 0 0/900px 900px repeat;
+ -webkit-mask-image:radial-gradient(ellipse 70% 80% at 50% 45%,rgba(0,0,0,.35),#000 80%);mask-image:radial-gradient(ellipse 70% 80% at 50% 45%,rgba(0,0,0,.35),#000 80%)}
+
+/* ── top bar ── */
+.top{background:rgba(12,12,13,.92)!important;backdrop-filter:blur(10px)!important;border-bottom:1px solid #1F2023!important}
+.brand{letter-spacing:0!important}
+.mark{background:#fff!important;border-radius:7px!important}
+.mark svg polyline{stroke:#111113}
+.htot span{background:none!important;border:0!important;padding:4px 6px!important;font-weight:800;font-size:14px}
+.htot .hv b{color:#fff!important}
+
+/* ── type ── */
+h1,.hn{font-family:Inter,system-ui,sans-serif!important;font-weight:900!important;letter-spacing:-1px!important;color:#fff!important;background:none!important;-webkit-text-fill-color:currentColor!important;filter:none!important}
+.eyebrow,.lsec,.howto h4,.lvh,#gnav .lsec{font-size:11px!important;font-weight:800!important;letter-spacing:2px!important;text-transform:uppercase;color:#D4D4D8!important}
+.sub,.foot{color:var(--mut)!important}
+
+/* ── the two sections become flat panels, tinted only at the border (like the leader cards) ── */
+.zone{border-radius:8px!important;padding:14px!important}
+.zone-daily{background:var(--card)!important;border:1px solid rgba(56,189,248,.28)!important}
+.zone-squad{background:var(--card)!important;border:1px solid rgba(167,139,250,.3)!important}
+.zic{border-radius:6px!important;background:#26272B!important;box-shadow:inset 0 0 0 1px var(--line2)!important;width:32px!important;height:32px!important;font-size:16px!important}
+.zone-daily .eyebrow{color:#7DD3FC!important}.zone-squad .eyebrow{color:#C4B5FD!important}
+.zh h2{font-weight:900!important;letter-spacing:-.3px}
+/* OVR looks like the "top rated" score box */
+.ovr{background:#16A34A!important;border:0!important;border-radius:5px!important;padding:6px 9px!important}
+.ovr b,.ovr small{color:#fff!important}
+
+/* ── list rows (games), like the fixture list ── */
+.lrow{background:transparent!important;border:1px solid transparent!important;border-bottom-color:var(--line)!important;border-radius:6px!important;backdrop-filter:none!important}
+.lrow:hover,.lrow:focus-visible{background:#26272B!important;border-color:var(--line2)!important}
+#gnav .lrow.cur,.zone-daily .lrow.cur,.zone-squad .lrow.cur{background:#26272B!important;border:1.5px solid #D4D4D8!important;box-shadow:none!important}
+.lrow.isdone{border-bottom-color:var(--line)!important}
+.lbadge{border-radius:4px!important;background:#2E2F34!important;border:1px solid #45464C!important;box-shadow:none!important}
+.lbadge.ok{background:#16A34A!important;border-color:#22C55E!important;box-shadow:none!important}
+.lic{border-radius:4px!important}
+.sqs,.pbx,.stat{background:#232427!important;border:1px solid var(--line)!important;border-radius:6px!important}
+.dprog{background:#232427!important;border:1px solid var(--line)!important;border-radius:6px!important}
+.dprog .pips i.on{background:var(--acc)!important;box-shadow:none!important}
+
+/* bonus cards: solid, no dashes or glow */
+.bonus{background:#17181B!important;border:1px solid var(--line)!important;border-radius:6px!important}
+.bonus.got{border-color:#45464C!important}
+.bpips i{border-radius:2px!important;background:#2E2F34!important;box-shadow:none!important}
+.bonus-volt .bpips i.on{background:#FACC15!important}
+.bonus-set .bpips i.on{background:var(--pc)!important}
+.bonus .bv{border-radius:4px!important}
+.devlib,.devg{border-radius:6px!important}
+
+/* ── game page: breadcrumb-style back, flat panels ── */
+.back,a.back{border-radius:5px!important;background:#17181B!important;border:1px solid var(--line2)!important;padding:6px 11px!important;min-height:34px!important;font-size:14px!important;font-weight:800!important}
+.back:hover{background:#26272B!important}
+.gtitle{font-weight:800!important}
+.hero{background:var(--card)!important;border:1px solid var(--line)!important;border-radius:8px!important;backdrop-filter:none!important}
+.howto,.note,.res,.qcard,.hintbox,.lvpk,.lbx,.club,.sc,.pt,.plan,.s,.setb,#gside .howto,#gside .legend{background:var(--card)!important;border:1px solid var(--line)!important;border-radius:8px!important;backdrop-filter:none!important;box-shadow:none!important}
+.note{border-left:3px solid var(--acc)!important}
+.hintbox{border-color:var(--line)!important}
+
+/* tabs / segmented controls: grey filled tab for the one that's on */
+.seg{background:transparent!important;border:1px solid var(--line)!important;border-radius:6px!important;padding:3px!important}
+.seg button{border-radius:5px!important;color:var(--mut)!important;font-weight:800!important}
+.seg button.on{background:#3A3B40!important;color:#fff!important;box-shadow:none!important}
+
+/* difficulty list: rows like the odds boxes */
+.lv3{background:#1F2023!important;border:1px solid var(--line)!important;border-radius:6px!important}
+.lv3:hover{background:#26272B!important;border-color:var(--line2)!important}
+.lv3.on,.lv3.on.lv3-easy,.lv3.on.lv3-medium,.lv3.on.lv3-hard{background:#26272B!important;border:1.5px solid #D4D4D8!important}
+.lv3.on::before{display:none}
+.lvb{border-radius:6px!important}
+
+/* buttons: flat, no gradients or glow */
+.go{border-radius:6px!important;background:var(--acc)!important;box-shadow:none!important;font-weight:800!important;letter-spacing:.2px}
+.go:hover{background:#2563EB!important}
+.go.alt{background:#232427!important;border:1px solid var(--line2)!important}
+body.squad-game .go:not(.react){background:#7C3AED!important}
+body.squad-game .go:not(.react):hover{background:#6D28D9!important}
+.btn{border-radius:6px!important}
+.seg button.on,.guess>button{box-shadow:none!important}
+.guess>button{background:var(--acc)!important;border-radius:6px!important}
+.guess input{background:#17181B!important;border:1px solid var(--line2)!important;border-radius:6px!important}
+.guess input:focus{border-color:#D4D4D8!important}
+.acl{background:#1C1D20!important;border:1px solid var(--line2)!important;border-radius:6px!important}
+.dtag,.vlt{background:var(--acc)!important;animation:none!important;box-shadow:none!important}
+.lvbadge{border-radius:4px!important}
+
+/* answer options, chips and result boxes */
+.opt{background:#1F2023!important;border:1px solid var(--line)!important;border-radius:6px!important}
+.opt:hover:not(:disabled){border-color:var(--line2)!important;background:#26272B!important}
+.opt.ok{background:#12301F!important;border-color:#22C55E!important}.opt.no{background:#331A1E!important;border-color:#EF4444!important}
+.dc,.lgc,.hchip,.hintb,.chipg{border-radius:5px!important}
+.cv,.cv canvas{border-radius:8px!important}
+.res .rw b{color:#fff!important}
