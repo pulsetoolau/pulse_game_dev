@@ -55,6 +55,19 @@ function topGoal(ctx,cx,y,hw,d,down){const s=down?1:-1;ctx.fillStyle='rgba(255,2
  for(let x=cx-hw;x<=cx+hw;x+=8){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y+s*d);ctx.stroke()}for(let k=1;k<4;k++){const yy=y+s*d*k/4;ctx.beginPath();ctx.moveTo(cx-hw,yy);ctx.lineTo(cx+hw,yy);ctx.stroke()}
  ctx.strokeStyle='#F4F6F8';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(cx-hw,y);ctx.lineTo(cx-hw,y+s*d);ctx.lineTo(cx+hw,y+s*d);ctx.lineTo(cx+hw,y);ctx.stroke()}
 function popText(ctx,pops,dt){for(const p of pops){p.t+=dt;ctx.globalAlpha=Math.max(0,1-p.t/1);ctx.fillStyle=p.bad?'#FF8080':'#FFC93C';ctx.font='900 19px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.txt,p.x,p.y-p.t*36);ctx.globalAlpha=1}return pops.filter(p=>p.t<1)}
+// Shared look for the VIS games: stands at the top, striped grass and a full pitch drawn in field units (100 wide, 120 long, attacking upwards).
+// X/Y map field units to the canvas, fp turns a pointer event into field units, timer draws the countdown under the stands, ring a glowing circle.
+function visField(api,extra){const c=cvSetup(api,extra),ctx=c.ctx,W=c.W,H=c.H,TOP=Math.round(H*.1),sy=(H-TOP-8)/121,sx=Math.min((W-24)/100,sy*1.8),s=Math.min(sx,sy),ox=(W-100*sx)/2,oy=TOP+4,stand=crowdStrip(api.r,W,TOP);
+ const X=x=>ox+x*sx,Y=y=>oy+y*sy;
+ const pitch=(dim=0)=>{stand(ctx,0);stripes(ctx,W,TOP,H,10);ctx.strokeStyle='rgba(255,255,255,.72)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.rect(X(0),Y(0),100*sx,120*sy);ctx.moveTo(X(0),Y(60));ctx.lineTo(X(100),Y(60));ctx.rect(X(30),Y(0),40*sx,18*sy);ctx.rect(X(41),Y(0),18*sx,6*sy);ctx.stroke();
+  ctx.beginPath();ctx.arc(X(50),Y(60),11*sy,0,7);ctx.stroke();ctx.beginPath();ctx.arc(X(50),Y(12),8*sy,Math.asin(.75),Math.PI-Math.asin(.75));ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,.8)';for(const[x,y]of[[50,60],[50,12]]){ctx.beginPath();ctx.arc(X(x),Y(y),2.5,0,7);ctx.fill()}
+  topGoal(ctx,X(50),Y(0),5*sx,Math.min(TOP*.5,4*s),false);
+  if(dim){ctx.fillStyle=`rgba(3,6,14,${dim})`;ctx.fillRect(0,TOP,W,H-TOP);const g=ctx.createRadialGradient(W/2,(TOP+H)/2,0,W/2,(TOP+H)/2,H*.7);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.6)');ctx.fillStyle=g;ctx.fillRect(0,TOP,W,H-TOP)}};
+ const timer=f=>{f=Math.max(0,Math.min(1,f));ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(0,TOP,W,5);ctx.fillStyle=f<.3?'#FF6B6B':'#FFC93C';ctx.fillRect(0,TOP,W*f,5)};
+ const ring=(x,y,r,col,dash,ry)=>{ctx.save();ctx.strokeStyle=col;ctx.lineWidth=3;ctx.shadowColor=col;ctx.shadowBlur=12;if(dash)ctx.setLineDash([6,5]);ctx.beginPath();ctx.ellipse(x,y,r,ry??r,0,0,7);ctx.stroke();ctx.restore()};
+ return{...c,TOP,s,sx,sy,X,Y,pitch,timer,ring,fp:e=>{const p=c.pt(e);return{x:(p.x-ox)/sx,y:(p.y-oy)/sy}}}}
 // Shared penalty-box view: crowd, pitch, goal with net, and a goalkeeper (pose q: centre c, lean phi, dive e).
 function goalView(c,r,o={}){const ctx=c.ctx,W=c.W,H=c.H,KIT='#F2C230',gw=o.gw||Math.min(W*.86,H*1.2),gh=gw/3,gx=o.gx??(W-gw)/2,gy=o.gy??Math.max(H*.2,64),gb=gy+gh,kh=gh*.74,pw=Math.max(5,gw*.016),hz=gb-gh*.32,
    sp=o.sp||{x:W/2,y:gb+(H-gb)*.7},R0=Math.max(9,W*.024),R1=Math.max(5,gw*.016),rr=Math.max(10,gw*.032),bt=gy+gh*.1,bb=gb-gh*.08,bl=gx+gw*.04,br=gx+gw*.96;
@@ -408,90 +421,143 @@ weighted:{ic:'🎱',name:'Weighted Ball',d:'Pull back to set the power, then add
 ,
 pass:{ic:'👀',name:'Spot the Pass',d:'Only one teammate has a clear passing lane. Spot it before the defenders vanish. 6 seconds a round, 3 rounds.',best:'+5 / 10 / 15 pts · 1–6 XP',
  lv:{easy:'3 teammates. Defenders vanish after 3 seconds.',medium:'4 teammates. Defenders vanish after 1.5 seconds.',hard:'5 teammates. Defenders vanish after 0.5 seconds.'},
- run(api){const nT={easy:3,medium:4,hard:5}[api.lv],nD={easy:3,medium:5,hard:6}[api.lv],P={x:50,y:110};let i=0,score=0;const log=[];
+ run(api){const nT={easy:3,medium:4,hard:5}[api.lv],nD={easy:3,medium:5,hard:6}[api.lv],hide={easy:3,medium:1.5,hard:.5}[api.lv],P={x:50,y:110};let i=0,score=0;const log=[];
   const seg=(p,a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy,u=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-a.x-u*dx,p.y-a.y-u*dy)};
   const gen=()=>{for(let g=0;g<3000;g++){const T=[],D=[];const far=(q,L,m)=>L.every(o=>Math.hypot(o.x-q.x,o.y-q.y)>m);
     while(T.length<nT){const q={x:8+api.r()*84,y:8+api.r()*60};if(far(q,T,16))T.push(q)}
-    let ok=true;while(D.length<nD){const q={x:8+api.r()*84,y:22+api.r()*70};if(far(q,D,9)&&far(q,T,9)&&Math.hypot(q.x-P.x,q.y-P.y)>14)D.push(q)}
+    while(D.length<nD){const q={x:8+api.r()*84,y:22+api.r()*70};if(far(q,D,9)&&far(q,T,9)&&Math.hypot(q.x-P.x,q.y-P.y)>14)D.push(q)}
     const st=T.map(t=>{const m=Math.min(...D.map(d=>seg(d,P,t)));return m>9?'c':m<5.5?'b':'x'});if(st.includes('x'))continue;
     if(st.filter(s=>s==='c').length===1)return{T,D,a:st.indexOf('c'),st}}return null};
-  const draw=()=>{const R=gen();if(!R){api.finish({...fracR(api.lv,score/3,10),txt:`${score}/3 passes found`});return}let done=false,t0=Date.now();
-   api.top(`Round <b>${i+1}</b>/3 · ${score} found`);
-   const svg=reveal=>`<svg viewBox="0 0 100 120" class="passv">${[0,1,2,3,4,5].map(k=>`<rect x="0" y="${k*20}" width="100" height="20" fill="${k%2?'#237A3F':'#1F6B37'}"/>`).join('')}
-    ${reveal?R.T.map((t,k)=>`<line x1="${P.x}" y1="${P.y}" x2="${t.x}" y2="${t.y}" stroke="${R.st[k]==='c'?'#3DBE6B':'#FF6B6B'}" stroke-width="1.4" ${R.st[k]==='c'?'':'stroke-dasharray="3 2"'}/>`).join(''):''}
-    <g id="defs">${R.D.map(d=>`<circle cx="${d.x}" cy="${d.y}" r="3.6" fill="#E0353B" stroke="#fff" stroke-width=".7"/>`).join('')}</g>
-    <circle cx="${P.x}" cy="${P.y}" r="4.4" fill="#FFC93C" stroke="#111" stroke-width=".8"/><text x="${P.x}" y="${P.y+1.6}" font-size="4.4" text-anchor="middle" font-weight="900" fill="#111">YOU</text>
-    ${R.T.map((t,k)=>`<g data-t="${k}" style="cursor:pointer"><circle cx="${t.x}" cy="${t.y}" r="8" fill="transparent"/><circle cx="${t.x}" cy="${t.y}" r="4.4" fill="#38D8FF" stroke="#fff" stroke-width=".8"/><text x="${t.x}" y="${t.y+1.6}" font-size="4.4" text-anchor="middle" font-weight="900" fill="#06202A">${k+1}</text></g>`).join('')}</svg>`;
-   api.el.innerHTML=`<div class="prog">${[0,1,2].map(k=>`<i class="${k<i?(log[k][1]?'ok':'no'):k===i?'cur':''}"></i>`).join('')}</div><div class="tbar"><i id="tb"></i></div><div class="qcard" style="padding:10px"><small>Tap the teammate (blue) you can pass to without a defender (red) cutting it out</small><div id="pv">${svg(false)}</div></div><div class="msg" id="pm"></div><div id="pn"></div>`;
-   const pick=k=>{if(done)return;done=true;const ok=k===R.a;if(ok)score++;log.push([`Round ${i+1}: ${ok?'found the open pass':k<0?'out of time':'that lane was blocked'}`,ok]);
-    $('#pv').innerHTML=svg(true);$('#pm').textContent=ok?'Defence-splitting pass! 👀':k<0?'Out of time':`Blocked! Player ${R.a+1} was open`;api.top(`Round <b>${i+1}</b>/3 · ${score} found`);
-    $('#pn').innerHTML=`<button class="go" id="px">${i<2?'Next round':'See results'}</button>`;$('#px').onclick=()=>{i++;i<3?draw():api.finish({...fracR(api.lv,score/3,10),txt:`${score}/3 passes found`,html:rev(log)})}};
-   api.el.querySelector('#pv').onclick=e=>{const g=e.target.closest('[data-t]');if(g)pick(+g.dataset.t)};
-   api.after(()=>{if(!done){const d=$('#defs');if(d)d.style.display='none'}},{easy:3000,medium:1500,hard:500}[api.lv]);   // defenders show for 3 / 1.5 / 0.5 s, then you pick from memory
-   const tm=api.every(()=>{if(done)return clearInterval(tm);const f=1-(Date.now()-t0)/6000,tb=$('#tb');if(tb)tb.style.width=Math.max(0,f*100)+'%';if(f<=0){clearInterval(tm);pick(-1)}},100)};
-  draw()}}
+  const F=visField(api,'<p class="sub" style="text-align:center;margin-top:10px">Tap the teammate (blue) you can pass to without a defender (red) cutting it out. The defenders vanish, so take a picture first.</p>'),ctx=F.ctx,X=F.X,Y=F.Y,R=Math.max(9,3.6*F.s);
+  let Rd=null,st='wait',t=0,pk=-1,ball=null,pops=[];
+  const fin=()=>api.finish({...fracR(api.lv,score/3,10),txt:`${score}/3 passes found`,html:rev(log)});
+  const next=()=>{if(i>=3||!(Rd=gen()))return fin();st='look';t=0;pk=-1;ball=null;F.msg('Find the open passing lane');api.top(`Round <b>${i+1}</b>/3 · ${score} found`)};
+  const pick=k=>{if(st!=='look')return;st='done';pk=k;const ok=k===Rd.a;if(ok)score++;
+   log.push([`Round ${i+1}: ${ok?'found the open pass':k<0?'out of time':'that lane was blocked'}`,ok]);F.msg(ok?'Defence-splitting pass! 👀':k<0?'Out of time':`Blocked! Number ${Rd.a+1} was open`);
+   if(k>=0){const q=Rd.T[k];let to=q;if(!ok){let bd=1e9;for(const d of Rd.D){const m=seg(d,P,q);if(m<bd){bd=m;to=d}}}ball={t:0,to};pops.push({x:X(to.x),y:Y(to.y)-R*1.6,t:0,txt:ok?'Through!':'Cut out',bad:!ok})}
+   api.top(`Round <b>${i+1}</b>/3 · ${score} found`);i++;api.after(next,2000)};
+  F.cv.onpointerdown=e=>{if(st!=='look')return;const p=F.fp(e);let b=-1,bd=13;Rd.T.forEach((q,k)=>{const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<bd){bd=d;b=k}});if(b>=0)pick(b)};
+  F.loop(dt=>{t+=dt;if(st==='look'&&t>=6)pick(-1);F.pitch();if(!Rd)return;const done=st==='done';
+   if(st==='look')F.timer(1-t/6);
+   // passing lanes once you've picked: green for the open one, red dashed for the ones a defender cuts out
+   if(done)Rd.T.forEach((q,k)=>{const open=Rd.st[k]==='c';ctx.save();ctx.lineWidth=open?4:2.5;ctx.strokeStyle=open?'#3DBE6B':'rgba(255,107,107,.85)';if(open){ctx.shadowColor='#3DBE6B';ctx.shadowBlur=12}else ctx.setLineDash([7,6]);
+    ctx.beginPath();ctx.moveTo(X(P.x),Y(P.y));ctx.lineTo(X(q.x),Y(q.y));ctx.stroke();ctx.restore()});
+   const da=done?1:t<hide?1:Math.max(0,1-(t-hide)/.3);if(da>0){ctx.globalAlpha=da;Rd.D.forEach(d=>topMan(ctx,X(d.x),Y(d.y),R,'#E0353B',''));ctx.globalAlpha=1}
+   Rd.T.forEach((q,k)=>{if(done&&(k===pk||k===Rd.a))F.ring(X(q.x),Y(q.y),R*1.7,k===Rd.a?'#3DBE6B':'#FF6B6B');topMan(ctx,X(q.x),Y(q.y),R,'#2E6BE0',String(k+1))});
+   topMan(ctx,X(P.x),Y(P.y),R,'#F2C230','YOU');
+   if(ball){ball.t+=dt;const u=Math.min(1,ball.t/.45),bx=P.x+(ball.to.x-P.x)*u,by=P.y-3+(ball.to.y-P.y+3)*u;ballAt(ctx,X(bx),Y(by),R*.45)}else ballAt(ctx,X(P.x),Y(P.y-3.2),R*.45);
+   pops=popText(ctx,pops,dt)});
+  api.after(next,400)}}
 ,
 scan:{ic:'📡',name:'Scan the Pitch',d:'Check your shoulder: the pitch flashes up, then goes dark. Tap where your unmarked teammate was. 3 rounds.',best:'+5 / 10 / 15 pts · 1–6 XP',
  lv:{easy:'3 seconds to scan, 3 teammates.',medium:'2 seconds to scan, 4 teammates.',hard:'1.2 seconds to scan, 5 teammates.'},
- run(api){const show={easy:3000,medium:2000,hard:1200}[api.lv],nT={easy:3,medium:4,hard:5}[api.lv],tol={easy:12,medium:10,hard:8}[api.lv];let i=0,score=0;const log=[];
+ run(api){const show={easy:3,medium:2,hard:1.2}[api.lv],nT={easy:3,medium:4,hard:5}[api.lv],tol={easy:12,medium:10,hard:8}[api.lv];let i=0,score=0;const log=[];
   const gen=()=>{for(let g=0;g<2000;g++){const T=[],D=[];const far=(q,L,m)=>L.every(o=>Math.hypot(o.x-q.x,o.y-q.y)>m);
     while(T.length<nT){const q={x:10+api.r()*80,y:10+api.r()*80};if(far(q,T,22))T.push(q)}const free=ri(nT,api.r);let ok=true;
     T.forEach((t,k)=>{if(k===free)return;const a=api.r()*6.28;D.push({x:t.x+Math.cos(a)*6,y:t.y+Math.sin(a)*6})});
     for(let j=0;j<2;j++){const q={x:8+api.r()*84,y:8+api.r()*90};D.push(q)}
     if(D.some(d=>d.x<4||d.x>96||d.y<4||d.y>110))ok=false;if(D.some(d=>Math.hypot(d.x-T[free].x,d.y-T[free].y)<16))ok=false;
     if(T.some((t,k)=>k!==free&&D.every(d=>Math.hypot(d.x-t.x,d.y-t.y)>9)))ok=false;if(ok)return{T,D,free}}return null};
-  const pitch=`${[0,1,2,3,4,5].map(k=>`<rect x="0" y="${k*20}" width="100" height="20" fill="${k%2?'#237A3F':'#1F6B37'}"/>`).join('')}<line x1="0" y1="60" x2="100" y2="60" stroke="rgba(255,255,255,.4)" stroke-width=".5"/><circle cx="50" cy="60" r="10" fill="none" stroke="rgba(255,255,255,.4)" stroke-width=".5"/>`;
-  const draw=()=>{const R=gen();let phase='show',done=false;api.top(`Round <b>${i+1}</b>/3 · ${score} found`);
-   const ply=(hl,tap)=>`${R.D.map(d=>`<circle cx="${d.x}" cy="${d.y}" r="3.4" fill="#E0353B" stroke="#fff" stroke-width=".6"/>`).join('')}${R.T.map((t,k)=>`<circle cx="${t.x}" cy="${t.y}" r="3.8" fill="#38D8FF" stroke="${hl&&k===R.free?'#C6F24E':'#fff'}" stroke-width="${hl&&k===R.free?1.6:.6}"/>`).join('')}${hl?`<circle cx="${R.T[R.free].x}" cy="${R.T[R.free].y}" r="${tol}" fill="none" stroke="#C6F24E" stroke-dasharray="2 2" stroke-width=".6"/>`:''}${tap?`<circle cx="${tap.x}" cy="${tap.y}" r="2" fill="#FFC93C"/>`:''}`;
-   api.el.innerHTML=`<div class="prog">${[0,1,2].map(k=>`<i class="${k<i?(log[k][1]?'ok':'no'):k===i?'cur':''}"></i>`).join('')}</div><div class="tbar"><i id="tb"></i></div><div class="qcard" style="padding:10px"><small id="sq">Scan! Find the blue teammate with no red defender near him</small><svg viewBox="0 0 100 120" class="passv" id="sv">${pitch}<g id="pl">${ply(false)}</g></svg></div><div class="msg" id="sm"></div><div id="sn"></div>`;
-   const t0=Date.now(),tm=api.every(()=>{const f=1-(Date.now()-t0)/show,tb=$('#tb');if(tb)tb.style.width=Math.max(0,f*100)+'%';if(f<=0){clearInterval(tm);phase='tap';$('#pl').innerHTML='';$('#sq').textContent='Lights out. Tap where the free teammate was'}},50);
-   $('#sv').onclick=e=>{if(phase!=='tap'||done)return;done=true;const r=$('#sv').getBoundingClientRect(),p={x:(e.clientX-r.left)/r.width*100,y:(e.clientY-r.top)/r.height*120},d=Math.hypot(p.x-R.T[R.free].x,p.y-R.T[R.free].y),ok=d<=tol;if(ok)score++;
-    log.push([`Round ${i+1}: ${ok?'spotted the free man':'missed him'}`,ok]);$('#pl').innerHTML=ply(true,p);$('#sm').textContent=ok?'Head up, great awareness! 📡':'Not there. He was in the green ring';api.top(`Round <b>${i+1}</b>/3 · ${score} found`);
-    $('#sn').innerHTML=`<button class="go" id="sx">${i<2?'Next round':'See results'}</button>`;$('#sx').onclick=()=>{i++;i<3?draw():api.finish({...fracR(api.lv,score/3,10),txt:`${score}/3 free teammates found`,html:rev(log)})}}};
-  draw()}}
+  const F=visField(api,'<p class="sub" style="text-align:center;margin-top:10px">Scan while the pitch is lit. When the lights go out, tap where your free teammate (blue, no red defender near him) was standing.</p>'),ctx=F.ctx,X=F.X,Y=F.Y,R=Math.max(8,3*F.s),ME={x:50,y:114};
+  let Rd=null,st='wait',t=0,tap=null,pops=[];
+  const fin=()=>api.finish({...fracR(api.lv,score/3,10),txt:`${score}/3 free teammates found`,html:rev(log)});
+  const next=()=>{if(i>=3||!(Rd=gen()))return fin();st='show';t=0;tap=null;F.msg('Scan! Find the free teammate');api.top(`Round <b>${i+1}</b>/3 · ${score} found`)};
+  F.cv.onpointerdown=e=>{if(st!=='dark')return;tap=F.fp(e);const q=Rd.T[Rd.free],ok=Math.hypot(tap.x-q.x,tap.y-q.y)<=tol;if(ok)score++;st='done';
+   log.push([`Round ${i+1}: ${ok?'spotted the free man':'missed him'}`,ok]);F.msg(ok?'Head up, great awareness! 📡':'Not there. He was in the green ring');
+   pops.push({x:X(q.x),y:Y(q.y)-tol*F.sy-8,t:0,txt:ok?'Found him!':'Missed',bad:!ok});api.top(`Round <b>${i+1}</b>/3 · ${score} found`);i++;api.after(next,2000)};
+  const players=a=>{ctx.globalAlpha=a;Rd.D.forEach(d=>topMan(ctx,X(d.x),Y(d.y),R,'#E0353B',''));Rd.T.forEach(q=>topMan(ctx,X(q.x),Y(q.y),R,'#2E6BE0',''));ctx.globalAlpha=1};
+  F.loop(dt=>{t+=dt;if(st==='show'&&t>=show){st='dark';t=0;F.msg('Lights out! Tap where he was')}F.pitch(st==='dark'?.84:0);if(!Rd)return;
+   if(st==='show'){F.timer(1-t/show);
+    // your head turning: a beam of light sweeping the pitch from where you stand
+    const a=-Math.PI/2+Math.sin(t*2.6)*.85,L=F.s*140;ctx.save();const g=ctx.createRadialGradient(X(ME.x),Y(ME.y),0,X(ME.x),Y(ME.y),L);g.addColorStop(0,'rgba(255,255,220,.22)');g.addColorStop(1,'rgba(255,255,220,0)');
+    ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(X(ME.x),Y(ME.y));ctx.arc(X(ME.x),Y(ME.y),L,a-.32,a+.32);ctx.fill();ctx.restore();players(1)}
+   if(st==='dark'){ctx.fillStyle='rgba(255,255,255,.08)';ctx.font=`900 ${Math.round(F.s*7)}px system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('?',X(50),Y(50))}
+   if(st==='done'){players(.9);const q=Rd.T[Rd.free];F.ring(X(q.x),Y(q.y),tol*F.sx,'#3DBE6B',true,tol*F.sy);
+    if(tap){ctx.strokeStyle='#FFC93C';ctx.lineWidth=3;const x=X(tap.x),y=Y(tap.y),k=7;ctx.beginPath();ctx.moveTo(x-k,y-k);ctx.lineTo(x+k,y+k);ctx.moveTo(x+k,y-k);ctx.lineTo(x-k,y+k);ctx.stroke()}}
+   topMan(ctx,X(ME.x),Y(ME.y),R,'#F2C230','');pops=popText(ctx,pops,dt)});
+  api.after(next,400)}}
 ,
 through:{ic:'📐',name:'Through Ball',d:'Your striker is making a run. Tap the space to play the ball into, so it meets him in stride. 3 passes.',best:'+5 / 10 / 15 pts · 1–6 XP',
  lv:{easy:'Slow run. His path is shown.',medium:'Quicker run. No path shown.',hard:'Fast run that bends. No path shown.'},
- run(api){const c=cvSetup(api,'<p class="sub" style="text-align:center;margin-top:10px">Tap where to play the ball. It takes time to get there, so lead the run.</p>'),ctx=c.ctx;
-  const sp={easy:.17,medium:.24,hard:.3}[api.lv],tol={easy:.075,medium:.06,hard:.05}[api.lv],bend=api.lv==='hard';let k=0,won=0,run,ball,state='wait',tap=null;const log=[];
-  const P=()=>({x:c.W/2,y:c.H*.9}),VB=()=>c.H*.85;
-  const rpos=t=>{const a=run.a+(bend?run.w*t:0);if(!bend)return{x:run.x+Math.cos(run.a)*sp*c.H*t,y:run.y+Math.sin(run.a)*sp*c.H*t};const w=run.w,v=sp*c.H;return{x:run.x+v/w*(Math.sin(run.a+w*t)-Math.sin(run.a)),y:run.y-v/w*(Math.cos(run.a+w*t)-Math.cos(run.a))}};
-  const setup=()=>{const left=api.r()<.5;run={x:c.W*(left?.2:.8),y:c.H*(.5+api.r()*.12),a:-Math.PI/2+(left?1:-1)*(.35+api.r()*.4),w:(left?-1:1)*(.5+api.r()*.4),t:0};state='run';tap=null;ball=null;c.msg(`Pass ${k+1} of 3 · tap to play it`);api.top(`Pass <b>${k+1}</b>/3 · ${won} found`)};
-  const end=(m,g)=>{state='done';won+=g;log.push([`Pass ${k+1}: ${m}`,g>0]);c.msg(m);k++;api.top(`Pass <b>${Math.min(k+1,3)}</b>/3 · ${won} found`);api.after(()=>{if(k>=3)return api.finish({...fracR(api.lv,won/3,10),txt:`${won}/3 through balls found the run`,html:rev(log)});setup()},1300)};
+ run(api){const c=cvSetup(api,'<p class="sub" style="text-align:center;margin-top:10px">Tap where to play the ball. It takes time to get there, so lead the run.</p>'),ctx=c.ctx,W=c.W,H=c.H;
+  const TOP=Math.round(H*.1),stand=crowdStrip(api.r,W,TOP),R=Math.max(11,Math.min(W,H)*.03);
+  const sp={easy:.17,medium:.24,hard:.3}[api.lv],tol={easy:.075,medium:.06,hard:.05}[api.lv],bend=api.lv==='hard';let k=0,won=0,run,ball,state='wait',tap=null,trail=[],D=[],kx=W/2,T=0,pops=[];const log=[];
+  const P=()=>({x:W/2,y:H*.9}),VB=()=>H*.85;
+  const rpos=t=>{if(!bend)return{x:run.x+Math.cos(run.a)*sp*H*t,y:run.y+Math.sin(run.a)*sp*H*t};const w=run.w,v=sp*H;return{x:run.x+v/w*(Math.sin(run.a+w*t)-Math.sin(run.a)),y:run.y-v/w*(Math.cos(run.a+w*t)-Math.cos(run.a))}};
+  const setup=()=>{const left=api.r()<.5;run={x:W*(left?.2:.8),y:H*(.5+api.r()*.12),a:-Math.PI/2+(left?1:-1)*(.35+api.r()*.4),w:(left?-1:1)*(.5+api.r()*.4),t:0};state='run';tap=null;ball=null;trail=[];
+   // two defenders he has just got goal-side of: they chase, a step behind
+   D=[-1,1].map(s=>({x:run.x+s*R*2.6,y:run.y-R*1.2,o:s}));c.msg(`Pass ${k+1} of 3 · tap to play it`);api.top(`Pass <b>${k+1}</b>/3 · ${won} found`)};
+  const end=(m,g)=>{state='done';won+=g;log.push([`Pass ${k+1}: ${m}`,g>0]);c.msg(m);pops.push({x:tap?tap.x:W/2,y:(tap?tap.y:H/2)-26,t:0,txt:g?'In stride!':'Missed him',bad:!g});k++;api.top(`Pass <b>${Math.min(k+1,3)}</b>/3 · ${won} found`);
+   api.after(()=>{if(k>=3)return api.finish({...fracR(api.lv,won/3,10),txt:`${won}/3 through balls found the run`,html:rev(log)});setup()},1500)};
   c.cv.onpointerdown=e=>{if(state!=='run')return;const p=c.pt(e),o=P();tap=p;ball={t:0,T:Math.hypot(p.x-o.x,p.y-o.y)/VB()};state='pass'};
-  c.loop(dt=>{grass(ctx,c.W,c.H);const o=P();ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=2;ctx.strokeRect(c.W*.2,-2,c.W*.6,c.H*.16);
-   if(state==='run'||state==='pass'){run.t+=dt;const q=rpos(run.t);if(state==='run'&&(q.y<0||q.x<0||q.x>c.W||run.t>4))end('Too late, he ran offside!',0)}
-   if(api.lv==='easy'&&state==='run'){ctx.strokeStyle='rgba(255,201,60,.6)';ctx.setLineDash([5,6]);ctx.beginPath();const a=rpos(run.t),b=rpos(run.t+2);ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.setLineDash([])}
-   const q=rpos(run.t);dotP(ctx,q.x,q.y,13,'#38D8FF','9');dotP(ctx,o.x,o.y,13,'#FFC93C','');
-   if(ball){ball.t+=dt;const f=Math.min(1,ball.t/ball.T);ballAt(ctx,o.x+(tap.x-o.x)*f,o.y+(tap.y-o.y)*f,8);ctx.strokeStyle='rgba(255,255,255,.4)';ctx.beginPath();ctx.arc(tap.x,tap.y,tol*c.H,0,7);ctx.stroke();
-    if(f>=1&&state==='pass'){const d=Math.hypot(q.x-tap.x,q.y-tap.y)/c.H;end(d<tol?'Perfect through ball! He\'s in on goal 📐':q.y>tap.y?'Overhit, it ran away from him':'Underhit, it\'s behind him',d<tol?1:0)}}
-   else ballAt(ctx,o.x,o.y-16,8)});
+  c.loop(dt=>{T+=dt;stand(ctx,0);stripes(ctx,W,TOP,H,10);const o=P();
+   // box, six-yard box, D and goal at the top
+   ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,TOP);ctx.lineTo(W,TOP);ctx.rect(W*.2,TOP,W*.6,H*.17);ctx.rect(W*.36,TOP,W*.28,H*.06);ctx.stroke();
+   ctx.beginPath();ctx.arc(W/2,TOP+H*.12,H*.09,Math.asin(.05/.09),Math.PI-Math.asin(.05/.09));ctx.stroke();ctx.beginPath();ctx.arc(W/2,H*1.02,H*.16,Math.PI*1.15,Math.PI*1.85);ctx.stroke();
+   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(W/2,TOP+H*.12,2.5,0,7);ctx.fill();topGoal(ctx,W/2,TOP,W*.09,TOP*.55,false);
+   if(state==='run'||state==='pass'){run.t+=dt;const q=rpos(run.t);if(state==='run'&&(q.y<TOP||q.x<0||q.x>W||run.t>4))end('Too late, he ran offside!',0)}
+   const q=run?rpos(run.t):{x:W/2,y:H/2};
+   if(api.lv==='easy'&&state==='run'){ctx.save();ctx.strokeStyle='rgba(255,201,60,.75)';ctx.lineWidth=2.5;ctx.setLineDash([6,7]);ctx.lineDashOffset=-T*30;ctx.beginPath();for(let s=0;s<=20;s++){const a=rpos(run.t+s*.1);s?ctx.lineTo(a.x,a.y):ctx.moveTo(a.x,a.y)}ctx.stroke();ctx.restore()}
+   // defenders chase a step behind; the keeper shuffles across with the ball
+   if(run&&state!=='done')for(const d of D){const dx=q.x+d.o*R*1.5-d.x,dy=q.y+R*2.2-d.y,L=Math.hypot(dx,dy)||1,v=Math.min(L,sp*H*.9*dt);d.x+=dx/L*v;d.y+=dy/L*v}
+   for(const d of D)topMan(ctx,d.x,d.y,R,'#E0353B','');const bx=ball&&tap?o.x+(tap.x-o.x)*Math.min(1,ball.t/ball.T):q.x;kx+=(Math.max(W*.42,Math.min(W*.58,bx))-kx)*Math.min(1,dt*3);topMan(ctx,kx,TOP+R*1.2,R,'#3DBE6B','1');
+   if(tap){const pu=1+Math.sin(T*8)*.08;ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2;ctx.setLineDash([4,4]);ctx.beginPath();ctx.arc(tap.x,tap.y,tol*H*pu,0,7);ctx.stroke();ctx.setLineDash([])}
+   if(state==='run'&&run){ctx.strokeStyle='rgba(56,216,255,.35)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(q.x,q.y,R*1.6+Math.sin(T*6)*2,0,7);ctx.stroke()}
+   topMan(ctx,q.x,q.y,R,'#2E6BE0','9');topMan(ctx,o.x,o.y,R,'#F2C230','');
+   if(ball){ball.t+=dt;const f=Math.min(1,ball.t/ball.T),x=o.x+(tap.x-o.x)*f,y=o.y+(tap.y-o.y)*f;trail.push([x,y]);if(trail.length>14)trail.shift();
+    trail.forEach(([a,b],j)=>{ctx.fillStyle=`rgba(255,255,255,${j/trail.length*.35})`;ctx.beginPath();ctx.arc(a,b,R*.4*j/trail.length,0,7);ctx.fill()});ballAt(ctx,x,y,R*.5);
+    if(f>=1&&state==='pass'){const d=Math.hypot(q.x-tap.x,q.y-tap.y)/H;end(d<tol?'Perfect through ball! He\'s in on goal 📐':q.y>tap.y?'Overhit, it ran away from him':'Underhit, it\'s behind him',d<tol?1:0)}}
+   else ballAt(ctx,o.x,o.y-R*1.3,R*.5);pops=popText(ctx,pops,dt)});
   setup()}}
 ,
 track:{ic:'🔍',name:'Track the Runner',d:'Watch the player with the ball. Keep your eyes on him as the players shuffle, then tap him. 3 rounds.',best:'+5 / 10 / 15 pts · 1–6 XP',
  lv:{easy:'5 players, steady shuffle with a few crossing runs.',medium:'6 players at mixed speeds. Decoys often cut across him.',hard:'8 players, fast and uneven. Decoys keep crossing his path.'},
- run(api){const c=cvSetup(api),ctx=c.ctx;const n={easy:5,medium:6,hard:8}[api.lv],sp={easy:.3,medium:.38,hard:.46}[api.lv],dur={easy:4.5,medium:5.5,hard:6.5}[api.lv],cross={easy:.25,medium:.45,hard:.6}[api.lv],vary={easy:.15,medium:.35,hard:.5}[api.lv];let k=0,won=0,P=[],tgt=0,t=0,state='show',pick=-1;const log=[];
-  const setup=()=>{P=[];while(P.length<n){const q={x:c.W*(.12+api.r()*.76),y:c.H*(.12+api.r()*.76)};if(P.every(o=>Math.hypot(o.x-q.x,o.y-q.y)>c.W*.16))P.push({...q,wx:q.x,wy:q.y,m:1})}tgt=ri(n,api.r);t=0;pick=-1;state='show';c.msg(`Round ${k+1}: watch the player with the ball`);api.top(`Round <b>${k+1}</b>/3 · ${won} tracked`)};
-  const end=(m,g)=>{state='done';won+=g;log.push([`Round ${k+1}: ${m}`,g>0]);c.msg(m);k++;api.top(`Round <b>${Math.min(k+1,3)}</b>/3 · ${won} tracked`);api.after(()=>{if(k>=3)return api.finish({...fracR(api.lv,won/3,10),txt:`${won}/3 runners tracked`,html:rev(log)});setup()},1400)};
+ run(api){const c=cvSetup(api),ctx=c.ctx,W=c.W,H=c.H,TOP=Math.round(H*.1),stand=crowdStrip(api.r,W,TOP),yy=f=>TOP+(H-TOP)*f,R=Math.max(11,Math.min(W,H)*.03);
+  const n={easy:5,medium:6,hard:8}[api.lv],sp={easy:.3,medium:.38,hard:.46}[api.lv],dur={easy:4.5,medium:5.5,hard:6.5}[api.lv],cross={easy:.25,medium:.45,hard:.6}[api.lv],vary={easy:.15,medium:.35,hard:.5}[api.lv];let k=0,won=0,P=[],tgt=0,t=0,T=0,state='show',pick=-1,pops=[];const log=[];
+  const setup=()=>{P=[];while(P.length<n){const q={x:W*(.12+api.r()*.76),y:yy(.12+api.r()*.76)};if(P.every(o=>Math.hypot(o.x-q.x,o.y-q.y)>W*.16))P.push({...q,wx:q.x,wy:q.y,m:1})}tgt=ri(n,api.r);t=0;pick=-1;state='show';c.msg(`Round ${k+1}: watch the player with the ball`);api.top(`Round <b>${k+1}</b>/3 · ${won} tracked`)};
+  const end=(m,g)=>{state='done';won+=g;log.push([`Round ${k+1}: ${m}`,g>0]);c.msg(m);const o=P[pick>=0?pick:tgt];pops.push({x:o.x,y:o.y-R*2,t:0,txt:g?'That\'s him!':'Wrong man',bad:!g});k++;api.top(`Round <b>${Math.min(k+1,3)}</b>/3 · ${won} tracked`);api.after(()=>{if(k>=3)return api.finish({...fracR(api.lv,won/3,10),txt:`${won}/3 runners tracked`,html:rev(log)});setup()},1500)};
   c.cv.onpointerdown=e=>{if(state!=='pick')return;const p=c.pt(e);let b=-1,bd=1e9;P.forEach((o,j)=>{const d=Math.hypot(o.x-p.x,o.y-p.y);if(d<bd){bd=d;b=j}});if(bd>55)return;pick=b;end(b===tgt?'Eyes on him the whole time! 🔍':'Lost him in the shuffle',b===tgt?1:0)};
-  c.loop(dt=>{grass(ctx,c.W,c.H);t+=dt;
+  c.loop(dt=>{T+=dt;t+=dt;stand(ctx,0);stripes(ctx,W,TOP,H,10);
+   // halfway line and centre circle
+   ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,yy(.5));ctx.lineTo(W,yy(.5));ctx.stroke();ctx.beginPath();ctx.arc(W/2,yy(.5),(H-TOP)*.16,0,7);ctx.stroke();ctx.fillStyle='rgba(255,255,255,.7)';ctx.beginPath();ctx.arc(W/2,yy(.5),3,0,7);ctx.fill();
    if(state==='show'&&t>1.4){state='move';t=0;c.msg('Keep watching…')}
-   if(state==='move'){const v=sp*c.H*(1+k*.12);const T=P[tgt],cl=(a,lo,hi)=>Math.max(lo,Math.min(hi,a));P.forEach((o,j)=>{if(Math.hypot(o.wx-o.x,o.wy-o.y)<6){o.m=1-vary+api.r()*2*vary;if(j!==tgt&&api.r()<cross){const tx=T.wx-T.x,ty=T.wy-T.y,TL=Math.hypot(tx,ty)||1,a=.6+api.r()*.6;o.wx=cl(T.x+tx/TL*c.H*.25*a+(o.x-T.x)*-.6,c.W*.08,c.W*.92);o.wy=cl(T.y+ty/TL*c.H*.25*a+(o.y-T.y)*-.6,c.H*.08,c.H*.92)}else{o.wx=c.W*(.1+api.r()*.8);o.wy=c.H*(.1+api.r()*.8)}}const dx=o.wx-o.x,dy=o.wy-o.y,L=Math.hypot(dx,dy)||1,s=Math.min(L,v*o.m*dt);o.x+=dx/L*s;o.y+=dy/L*s});if(t>dur){state='pick';c.msg('Stop! Tap the player who had the ball')}}
-   P.forEach((o,j)=>{const show=state==='show'||state==='done';dotP(ctx,o.x,o.y,15,state==='done'&&j===tgt?'#3DBE6B':state==='done'&&j===pick?'#E0353B':'#38D8FF','');if(show&&j===tgt)ballAt(ctx,o.x+14,o.y+12,7)})});
+   if(state==='move'){const v=sp*H*(1+k*.12);const Tg=P[tgt],cl=(a,lo,hi)=>Math.max(lo,Math.min(hi,a));P.forEach((o,j)=>{if(Math.hypot(o.wx-o.x,o.wy-o.y)<6){o.m=1-vary+api.r()*2*vary;if(j!==tgt&&api.r()<cross){const tx=Tg.wx-Tg.x,ty=Tg.wy-Tg.y,TL=Math.hypot(tx,ty)||1,a=.6+api.r()*.6;o.wx=cl(Tg.x+tx/TL*H*.25*a+(o.x-Tg.x)*-.6,W*.08,W*.92);o.wy=cl(Tg.y+ty/TL*H*.25*a+(o.y-Tg.y)*-.6,yy(.08),yy(.92))}else{o.wx=W*(.1+api.r()*.8);o.wy=yy(.1+api.r()*.8)}}const dx=o.wx-o.x,dy=o.wy-o.y,L=Math.hypot(dx,dy)||1,s=Math.min(L,v*o.m*dt);o.x+=dx/L*s;o.y+=dy/L*s});if(t>dur){state='pick';c.msg('Stop! Tap the player who had the ball')}}
+   const show=state==='show'||state==='done';
+   if(state==='show'){const o=P[tgt];ctx.strokeStyle='#FFC93C';ctx.lineWidth=3;ctx.shadowColor='#FFC93C';ctx.shadowBlur=12;ctx.beginPath();ctx.arc(o.x,o.y,R*1.7+Math.sin(T*7)*3,0,7);ctx.stroke();ctx.shadowBlur=0}
+   if(state==='done'){const g=P[tgt];ctx.lineWidth=3;ctx.strokeStyle='#3DBE6B';ctx.beginPath();ctx.arc(g.x,g.y,R*1.8,0,7);ctx.stroke();if(pick>=0&&pick!==tgt){const b=P[pick];ctx.strokeStyle='#FF6B6B';ctx.beginPath();ctx.arc(b.x,b.y,R*1.8,0,7);ctx.stroke()}}
+   P.forEach((o,j)=>{topMan(ctx,o.x,o.y,R,'#2E6BE0','');if(show&&j===tgt)ballAt(ctx,o.x+R*.9,o.y+R*.9,R*.45)});pops=popText(ctx,pops,dt)});
   setup()}}
 ,
 memory:{ic:'🧠',name:'Corner Memory',d:'Watch the corner flags light up, then repeat the order. 3 rounds.',best:'+5 / 10 / 15 pts · 1–6 XP',
  lv:{easy:'3 rounds: 3, 4, then 5 flags. Slow.',medium:'3 rounds: 4, 5, then 6 flags.',hard:'3 rounds: 5, 6, then 7 flags. Fast.'},
- run(api){const sp={easy:720,medium:520,hard:360}[api.lv],start={easy:3,medium:4,hard:5}[api.lv],target=start+2,C=['#C6F24E','#38D8FF','#FFC93C','#FF4FD8'],P=[['3%','3%'],['3%','auto','auto','3%'],['auto','3%','3%'],['auto','auto','3%','3%']];
-  const seq=[];for(let k=0;k<target;k++)seq.push(ri(4,api.r));let len=start,pos=0,input=false;
-  api.el.innerHTML=`<div class="msg" id="mm">Watch…</div><div class="pitch">${C.map((c,k)=>{const p=P[k];return `<button class="cf" data-c="${k}" aria-label="Corner ${k+1}" style="background:${c};color:${c};top:${p[0]};left:${p[1]||'auto'};bottom:${p[2]||'auto'};right:${p[3]||'auto'}">⚑</button>`}).join('')}</div>`;
-  const bs=[...api.el.querySelectorAll('.cf')];
-  const flash=(k,ms)=>{bs[k].classList.add('lit');api.after(()=>bs[k].classList.remove('lit'),ms)};
-  const play=()=>{input=false;pos=0;$('#mm').textContent=`Watch… (${len})`;api.top(`Round <b>${len-start+1}</b>/3`);
-   for(let k=0;k<len;k++)api.after(()=>flash(seq[k],sp*.7),600+k*sp);api.after(()=>{input=true;$('#mm').textContent='Your turn'},600+len*sp)};
-  const end=done=>{input=false;api.after(()=>api.finish({...fracR(api.lv,done/3,10),txt:`${done}/3 rounds remembered`}),700)};
-  bs.forEach((b,k)=>b.onclick=()=>{if(!input)return;flash(k,180);if(k!==seq[pos]){$('#mm').textContent='Wrong corner!';return end(len-start)}
-   pos++;if(pos===len){if(len===target){$('#mm').textContent='Perfect memory!';return end(3)}len++;input=false;$('#mm').textContent='Nice!';api.after(play,700)}});
+ run(api){const sp={easy:720,medium:520,hard:360}[api.lv],start={easy:3,medium:4,hard:5}[api.lv],target=start+2,C=['#C6F24E','#38D8FF','#FFC93C','#FF4FD8'];
+  const seq=[];for(let k=0;k<target;k++)seq.push(ri(4,api.r));let len=start,pos=0,input=false,T=0,pops=[];
+  const c=cvSetup(api,'<p class="sub" style="text-align:center;margin-top:10px">Watch the corner flags light up, then tap the corners in the same order.</p>'),ctx=c.ctx,W=c.W,H=c.H,TOP=Math.round(H*.1),stand=crowdStrip(api.r,W,TOP);
+  // the pitch with its four corners: 0 top left, 1 top right, 2 bottom left, 3 bottom right
+  const m=Math.max(16,W*.05),x0=m,x1=W-m,y0=TOP+Math.min(W,H)*.12,y1=H-m*.8,CX=[x0,x1,x0,x1],CY=[y0,y0,y1,y1],lit=[0,0,0,0],hot=[0,0,0,0];
+  const flash=(k,ms)=>{lit[k]=performance.now()+ms;hot[k]=1};
+  const play=()=>{input=false;pos=0;c.msg(`Watch… (${len} flags)`);api.top(`Round <b>${len-start+1}</b>/3`);
+   for(let k=0;k<len;k++)api.after(()=>flash(seq[k],sp*.7),600+k*sp);api.after(()=>{input=true;c.msg('Your turn: tap the corners')},600+len*sp)};
+  const end=done=>{input=false;api.after(()=>api.finish({...fracR(api.lv,done/3,10),txt:`${done}/3 rounds remembered`}),900)};
+  const tapC=k=>{if(!input)return;flash(k,200);if(k!==seq[pos]){c.msg('Wrong corner!');pops.push({x:CX[k]+(k%2?-50:50),y:CY[k]+(k<2?40:-40),t:0,txt:'✗',bad:true});return end(len-start)}
+   pos++;if(pos===len){if(len===target){c.msg('Perfect memory! 🧠');return end(3)}len++;input=false;c.msg('Nice!');pops.push({x:W/2,y:(y0+y1)/2-30,t:0,txt:`Round ${len-start} ✓`});api.after(play,800)}};
+  c.cv.onpointerdown=e=>{const p=c.pt(e);tapC((p.x>W/2?1:0)+(p.y>(y0+y1)/2?2:0))};
+  c.loop(dt=>{T+=dt;const now=performance.now();stand(ctx,0);stripes(ctx,W,TOP,H,10);
+   for(let k=0;k<4;k++){const on=lit[k]>now;hot[k]=on?1:Math.max(0,hot[k]-dt*4);
+    // each corner's quarter of the pitch glows in its colour when it lights up
+    const g=ctx.createRadialGradient(CX[k],CY[k],0,CX[k],CY[k],Math.min(W,H)*.55);g.addColorStop(0,C[k]+(hot[k]>0?'99':'26'));g.addColorStop(1,C[k]+'00');ctx.fillStyle=g;ctx.fillRect(k%2?W/2:0,k<2?TOP:(y0+y1)/2,W/2,k<2?(y0+y1)/2-TOP:H-(y0+y1)/2)}
+   ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=2;const bw=(x1-x0)*.56,bh=(y1-y0)*.16,sw=(x1-x0)*.26,sh=(y1-y0)*.06,cy=(y0+y1)/2;
+   ctx.beginPath();ctx.rect(x0,y0,x1-x0,y1-y0);ctx.moveTo(x0,cy);ctx.lineTo(x1,cy);ctx.rect(W/2-bw/2,y0,bw,bh);ctx.rect(W/2-sw/2,y0,sw,sh);ctx.rect(W/2-bw/2,y1-bh,bw,bh);ctx.rect(W/2-sw/2,y1-sh,sw,sh);ctx.stroke();
+   ctx.beginPath();ctx.arc(W/2,cy,(x1-x0)*.15,0,7);ctx.stroke();for(let k=0;k<4;k++){ctx.beginPath();ctx.arc(CX[k],CY[k],9,k===0?0:k===1?Math.PI/2:k===2?-Math.PI/2:Math.PI,(k===0?0:k===1?Math.PI/2:k===2?-Math.PI/2:Math.PI)+Math.PI/2);ctx.stroke()}
+   for(let k=0;k<4;k++){const x=CX[k],y=CY[k],h=hot[k],ph=Math.min(W,H)*.09*(1+h*.25),wv=Math.sin(T*6+k)*.25,dir=k%2?-1:1;
+    // corner flag: post, waving flag, glow when lit
+    ctx.save();if(h>0){ctx.shadowColor=C[k];ctx.shadowBlur=30*h}ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(x+3,y+3,6,3,0,0,7);ctx.fill();
+    ctx.strokeStyle='#F4F6F8';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y-ph);ctx.stroke();
+    const fw=ph*.62,fh=ph*.42;ctx.fillStyle=h>0?C[k]:C[k]+'cc';ctx.beginPath();ctx.moveTo(x,y-ph);ctx.quadraticCurveTo(x+dir*fw*.5,y-ph+fh*(.1+wv),x+dir*fw,y-ph+fh*(.5+wv*.5));ctx.quadraticCurveTo(x+dir*fw*.5,y-ph+fh*(.9+wv),x,y-ph+fh);ctx.closePath();ctx.fill();ctx.restore()}
+   // the order so far: one pip per flag in this round
+   const pw=14,gap=6,tw=len*pw+(len-1)*gap;for(let j=0;j<len;j++){ctx.fillStyle=j<pos?'#3DBE6B':'rgba(255,255,255,.25)';ctx.beginPath();ctx.roundRect(W/2-tw/2+j*(pw+gap),cy+(x1-x0)*.15+14,pw,6,3);ctx.fill()}
+   pops=popText(ctx,pops,dt)});
+  if(PRACTICE_ON)window.__mem={seq,tap:tapC,len:()=>len,input:()=>input};
   play()}},
 blitz:{ic:'💨',name:'Dribble Dash',d:'Run at the defence with the ball. Tap the left or right side to switch lanes and skip past each defender. Every defender you beat counts; get tackled and that one counts against you.',best:'+5 / 10 / 15 pts · 1–6 XP',
  lv:{easy:'10 defenders, one at a time, steady pace.',medium:'12 defenders, quicker, sometimes two side by side.',hard:'14 defenders, fast, often two side by side, and some step across late.'},
