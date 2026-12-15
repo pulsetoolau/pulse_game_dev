@@ -224,14 +224,14 @@ through:{ic:'📐',name:'Through Ball',d:'Your striker is making a run. Tap the 
   setup()}}
 ,
 track:{ic:'🔍',name:'Track the Runner',d:'Watch the player with the ball. Keep your eyes on him as the players shuffle, then tap him. 3 rounds.',best:'+5 / 10 / 15 pts · 1–6 XP',
- lv:{easy:'4 players, slow shuffle.',medium:'5 players, quicker shuffle.',hard:'7 players, fast shuffle.'},
- run(api){const c=cvSetup(api),ctx=c.ctx;const n={easy:4,medium:5,hard:7}[api.lv],sp={easy:.22,medium:.32,hard:.42}[api.lv],dur={easy:3.5,medium:4,hard:4.5}[api.lv];let k=0,won=0,P=[],tgt=0,t=0,state='show',pick=-1;const log=[];
-  const setup=()=>{P=[];while(P.length<n){const q={x:c.W*(.12+api.r()*.76),y:c.H*(.12+api.r()*.76)};if(P.every(o=>Math.hypot(o.x-q.x,o.y-q.y)>c.W*.16))P.push({...q,wx:q.x,wy:q.y})}tgt=ri(n,api.r);t=0;pick=-1;state='show';c.msg(`Round ${k+1}: watch the player with the ball`);api.top(`Round <b>${k+1}</b>/3 · ${won} tracked`)};
+ lv:{easy:'5 players, steady shuffle with a few crossing runs.',medium:'6 players at mixed speeds. Decoys often cut across him.',hard:'8 players, fast and uneven. Decoys keep crossing his path.'},
+ run(api){const c=cvSetup(api),ctx=c.ctx;const n={easy:5,medium:6,hard:8}[api.lv],sp={easy:.3,medium:.38,hard:.46}[api.lv],dur={easy:4.5,medium:5.5,hard:6.5}[api.lv],cross={easy:.25,medium:.45,hard:.6}[api.lv],vary={easy:.15,medium:.35,hard:.5}[api.lv];let k=0,won=0,P=[],tgt=0,t=0,state='show',pick=-1;const log=[];
+  const setup=()=>{P=[];while(P.length<n){const q={x:c.W*(.12+api.r()*.76),y:c.H*(.12+api.r()*.76)};if(P.every(o=>Math.hypot(o.x-q.x,o.y-q.y)>c.W*.16))P.push({...q,wx:q.x,wy:q.y,m:1})}tgt=ri(n,api.r);t=0;pick=-1;state='show';c.msg(`Round ${k+1}: watch the player with the ball`);api.top(`Round <b>${k+1}</b>/3 · ${won} tracked`)};
   const end=(m,g)=>{state='done';won+=g;log.push([`Round ${k+1}: ${m}`,g>0]);c.msg(m);k++;api.top(`Round <b>${Math.min(k+1,3)}</b>/3 · ${won} tracked`);api.after(()=>{if(k>=3)return api.finish({...fracR(api.lv,won/3,10),txt:`${won}/3 runners tracked`,html:rev(log)});setup()},1400)};
   c.cv.onpointerdown=e=>{if(state!=='pick')return;const p=c.pt(e);let b=-1,bd=1e9;P.forEach((o,j)=>{const d=Math.hypot(o.x-p.x,o.y-p.y);if(d<bd){bd=d;b=j}});if(bd>55)return;pick=b;end(b===tgt?'Eyes on him the whole time! 🔍':'Lost him in the shuffle',b===tgt?1:0)};
   c.loop(dt=>{grass(ctx,c.W,c.H);t+=dt;
    if(state==='show'&&t>1.4){state='move';t=0;c.msg('Keep watching…')}
-   if(state==='move'){const v=sp*c.H*(1+k*.12);P.forEach(o=>{if(Math.hypot(o.wx-o.x,o.wy-o.y)<6){o.wx=c.W*(.1+api.r()*.8);o.wy=c.H*(.1+api.r()*.8)}const dx=o.wx-o.x,dy=o.wy-o.y,L=Math.hypot(dx,dy);o.x+=dx/L*v*dt;o.y+=dy/L*v*dt});if(t>dur){state='pick';c.msg('Stop! Tap the player who had the ball')}}
+   if(state==='move'){const v=sp*c.H*(1+k*.12);const T=P[tgt],cl=(a,lo,hi)=>Math.max(lo,Math.min(hi,a));P.forEach((o,j)=>{if(Math.hypot(o.wx-o.x,o.wy-o.y)<6){o.m=1-vary+api.r()*2*vary;if(j!==tgt&&api.r()<cross){const tx=T.wx-T.x,ty=T.wy-T.y,TL=Math.hypot(tx,ty)||1,a=.6+api.r()*.6;o.wx=cl(T.x+tx/TL*c.H*.25*a+(o.x-T.x)*-.6,c.W*.08,c.W*.92);o.wy=cl(T.y+ty/TL*c.H*.25*a+(o.y-T.y)*-.6,c.H*.08,c.H*.92)}else{o.wx=c.W*(.1+api.r()*.8);o.wy=c.H*(.1+api.r()*.8)}}const dx=o.wx-o.x,dy=o.wy-o.y,L=Math.hypot(dx,dy)||1,s=Math.min(L,v*o.m*dt);o.x+=dx/L*s;o.y+=dy/L*s});if(t>dur){state='pick';c.msg('Stop! Tap the player who had the ball')}}
    P.forEach((o,j)=>{const show=state==='show'||state==='done';dotP(ctx,o.x,o.y,15,state==='done'&&j===tgt?'#3DBE6B':state==='done'&&j===pick?'#E0353B':'#38D8FF','');if(show&&j===tgt)ballAt(ctx,o.x+14,o.y+12,7)})});
   setup()}}
 ,
