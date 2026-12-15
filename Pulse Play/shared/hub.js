@@ -76,6 +76,7 @@ H.init = ({ draw, home = false }) => {
   PulseRunner.goTo = id => { location.hash = id; };
   if (home) PulseRunner.onBack = () => { location.hash = ''; };
   const show = id => {
+    if (id === 'train') id = todayLineup().find(g => !rec(g)) || todayLineup()[0];   // the top bar's "Pulse Player training" link
     if (!G[id]) {
       if (home) { if (H.cur && !PulseRunner.leave()) { history.replaceState(null, '', '#' + H.cur); return; }
         H.cur = null; document.body.classList.remove('ingame', 'squad-game'); document.title = 'Pulse Play'; draw(); scrollTo(0, 0); return; }

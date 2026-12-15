@@ -106,6 +106,7 @@ async function start(lv, practice) {
       if (!practice) { store[k] = rec; saveStore(); }
       else { plog.unshift({ d: todayKey(), lv, txt: res.txt, won: rec.frac > 0 }); savePlog(); drawSide(); }
       if (R.onFinish) R.onFinish(id, rec, practice);
+      if (typeof PulseNav !== 'undefined') PulseNav.refresh();   // XP and Volts in the top bar
       result({ ...rec, html: extra + (res.html || '') }, practice);
     }
   };

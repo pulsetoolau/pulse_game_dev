@@ -80,3 +80,9 @@ Then run step 6 again.
 
 - Flags in `shared/flags/` are from [flag-icons](https://github.com/lipis/flag-icons) (MIT licence, see `shared/flags/LICENSE.txt`).
 - Player data is from [Wikidata](https://www.wikidata.org) (CC0) and English Wikipedia.
+
+## Top bar and Pulse Wagers
+
+Every page (Pulse Play and Pulse Wagers) draws the PulseSport top bar from `shared/topnav.js`: Dashboard, Analysis, PLAY, Wagers and Squads (soon), then XP, Pulse Points, Volts, friends and your avatar. **PLAY** opens Pulse Play and **Wagers** opens Pulse Wagers (`../Pulse Wagers/index.html`). Dashboard and Analysis live on the main PulseSport site: set `MAIN_SITE` at the top of `topnav.js` to link them. Click the avatar to set your name.
+
+**Pulse Wagers** (`Pulse Wagers/` next to this folder) uses the same look. Pick a game, choose an outcome (match result or both teams to score), set a stake in Pulse Points and place it before kick-off; cancel for a full refund until then. Pulse Points are not real money: everyone starts with 1,000. Fixtures and odds in `Pulse Wagers/fixtures.js` are sample data (Serie A Matchweek 16) until there's a live feed. There are no real results yet, so on localhost a Dev box settles open wagers with simulated results.
