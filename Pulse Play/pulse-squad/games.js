@@ -67,12 +67,12 @@ function goalView(c,r,o={}){const ctx=c.ctx,W=c.W,H=c.H,KIT='#F2C230',gw=o.gw||M
   return{gw,gh,gx,gy,gb,kh,pw,hz,sp,R0,R1,rr,bt,bb,bl,br,scene,net,posts,keeper,ret}}
 function dotP(ctx,x,y,r,col,n){ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y+r*.9,r,r*.35,0,0,7);ctx.fill();ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();if(n){ctx.fillStyle='#fff';ctx.font=`900 ${r}px system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(n,x,y+1)}}
 Object.assign(G,{
-bins:{ic:'🥅',name:'Top Bins',d:'Hit the target boards in the four corners. Tap to stop the line across the goal, then tap to stop the line for the height. A board is worth 3 points, any other goal 1. A board you hit is down for your next shot. 3 shots.',best:'+5 / 10 / 15 pts · 1–6 XP',
+bins:{ic:'🥅',name:'Top Bins',d:'Hit the target boards in the four corners. Tap to stop the line across the goal, then tap to stop the line for the height. A board is worth 3 points, any other goal 1. Once a board is hit it is gone for the rest of the game, so pick a different corner each time. 3 shots.',best:'+5 / 10 / 15 pts · 1–6 XP',
  lv:{easy:'Big boards, slow lines.',medium:'Smaller boards, quicker lines.',hard:'Small boards, fast lines.'},
- run(api){const c=cvSetup(api,'<p class="sub" style="text-align:center;margin-top:10px">Board: 3 pts · other goal: 1 pt · keeper, post, bar or miss: 0 · a board you hit is down for your next shot · Space works too</p>'),ctx=c.ctx,W=c.W,H=c.H;
+ run(api){const c=cvSetup(api,'<p class="sub" style="text-align:center;margin-top:10px">Board: 3 pts · other goal: 1 pt · keeper, post, bar or miss: 0 · a board you hit is gone for the rest of the game · Space works too</p>'),ctx=c.ctx,W=c.W,H=c.H;
   const V=goalView(c,api.r),{gw,gh,gx,gy,gb,kh,pw,sp,R0,R1,rr,bt,bb,scene,net,posts,keeper,ret}=V;
   const SPD={easy:.5,medium:.8,hard:1}[api.lv],bs=gh*{easy:.42,medium:.34,hard:.3}[api.lv],FLY=.5,N=3;
-  const B=[[0,0],[1,0],[0,1],[1,1]].map(([i,j])=>({x:i?gx+gw-pw/2-bs:gx+pw/2,y:j?gb-bs:gy+pw/2,top:!j,down:-1,fl:0}));
+  const B=[[0,0],[1,0],[0,1],[1,1]].map(([i,j])=>({x:i?gx+gw-pw/2-bs:gx+pw/2,y:j?gb-bs:gy+pw/2,top:!j,hit:0,gone:0,fl:0}));
   let k=0,pts=0,st='x',T=0,t0=0,ax=.5,ay=.5,ks=null;const log=[],res=[];
   const sx=t=>-.08+1.16*(.5-.5*Math.cos(t*SPD*Math.PI*2)),sy=t=>-.15+1.15*(.5-.5*Math.cos(t*SPD*1.1*Math.PI*2));
   const top=()=>api.top(`Shot <b>${Math.min(k+1,N)}</b>/${N} · ${pts} pts`);
@@ -83,16 +83,16 @@ bins:{ic:'🥅',name:'Top Bins',d:'Hit the target boards in the four corners. Ta
    if(((Math.abs(X)<=hw||Math.abs(X-gw)<=hw)&&Y>=-hw&&Y<=gh)||(Math.abs(Y)<=hw&&X>=-hw&&X<=gw+hw))return['wood',-1];
    if(X<0||X>gw)return['wide',-1];if(Y<0)return['over',-1];
    const bi=B.findIndex(b=>tp.x>=b.x&&tp.x<=b.x+bs&&tp.y>=b.y&&tp.y<=b.y+bs);
-   if(bi>=0&&B[bi].down!==shot)return['board',bi];
+   if(bi>=0&&!B[bi].hit)return['board',bi];
    if(saved(tp,q))return['save',-1];return['goal',bi]};
   const target=()=>({x:gx+ax*gw,y:Math.min(gb-R1*1.1,gy+ay*gh)});
   const shoot=()=>{const tp=target(),[out,bi]=judge(tp,kq(),k);ks={tp,out,bi,t:0};st='fly';c.msg('')};
   const settle=()=>{ks.done=1;const{out,bi}=ks;let g=0,m;
-   if(out==='board'){g=3;B[bi].down=k+1;B[bi].fl=1;m=B[bi].top?'TOP BINS! Board hit +3 🎯':'Board hit! +3 🎯'}
-   else if(out==='goal'){g=1;m=bi>=0?'Goal +1 (that board is down)':'Goal +1 ⚽'}
+   if(out==='board'){g=3;B[bi].hit=1;B[bi].fl=1;m=B[bi].top?'TOP BINS! Board hit +3 🎯':'Board hit! +3 🎯'}
+   else if(out==='goal'){g=1;m=bi>=0?'Goal +1 (that board is already gone)':'Goal +1 ⚽'}
    else m={save:'Saved by the keeper 🧤',wood:Math.abs(ks.tp.y-gy)<=pw?'Woodwork! Off the bar':'Woodwork! Off the post',wide:'Wide!',over:'Over the bar!'}[out];
    pts+=g;res.push(g);log.push([`Shot ${k+1}: ${m}`,g>0]);c.msg(m);top();
-   api.after(()=>{k++;if(k>=N)return api.finish({...fracR(api.lv,pts/9,10),txt:`${pts}/9 pts from ${N} shots`,html:rev(log)});ks=null;st='x';t0=T;c.msg(`Shot ${k+1}/${N}: tap to pick your line`);top()},1500)};
+   api.after(()=>{k++;if(k>=N)return api.finish({...fracR(api.lv,pts/9,10),txt:`${pts}/9 pts from ${N} shots`,html:rev(log)});B.forEach(b=>{if(b.hit)b.gone=1});ks=null;st='x';t0=T;c.msg(`Shot ${k+1}/${N}: tap to pick your line`);top()},1500)};
   const tap=()=>{if(st==='x'){ax=sx(T-t0);st='y';t0=T;c.msg('Tap to set the height')}else if(st==='y'){ay=sy(T-t0);shoot()}};
   c.cv.onpointerdown=e=>{e.preventDefault();tap()};api.key(e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();tap()}});
   const ballPos=()=>{const{tp,t,out}=ks;
@@ -103,8 +103,8 @@ bins:{ic:'🥅',name:'Top Bins',d:'Hit the target boards in the four corners. Ta
    if(out==='wide'||out==='over')return{x:tp.x+(tp.x-sp.x)*u*.3,y:tp.y+(tp.y-sp.y)*u*.3,r:R1*(1-u*.4)};
    let vx=Math.sign(W/2-tp.x)*.45,vy=1;if(out==='save'){vx=Math.sign(tp.x-W/2)*.7;vy=.9}else if(Math.abs(tp.y-gy)<=pw)vx=Math.sign(tp.x-W/2)*.25;
    return{x:tp.x+vx*u*gw*.35,y:tp.y+vy*u*gw*.35,r:R1+(R0*.85-R1)*u}};
-  const board=(b,i)=>{const down=b.down===k&&!(ks&&ks.done&&ks.bi===i&&ks.out==='board'),x=b.x,y=b.y,cx=x+bs/2,cy=y+bs/2;
-   if(down){ctx.setLineDash([5,5]);ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=2;ctx.strokeRect(x+2,y+2,bs-4,bs-4);ctx.setLineDash([]);ctx.fillStyle='rgba(255,255,255,.45)';ctx.font=`800 ${Math.round(bs*.13)}px system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('DOWN',cx,cy);return}
+  const board=(b,i)=>{const down=b.gone,x=b.x,y=b.y,cx=x+bs/2,cy=y+bs/2;
+   if(down){ctx.setLineDash([5,5]);ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=2;ctx.strokeRect(x+2,y+2,bs-4,bs-4);ctx.setLineDash([]);return}
    const fl=b.fl>0?b.fl:0;ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(x+3,y+3,bs,bs);ctx.fillStyle='#F4F6F8';ctx.fillRect(x,y,bs,bs);ctx.strokeStyle='#1B1F2A';ctx.lineWidth=2;ctx.strokeRect(x+1,y+1,bs-2,bs-2);
    for(const[f,col]of[[.42,'#E0353B'],[.31,'#F4F6F8'],[.2,'#E0353B'],[.09,'#F4F6F8']]){ctx.fillStyle=col;ctx.beginPath();ctx.arc(cx,cy,bs*f,0,7);ctx.fill()}
    ctx.fillStyle='#1B1F2A';ctx.font=`900 ${Math.round(bs*.16)}px system-ui,sans-serif`;ctx.textAlign=b.x<W/2?'left':'right';ctx.textBaseline=b.top?'bottom':'top';ctx.fillText('3',b.x<W/2?x+bs*.07:x+bs*.93,b.top?y+bs*.97:y+bs*.05);
