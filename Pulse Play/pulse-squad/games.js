@@ -181,30 +181,59 @@ pen:{ic:'🦶',name:'Penalty Kick',d:'Beat the keeper from the spot. Tap to stop
   if(PRACTICE_ON)window.__pen={sim:(nx,ny,n=2000,ms=45)=>{const o={goal:0,save:0,wood:0,wide:0,over:0},T0=T,b0=bias,F0=FLY;for(let i=0;i<n;i++){T=Math.random()*1000;bias=(Math.random()-.5)*gw*.07;const gs=()=>Math.sqrt(-2*Math.log(Math.random()||1e-9))*Math.cos(2*Math.PI*Math.random())*ms/1000,tx=Math.acos(1-2*(nx+.08)/1.16)/(2*Math.PI*L.sx),tp0=Math.acos(1-2*(1-ny)*BAR)/(2*Math.PI*L.ps),K=kick(sweep(tx+gs()),meter(tp0+gs()));FLY=K.fly;o[judge(K.tp,plan(K.tp,idle().c,Math.random))]++}T=T0;bias=b0;FLY=F0;for(const x in o)o[x]=Math.round(o[x]/n*100);return o}};
   t0=T;c.msg(`Penalty 1/${N}: tap to pick your line`);top()}}
 ,
-keepy:{ic:'⚽',name:'Keepy-Uppy',d:'Keep the ball off the grass. Tap on the ball to kick it back up, any time before it lands. Tap its left side to send it right, its right side to send it left.',best:'+5 / 10 / 15 pts · 1–6 XP',
- lv:{easy:'Big ball, slow drop. Target 10 touches.',medium:'Normal ball. Target 12 touches.',hard:'Small ball, fast drop. Target 15 touches.'},
- run(api){api.el.innerHTML='<div class="cv"><canvas id="kc"></canvas><div class="cvmsg" id="km">Tap the ball to start</div></div><p class="sub" style="text-align:center;margin-top:10px">Tap on the ball, not the screen around it · tap the middle to keep it straight</p>';
-  const cv=$('#kc'),ctx=cv.getContext('2d');let W=300,H=400;
-  const fit=()=>{const b=cv.getBoundingClientRect(),d=devicePixelRatio||1;W=b.width;H=b.height;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)};fit();const V=goalView({ctx,W,H},api.r,{noSpot:1});
-  const g={easy:1300,medium:1800,hard:2300}[api.lv],R={easy:36,medium:29,hard:23}[api.lv],hit={easy:2.1,medium:1.7,hard:1.45}[api.lv],target={easy:10,medium:12,hard:15}[api.lv];
-  const b={x:W/2,y:H*.45,vx:0,vy:0,a:0};let started=false,over=false,n=0,lt=performance.now();const fx=[];
-  cv.onpointerdown=e=>{if(over)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
-   const near=(bx,by)=>Math.hypot(x-bx,y-by)<R*hit+14;
-   if(near(b.x,b.y)||near(b.x+b.vx*.06,b.y+b.vy*.06)){fx.push({x:b.x,y:b.y,t:0,ok:1});started=true;n++;b.vy=-Math.sqrt(2*g*H*(.42+Math.random()*.12));b.vx=(b.x-x)/R*260+(Math.random()-.5)*120;$('#km').textContent=`${n} touch${n===1?'':'es'}`;api.top(`<b>${n}</b> / ${target}`)}else{fx.push({x,y,t:0,ok:0});if(started)$('#km').textContent=`Missed! Tap on the ball · ${n} touch${n===1?'':'es'}`}};
-  const loop=t=>{if(!api.alive)return;const dt=Math.min(.033,(t-lt)/1000);lt=t;
-   if(started&&!over){b.vy+=g*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.vx*dt/R;if(b.x<R){b.x=R;b.vx=Math.abs(b.vx)*.8}if(b.x>W-R){b.x=W-R;b.vx=-Math.abs(b.vx)*.8}if(b.y<R){b.y=R;b.vy=Math.abs(b.vy)*.5}
-    if(b.y>H-40-R){b.y=H-40-R;over=true;$('#km').textContent=`Dropped! ${n} touches`;api.after(()=>{const f=n/target;api.finish({...fracR(api.lv,f,10),txt:`${n} touches (target ${target})`})},900)}}
-   V.scene();V.net();V.posts();
-   const s=1-(H-40-b.y)/H;ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(b.x,H-34,R*(.4+.6*s),R*.22*(.4+.6*s),0,0,7);ctx.fill();
-   ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.a);ctx.fillStyle='#F4F6F8';ctx.beginPath();ctx.arc(0,0,R,0,7);ctx.fill();ctx.fillStyle='#111';
-   const pent=(cx,cy,rr)=>{ctx.beginPath();for(let k=0;k<5;k++){const an=k*1.2566-1.5708;ctx.lineTo(cx+rr*Math.cos(an),cy+rr*Math.sin(an))}ctx.fill()};
-   pent(0,0,R*.32);for(let k=0;k<5;k++){const an=k*1.2566-1.5708;pent(Math.cos(an)*R*.82,Math.sin(an)*R*.82,R*.22)}
-   ctx.restore();ctx.strokeStyle='rgba(0,0,0,.5)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(b.x,b.y,R,0,7);ctx.stroke();
-   if(!over){ctx.strokeStyle=`rgba(56,216,255,${.25+.2*Math.sin(t/180)})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(b.x,b.y,R*hit,0,7);ctx.stroke()}
-   for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.t+=dt;if(f.t>.4){fx.splice(i,1);continue}const u=f.t/.4;ctx.strokeStyle=f.ok?`rgba(255,210,60,${1-u})`:`rgba(255,90,90,${1-u})`;ctx.lineWidth=3;ctx.beginPath();
-    if(f.ok)ctx.arc(f.x,f.y,R*(1+u*1.2),0,7);else{const s=10+u*6;ctx.moveTo(f.x-s,f.y-s);ctx.lineTo(f.x+s,f.y+s);ctx.moveTo(f.x+s,f.y-s);ctx.lineTo(f.x-s,f.y+s)}ctx.stroke()}
-   requestAnimationFrame(loop)};
-  api.top(`<b>0</b> / ${target}`);requestAnimationFrame(loop)}},
+keepy:{ic:'🦆',name:'Duck Shot',d:'Ducks glide across on three rails. Pull back on the ball like a slingshot, aim and let go. Front row 1 point, middle 2, back row 3, golden duck 5. Score as many points as you can in 15 seconds.',best:'+5 / 10 / 15 pts · 1–6 XP',
+ lv:{easy:'Big, slow ducks and a long aim guide. Target 12 points.',medium:'Quicker ducks, short aim guide. Target 16 points.',hard:'Small, fast ducks, no aim guide. Target 20 points.'},
+ run(api){const c=cvSetup(api,'<p class="sub" style="text-align:center;margin-top:10px">Drag back from the ball and let go · front row 1 · middle 2 · back row 3 · golden duck 5 · the clock starts on your first shot</p>'),ctx=c.ctx,W=c.W,H=c.H;
+  const L={easy:{sp:[.09,.12,.15],sz:1.15,tgt:12,guide:9},medium:{sp:[.13,.18,.23],sz:.95,tgt:16,guide:4},hard:{sp:[.18,.25,.32],sz:.8,tgt:20,guide:0}}[api.lv];
+  const TIME=15,G=2.2*H,VM=2.05*H,PULL=Math.min(H*.17,92),home={x:W/2,y:H*.79},BR=Math.max(8,H*.02),base=Math.min(W,H*1.25)/13,GY=H*.64;
+  const ROWS=[{y:H*.17,pts:3,s:.62},{y:H*.32,pts:2,s:.8},{y:H*.47,pts:1,s:1}];
+  const crowd=[];for(let i=0;i<280;i++)crowd.push([api.r()*W,4+api.r()*(GY-30),['#3A4A66','#5B6B8A','#7A2E3B','#2E5B7A','#8A8F99','#4C3A66'][ri(6,api.r)]]);
+  const ducks=[];ROWS.forEach((r,i)=>{const sz=base*r.s*L.sz;let x=W+sz;while(x>-W*.25){ducks.push({row:i,x,y:r.y,sz,hit:0,fall:0,gold:false});x-=sz*(2.4+api.r()*2.2)}});
+  let balls=[],pops=[],drag=null,t0=null,T=0,pts=0,hits=0,shots=0,over=false,last=-1,lastTop='';
+  const top=()=>{const left=t0===null?TIME:Math.max(0,TIME-(T-t0)),s=`<b>${pts}</b> pts · ${left.toFixed(1)} s`;if(s!==lastTop){lastTop=s;api.top(s)}};
+  const pull=()=>{if(!drag)return{x:0,y:0};let dx=drag.x-drag.sx,dy=drag.y-drag.sy;const l=Math.hypot(dx,dy);if(l>PULL){dx*=PULL/l;dy*=PULL/l}return{x:dx,y:dy}};
+  c.cv.onpointerdown=e=>{if(over)return;e.preventDefault();const p=c.pt(e);drag={sx:p.x,sy:p.y,x:p.x,y:p.y};try{c.cv.setPointerCapture(e.pointerId)}catch(_){}};
+  c.cv.onpointermove=e=>{if(!drag)return;const p=c.pt(e);drag.x=p.x;drag.y=p.y};
+  c.cv.onpointerup=c.cv.onpointercancel=()=>{if(!drag||over){drag=null;return}const q=pull();drag=null;const l=Math.hypot(q.x,q.y);if(l<12)return;
+   if(t0===null)t0=T;shots++;balls.push({x:home.x+q.x,y:home.y+q.y,vx:-q.x/PULL*VM,vy:-q.y/PULL*VM});last=T;c.msg('')};
+  const hitDuck=(b,o)=>{const s=o.sz;return Math.hypot(b.x-o.x,b.y-(o.y+s*.12))<s*.55+BR||Math.hypot(b.x-(o.x+s*.38),b.y-(o.y-s*.22))<s*.26+BR};
+  const duck=o=>{const s=o.sz;ctx.save();ctx.translate(o.x,o.y);if(o.fall){ctx.translate(0,s*.75);ctx.scale(1,Math.max(.04,1-o.fall));ctx.translate(0,-s*.75)}
+   const col=o.gold?'#FFC93C':'#F5D547',dk=o.gold?'#E0A21B':'#D9B52E';ctx.fillStyle='#6B4A2B';ctx.fillRect(-s*.06,s*.38,s*.12,s*.4);
+   ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(0,s*.12,s*.55,s*.32,0,0,7);ctx.fill();ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=1.5;ctx.stroke();
+   ctx.fillStyle=dk;ctx.beginPath();ctx.ellipse(-s*.1,s*.08,s*.28,s*.14,-.3,0,7);ctx.fill();
+   ctx.fillStyle=col;ctx.beginPath();ctx.arc(s*.38,-s*.22,s*.24,0,7);ctx.fill();ctx.stroke();
+   ctx.fillStyle='#FF8A1F';ctx.beginPath();ctx.moveTo(s*.58,-s*.27);ctx.lineTo(s*.84,-s*.19);ctx.lineTo(s*.58,-s*.12);ctx.fill();
+   ctx.fillStyle='#111';ctx.beginPath();ctx.arc(s*.45,-s*.28,Math.max(1.5,s*.045),0,7);ctx.fill();
+   ctx.strokeStyle='#E0353B';ctx.lineWidth=Math.max(1.5,s*.06);ctx.beginPath();ctx.arc(0,s*.13,s*.15,0,7);ctx.stroke();
+   if(o.gold){ctx.fillStyle='#fff';ctx.font=`900 ${Math.round(s*.26)}px system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('5',0,s*.14)}
+   ctx.restore()};
+  c.loop(dt=>{T+=dt;const left=t0===null?TIME:TIME-(T-t0);
+   if(!over&&left<=0){over=true;drag=null;c.msg(`Time! ${pts} points`);api.after(()=>api.finish({...fracR(api.lv,pts/L.tgt,10),txt:`${pts} points in 15 seconds (target ${L.tgt}) · ${hits}/${shots} shots hit`}),1100)}
+   // ducks move left to right and loop round with a fresh gap
+   for(const o of ducks){o.x+=L.sp[o.row]*W*dt;if(o.hit)o.fall=Math.min(1,o.fall+dt*4);
+    if(o.x>W+o.sz){const mn=Math.min(...ducks.filter(d=>d.row===o.row&&d!==o).map(d=>d.x));o.x=Math.min(-o.sz,mn-o.sz*(2.4+api.r()*2.2));o.hit=0;o.fall=0;o.gold=o.row===0&&api.r()<.14}}
+   for(const b of balls){b.vy+=G*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;if(over)continue;
+    for(const o of ducks)if(!o.hit&&hitDuck(b,o)){o.hit=1;b.dead=1;const g=o.gold?5:ROWS[o.row].pts;pts+=g;hits++;pops.push({x:o.x,y:o.y-o.sz*.5,t:0,txt:`+${g}`,gold:o.gold});break}
+    if(b.y>H+30||b.x<-40||b.x>W+40)b.dead=1}
+   balls=balls.filter(b=>!b.dead);
+   // background: stands, ad boards, grass
+   const sky=ctx.createLinearGradient(0,0,0,GY);sky.addColorStop(0,'#0A0F1A');sky.addColorStop(1,'#17253D');ctx.fillStyle=sky;ctx.fillRect(0,0,W,GY);
+   for(const[x,y,col]of crowd){ctx.fillStyle=col;ctx.fillRect(x,y,3,3)}
+   ctx.fillStyle='#0F2C63';ctx.fillRect(0,GY-22,W,22);ctx.fillStyle='rgba(56,216,255,.5)';for(let x=10;x<W;x+=96)ctx.fillRect(x,GY-15,60,8);
+   for(let i=0;i<8;i++){const a=GY+(H-GY)*Math.pow(i/8,1.4),b2=GY+(H-GY)*Math.pow((i+1)/8,1.4);ctx.fillStyle=i%2?'#23803F':'#1D7036';ctx.fillRect(0,a,W,b2-a+1)}
+   // rails with their points
+   ROWS.forEach((r,i)=>{const s=base*r.s*L.sz,y=r.y+s*.74;for(const o of ducks)if(o.row===i)duck(o);ctx.fillStyle='#8B5A2B';ctx.fillRect(0,y,W,Math.max(6,s*.2));ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(0,y+Math.max(6,s*.2)-2,W,2);
+    ctx.fillStyle='#0B0F18';ctx.beginPath();ctx.roundRect(6,y-2,26,Math.max(6,s*.2)+4,6);ctx.fill();ctx.fillStyle='#FFC93C';ctx.font='900 12px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(r.pts),19,y+Math.max(6,s*.2)/2)});
+   // slingshot
+   const q=pull(),bp={x:home.x+q.x,y:home.y+q.y},pl={x:home.x-26,y:home.y-14},pr={x:home.x+26,y:home.y-14};
+   ctx.strokeStyle='#6B4A2B';ctx.lineCap='round';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(home.x,H+4);ctx.lineTo(home.x,home.y+22);ctx.lineTo(pl.x,pl.y);ctx.moveTo(home.x,home.y+22);ctx.lineTo(pr.x,pr.y);ctx.stroke();
+   const canShoot=!over;if(drag){ctx.strokeStyle='#7A2E3B';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(pl.x,pl.y);ctx.lineTo(bp.x,bp.y);ctx.lineTo(pr.x,pr.y);ctx.stroke()}
+   else{ctx.strokeStyle='#7A2E3B';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(pl.x,pl.y);ctx.lineTo(home.x,home.y+BR*.6);ctx.lineTo(pr.x,pr.y);ctx.stroke()}
+   if(drag&&L.guide&&Math.hypot(q.x,q.y)>=12){let x=bp.x,y=bp.y,vx=-q.x/PULL*VM,vy=-q.y/PULL*VM;ctx.fillStyle='rgba(255,255,255,.75)';for(let i=0;i<L.guide;i++){for(let k=0;k<4;k++){vy+=G*.012;x+=vx*.012;y+=vy*.012}ctx.beginPath();ctx.arc(x,y,3.2-i*.15,0,7);ctx.fill()}}
+   for(const b of balls)ballAt(ctx,b.x,b.y,BR);if(canShoot)ballAt(ctx,bp.x,bp.y,BR);
+   for(const p of pops){p.t+=dt;ctx.globalAlpha=Math.max(0,1-p.t/.8);ctx.fillStyle=p.gold?'#FFC93C':'#fff';ctx.font='900 20px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.txt,p.x,p.y-p.t*40);ctx.globalAlpha=1}pops=pops.filter(p=>p.t<.8);
+   const f=Math.max(0,Math.min(1,left/TIME));ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(0,0,W,5);ctx.fillStyle=f>.33?'#38D8FF':'#FF4040';ctx.fillRect(0,0,W*f,5);top()});
+  c.msg('Pull back on the ball and let go');top()}},
 freekick:{ic:'🎯',name:'Free Kick',d:'Bend it over the wall. Aim, put spin on the ball (curl it, dip it or lift it), then hold Shoot and let go to set the power. More power means higher and faster. Too little hits the wall, too much flies over. 3 free kicks.',best:'+5 / 10 / 15 pts · 1–6 XP',
  lv:{easy:'18 m out, 3-man wall that stays down, slow keeper. Your flight path is shown.',medium:'21 m out, 4-man wall that jumps, sharper keeper. The start of the flight path is shown.',hard:'24 m out, 5-man wall that jumps high, quick keeper. No flight path.'},
  run(api){const c=cvSetup(api,`<div class="fkc"><div class="fkpad"><span class="fkt">Dip</span><span class="fkb">Lift</span><span class="fkl">◀</span><span class="fkr">▶</span><div class="fkball" id="fkball"><i id="fkdot"></i></div></div><div class="fkr2"><div class="fkspin" id="fkspin">No spin</div><button class="go" id="fkgo">Hold to shoot</button></div></div><p class="sub" style="text-align:center;margin-top:10px">Drag on the pitch (or ← →) to aim · drag the red dot on the ball: sideways curls it, up makes it dip, down lifts it · hold Shoot and let go for power (Space: press to start, press again to shoot)</p>`),ctx=c.ctx,W=c.W,H=c.H;
