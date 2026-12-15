@@ -1,4 +1,4 @@
-/* Pulse Player training games: 20 skill games, 5 for each of the 4 player stats (FIN, VIS, SPD, TKL).
+/* Pulse Player training games: 20 skill games, 5 for each of the 4 player stats (FIN, VIS, SPD, PHY; PHY is stored under the key tkl so older saves still count).
    Game code taken from the Pulse Play artifact. Each day one game per stat is in the lineup: 4 training games a day,
    each with one go per day. Every stat's 5 games run in a shuffled 5-day cycle, never the same game two days running. */
 // true/false statements for Blitz
@@ -754,7 +754,7 @@ header:{ic:'🆙',name:'Win the Header',d:'Defend 3 corners. Read where the ball
 });
 
 /* ---------- the 4 stats and today's training lineup ---------- */
-const STATS=[['fin','FIN','Finishing','#F59E0B'],['vis','VIS','Vision','#2DD4BF'],['spd','SPD','Speed','#38BDF8'],['tkl','TKL','Tackling','#A78BFA']];
+const STATS=[['fin','FIN','Finishing','#F59E0B'],['vis','VIS','Vision','#2DD4BF'],['spd','SPD','Speed','#38BDF8'],['tkl','PHY','Physicality','#A78BFA']];
 const POOL={fin:['bins','pen','keepy','freekick','weighted'],vis:['pass','scan','through','track','memory'],spd:['blitz','shot','react','sprint','cones'],tkl:['tackle','mark','intercept','jockey','header']};
 const STATOF={};for(const k in POOL)POOL[k].forEach(id=>STATOF[id]=k);
 const SN=Object.fromEntries(STATS.map(x=>[x[0],x]));
