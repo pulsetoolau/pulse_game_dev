@@ -128,14 +128,32 @@ function result(r, practice) {
 
 // Show a game: on a single game page this happens once; on the all-games page every time a game is picked.
 // Leave the open game (for pages with a home view). Asks first if a round is being played.
+// "Leave this game?" asked in the page: browser confirm() is blocked in embedded frames such as a Claude link.
+function askLeave(yes) {
+  if ($('#pr-ask')) return;
+  const d = document.createElement('div'); d.id = 'pr-ask';
+  d.style.cssText = 'position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:rgba(0,0,0,.6);padding:16px';
+  const btn = 'flex:1;min-height:44px;border-radius:10px;font:inherit;cursor:pointer;color:#fff;';
+  d.innerHTML = `<div role="dialog" aria-modal="true" aria-label="Leave this game" style="background:#171922;color:#fff;border:1px solid #2a2d3a;border-radius:14px;padding:20px;max-width:340px;width:100%;font:15px/1.45 system-ui,sans-serif;text-align:center">
+    <b style="font-size:17px">Leave this game?</b><p style="margin:8px 0 16px;color:#aab">Your progress in this round will be lost.</p>
+    <div style="display:flex;gap:10px"><button id="pr-stay" style="${btn}border:1px solid #3a3e50;background:#22252f">Keep playing</button>
+    <button id="pr-go" style="${btn}border:0;background:#e5484d;font-weight:700">Leave</button></div></div>`;
+  document.body.appendChild(d);
+  const close = () => d.remove();
+  d.onclick = e => { if (e.target === d) close(); };
+  d.querySelector('#pr-stay').onclick = close;
+  d.querySelector('#pr-go').onclick = () => { close(); yes(); };
+  d.querySelector('#pr-stay').focus();
+}
+
 function leave() {
-  if (RUN && RUN.api.alive && !confirm('Leave this game? Your progress in this round will be lost.')) return false;
+  if (RUN && RUN.api.alive) { askLeave(() => { stopRun(); location.hash = ''; }); return false; }
   stopRun(); id = null; return true;
 }
 
 function mount(newId) {
   if (!G[newId]) return false;
-  if (RUN && RUN.api.alive && newId !== id && !confirm('Leave this game? Your progress in this round will be lost.')) return false;
+  if (RUN && RUN.api.alive && newId !== id) { askLeave(() => { stopRun(); location.hash = newId; }); return false; }
   stopRun();
   id = newId; g = G[id]; body = $('#gbody');
   document.body.dataset.game = id;   // per-game styling, e.g. the landmarks background
@@ -146,7 +164,7 @@ function mount(newId) {
   side = $('#gside');
   if (!side) { side = document.createElement('aside'); side.id = 'gside'; side.setAttribute('aria-label', 'How to play and practice history'); wrap.appendChild(side); }
   // Back: during a game, confirm and return to the game's start screen; on the start screen, use the page's onBack (e.g. go to its home view) if it has one
-  $('#back').onclick = () => { if (RUN && RUN.api.alive) { if (!confirm('Leave this game? Your progress in this round will be lost.')) return; return intro(); } if (R.onBack && !RUN) return R.onBack(); intro(); };
+  $('#back').onclick = () => { if (RUN && RUN.api.alive) return askLeave(intro); if (R.onBack && !RUN) return R.onBack(); intro(); };
   document.title = g.name + ' · Pulse Play';
   drawSide(); intro(); scrollTo(0, 0);
   return true;
